@@ -6,6 +6,7 @@ import { DetailsSource } from '~/utils/RechercheSourceDetails'
 import { Demarche_Source, Recherche_Stage_Status } from '~~/generated/prisma/enums'
 import type { DemarcheContact } from '~~/generated/prisma/client'
 import type { EventInfo } from '~~/shared/types/event'
+import AllowedMIMEFile from '~~/shared/const/AllowedMIMEFile'
 
 import StatusBadge from '~/components/dossier/StatusBadge.vue'
 import ContactForm from '../forms/ContactForm.vue'
@@ -54,14 +55,15 @@ const searchTermContact = ref<string>('')
 const isCreatingContact = ref<boolean>(false)
 const isContactSelectorOpen = ref<boolean>(false)
 const isConfirmModalOpen = ref<boolean>(false)
+const isDateCalendarOpen = ref<boolean>(false)
 const inputDateTemplate = useTemplateRef('inputDate')
 
 const files = ref<File[]>([])
 const toast = useToast()
 
 const schema = z.object({
-  titre: z.string(),
-  description: z.string(),
+  titre: z.string().max(100, { message: 'Le titre ne peut pas dépasser 100 caractères' }).optional().default(''),
+  description: z.string().max(500, { message: 'La description ne peut pas dépasser 500 caractères' }).optional(),
   status: z.enum(Recherche_Stage_Status).nonoptional(),
   source: z.enum(Demarche_Source).optional().default(Demarche_Source.Email)
 })
@@ -106,12 +108,11 @@ async function onSubmit() {
     }
 
     emits('created', response, files.value)
-  } 
-  else {
+  } else {
     if (!props.event) {
       return
     }
-    
+
     const response = updateEvent()
 
     if (!response) {
@@ -122,7 +123,6 @@ async function onSubmit() {
 
     emits('updated', response, files.value)
   }
-  toast.add({ title: 'Succès', description: props.creation ? 'Événement créé avec succès' : 'Événement mis à jour avec succès', color: 'success' })
   emits('close')
 }
 
@@ -131,7 +131,8 @@ function createEvent() {
 
   return {
     ...state,
-    idDemarche: 0,
+    titre: state.titre || DetailStatus[state.status].label,
+    idDemarche: 0, // will be set by the server
     date: date.value.toString(),
     contacts: contactsEvent.value.map(contact => ({
       ...contact,
@@ -148,6 +149,7 @@ function updateEvent() {
   return {
     ...props.event,
     ...state,
+    titre: state.titre || DetailStatus[state.status].label,
     date: date.value.toString(),
     contacts: contactsEvent.value.map(contact => ({
       ...contact,
@@ -211,24 +213,22 @@ function updateTitle() {
 }
 
 async function downloadFile(file: EventFile) {
-  
-  if(props.creation || !props.event) {
+  if (props.creation || !props.event) {
     toast.add({ title: 'Erreur', description: 'Aucun événement sélectionné pour le téléchargement du fichier', color: 'error' })
     return
   }
 
   try {
     const blob = await dossierStore.downloadFile(file, props.event.idDemarche, props.dossierId)
-    
+
     const url = URL.createObjectURL(blob)
-    
+
     const link = document.createElement('a')
     link.href = url
     link.download = file.name
     link.click()
     URL.revokeObjectURL(url)
-  } 
-  catch (error) {
+  } catch (error) {
     console.error('Error downloading file:', error)
     toast.add({ title: 'Erreur', description: 'Erreur lors du téléchargement du fichier', color: 'error' })
     return
@@ -236,22 +236,19 @@ async function downloadFile(file: EventFile) {
 }
 
 async function deleteFile(file: EventFile) {
-
-  if(props.creation || !props.event) {
+  if (props.creation || !props.event) {
     toast.add({ title: 'Erreur', description: 'Aucun événement sélectionné pour la suppression du fichier', color: 'error' })
     return
   }
 
-  try{
-    await dossierStore.deleteFile(file, props.event?.idDemarche!, props.dossierId)
+  try {
+    await dossierStore.deleteFile(file, props.event.idDemarche, props.dossierId)
     toast.add({ title: 'Succès', description: 'Fichier supprimé avec succès', color: 'success' })
-  }
-  catch (error) {
+  } catch (error) {
     console.error('Error deleting file:', error)
     toast.add({ title: 'Erreur', description: 'Erreur lors de la suppression du fichier', color: 'error' })
     return
   }
-  
 }
 
 onMounted(async () => {
@@ -370,7 +367,11 @@ onMounted(async () => {
             required
           >
             <template #trailing>
-              <UPopover :reference="inputDateTemplate?.inputsRef[3]?.$el">
+              <UPopover
+                v-model:open="isDateCalendarOpen"
+                :reference="inputDateTemplate?.inputsRef[3]?.$el"
+                dismissible
+              >
                 <UButton
                   color="neutral"
                   variant="link"
@@ -386,6 +387,7 @@ onMounted(async () => {
                     :range="false"
                     class="p-2"
                     locale="fr-Fr"
+                    @update:model-value="isDateCalendarOpen = false"
                   />
                 </template>
               </UPopover>
@@ -491,7 +493,7 @@ onMounted(async () => {
           v-model="files"
           label="Insérez vos fichier"
           description="Accepté : .pdf, .jpg, .png ..."
-          accept="image/*, application/pdf"
+          :accept="Array.from(AllowedMIMEFile).join(',')"
           layout="list"
           multiple
           :disabled="readOnly"
@@ -534,7 +536,7 @@ onMounted(async () => {
         <ContactForm
           create
           :dossier-id="props.dossierId"
-          :state="{ prenom: searchTermContact }"
+          :state="{ nom: searchTermContact }"
           @created="createdContact"
           @cancel="() => {
             isCreatingContact = false

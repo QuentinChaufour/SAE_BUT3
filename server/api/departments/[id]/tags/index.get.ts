@@ -4,6 +4,47 @@ import { departementIdSchema } from '~~/shared/schemas/departement'
 import { checkAuth } from '~~/server/utils/middleware'
 import UserRole from '~~/shared/types/role'
 
+defineRouteMeta({
+  openAPI: {
+    tags: ['student'],
+    description: 'Supprime un contact pour un dossier de recherche spécifique d\'un étudiant et tout ses liens avec des démarches de recherche.',
+    parameters: [
+      {
+        name: 'departementId',
+        in: 'path',
+        description: 'Le numéro du département.',
+        required: true,
+        schema: { type: 'number' }
+      }
+    ],
+    responses: {
+      200: {
+        description: 'Tags récupérés avec succès.',
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                statusCode: { type: 'number' },
+                data: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      nomTag: { type: 'string' }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      403: { description: 'Forbidden' }
+    }
+  }
+})
+
 const paramsSchema = z.object({
   id: departementIdSchema
 })

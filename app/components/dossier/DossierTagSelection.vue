@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import TagSelection from '~/components/common/TagSelection.vue'
-// TODO bug
 
 const tags = defineModel<string[]>('tags', { required: true })
 const toast = useToast()
@@ -12,6 +11,8 @@ const props = withDefaults(defineProps<{
 }>(), {
   readOnly: false
 })
+
+// TODO find an other way to fetch the tags of the department
 
 const dossierTags = ref<string[]>(tags.value)
 const optionTags = ref<string[]>([])

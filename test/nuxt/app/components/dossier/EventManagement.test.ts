@@ -148,11 +148,11 @@ describe('EventsManagement', () => {
     await wrapper.find('[data-testid="select-event"]').trigger('click')
 
     const updatedEvent = { ...events[1], titre: 'Événement modifié' }
-    await wrapper.findComponent({ name: 'EventDescription' }).vm.$emit('updated', updatedEvent)
+    await wrapper.findComponent({ name: 'EventDescription' }).vm.$emit('updated', updatedEvent, [])
     await wrapper.findComponent({ name: 'EventDescription' }).vm.$emit('close')
     await nextTick()
 
-    expect(wrapper.findComponent(EventsManagement).emitted('updated')).toEqual([[updatedEvent]])
+    expect(wrapper.findComponent(EventsManagement).emitted('updated')).toEqual([[updatedEvent, []]])
     expect(wrapper.find('[data-open="true"]').exists()).toBe(false)
   })
 

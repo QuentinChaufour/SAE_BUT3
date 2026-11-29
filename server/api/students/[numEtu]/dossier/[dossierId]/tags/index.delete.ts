@@ -5,6 +5,73 @@ import { prisma } from '~~/server/utils/prisma'
 import { checkAuthWithOnlySelfStudentData } from '~~/server/utils/middleware'
 import UserRole from '~~/shared/types/role'
 
+defineRouteMeta({
+  openAPI: {
+    tags: ['student'],
+    description: 'Modifier un dossier de recherche spécifique d\'un étudiant.',
+    parameters: [
+      {
+        name: 'numEtu',
+        in: 'path',
+        description: 'Le numéro d\'étudiant.',
+        required: true,
+        schema: { type: 'string' }
+      },
+      {
+        name: 'dossierId',
+        in: 'path',
+        description: 'Filtrer un dossier de recherche spécifique de l\'étudiant.',
+        required: true,
+        schema: { type: 'number' }
+      }
+    ],
+    requestBody: {
+      required: true,
+      content: {
+        'application/json': {
+          schema: {
+            type: 'object',
+            properties: {
+              description: { type: 'string', nullable: true },
+              titre: { type: 'string', nullable: true },
+              alternance: { type: 'boolean', nullable: true }
+            }
+          }
+        }
+      }
+    },
+    responses: {
+      200: {
+        description: 'La liste des personnels.',
+        content: {
+          'application/json': {
+            schema: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  description: { type: 'string', nullable: true },
+                  titre: { type: 'string' },
+                  alternance: { type: 'boolean' },
+                  status: { type: 'string' },
+                  idEntreprise: { type: 'number' },
+                  idRecherche: { type: 'number' },
+                  dateCreation: { type: 'string', format: 'date-time' },
+                  dateModification: { type: 'string', format: 'date-time' },
+                  idInscription: { type: 'number' }
+                }
+              }
+            }
+          }
+        }
+
+      },
+      403: { description: 'Forbidden' },
+      404: { description: 'Tag not found' }
+    }
+  }
+})
+
 const paramsSchema = z.object({
   numEtu: studentIdSchema,
   dossierId: dossierIdSchema

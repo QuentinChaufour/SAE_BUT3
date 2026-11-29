@@ -6,6 +6,7 @@ import UserRole from '~~/shared/types/role'
 
 vi.mock('~~/server/utils/prisma', () => ({
   prisma: {
+    $transaction: vi.fn(),
     demarcheRechercheContact: {
       deleteMany: vi.fn()
     },
@@ -19,6 +20,7 @@ vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
 vi.stubGlobal('requireUserSession', async () => ({
   user: { role: UserRole.Student, numId: 'o123456789' }
 }))
+vi.stubGlobal('defineRouteMeta', () => {})
 
 vi.stubGlobal(
   'getValidatedRouterParams',
@@ -52,6 +54,12 @@ const eventId = '21'
 describe('DELETE /api/students/[numEtu]/dossier/:dossierId/evenements/:eventId', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
+    vi.mocked(prisma.$transaction).mockImplementation(
+      async callback => callback({
+        demarcheRechercheContact: prisma.demarcheRechercheContact,
+        demarcheEvenement: prisma.demarcheEvenement
+      } as never)
+    )
     handler = (await import(
       '~~/server/api/students/[numEtu]/dossier/[dossierId]/evenements/[eventId]/index.delete'
     )).default

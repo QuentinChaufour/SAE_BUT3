@@ -123,7 +123,7 @@ function onEventUpdated(event: EventInfo, files: File[]) {
         v-if="selectedEvent"
         :dossier-id="props.dossierId"
         :event="selectedEvent as EventInfo"
-        :readOnly="readOnly"
+        :read-only="readOnly"
         @deleted="deleteEvent"
         @updated="onEventUpdated"
         @close="showEventDetails = false"

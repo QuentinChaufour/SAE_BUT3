@@ -4,6 +4,54 @@ import { studentIdSchema } from '~~/shared/schemas/student'
 import { prisma } from '~~/server/utils/prisma'
 import { checkAuthWithOnlySelfStudentData } from '~~/server/utils/middleware'
 import UserRole from '~~/shared/types/role'
+import { DemarcheEvenement } from '~~/generated/prisma/client'
+
+defineRouteMeta({
+  openAPI: {
+    tags: ['students'],
+    description: 'Supprimer un événement.',
+    parameters: [
+      {
+        name: 'numEtu',
+        in: 'path',
+        required: true,
+        description: 'Numéro de l\'étudiant.',
+        schema: {
+          type: 'string'
+        }
+      },
+      {
+        name: 'dossierId',
+        in: 'path',
+        required: true,
+        description: 'ID du dossier.',
+        schema: {
+          type: 'number'
+        }
+      },
+      {
+        name: 'eventId',
+        in: 'path',
+        required: true,
+        description: 'ID de l\'événement.',
+        schema: {
+          type: 'number'
+        }
+      }
+    ],
+    responses: {
+      204: {
+        description: 'Event deleted successfully.'
+      },
+      403: {
+        description: 'Forbidden.'
+      },
+      404: {
+        description: 'Event not found.'
+      }
+    }
+  }
+})
 
 const routeSchema = z.object({
   numEtu: studentIdSchema,
@@ -17,18 +65,20 @@ export default defineEventHandler(async (event) => {
   await checkAuthWithOnlySelfStudentData(event, numEtu, [UserRole.Student])
 
   // TODO transaction & files
+  let updatedEvent: DemarcheEvenement | null = null
+  await prisma.$transaction(async (prisma) => {
+    await prisma.demarcheRechercheContact.deleteMany({
+      where: {
+        idDemarche: eventId
+      }
+    })
 
-  await prisma.demarcheRechercheContact.deleteMany({
-    where: {
-      idDemarche: eventId
-    }
-  })
-
-  const updatedEvent = await prisma.demarcheEvenement.delete({
-    where: {
-      idRecherche: dossierId,
-      idDemarche: eventId
-    }
+    updatedEvent = await prisma.demarcheEvenement.delete({
+      where: {
+        idRecherche: dossierId,
+        idDemarche: eventId
+      }
+    })
   })
 
   if (!updatedEvent) {

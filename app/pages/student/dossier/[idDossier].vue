@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import UserRole from '~~/shared/types/role'
 import { z } from 'zod/v4'
-import type { FileUploadItem } from '@nuxt/ui'
 import type {
   DemarcheContact,
   Departement
@@ -26,11 +25,11 @@ const dossierStore = useDossierStore()
 const studentStore = useConnectedStudentStore()
 
 const descriptionSchema = z.object({
-  description: z.string().trim()
+  description: z.string().trim().max(500, { message: 'La description ne peut pas dépasser 500 caractères' })
 })
 
 const titleSchema = z.object({
-  titre: z.string().trim().min(1, { message: 'Le titre ne peut pas être vide' })
+  titre: z.string().trim().min(1, { message: 'Le titre ne peut pas être vide' }).max(100, { message: 'Le titre ne peut pas dépasser 100 caractères' })
 })
 
 const alternanceSchema = z.object({
@@ -48,9 +47,9 @@ const hasDescriptionChangedAndIsValid = computed(() => descriptionSchema.safePar
 const hasTitleChangedAndIsValid = computed(() => titleSchema.safeParse({ titre: state.titre }).success && state.titre !== dossierStore.dossier?.titre)
 const hasAlternanceChangedAndIsValid = computed(() => alternanceSchema.safeParse({ alternance: state.alternance }).success && state.alternance !== dossierStore.dossier?.alternance)
 const getEventFiles = computed(() => {
-  const files = <EventFile[]>[]
+  const files: EventFile[] = []
 
-  dossierStore.events.forEach(event => {
+  dossierStore.events.forEach((event) => {
     if (event.files) {
       files.push(...event.files)
     }
@@ -118,6 +117,7 @@ async function createEvent(event: EventInfo, files: File[]) {
     await dossierStore.uploadFiles(files, createdEvent.idDemarche, idDossier)
 
     openedEventCreation.value = false
+    toast.add({ title: 'Succès', description: 'Événement créé avec succès', color: 'success' })
   } catch (error) {
     console.error('Error creating event', error)
     toast.add({ title: 'Erreur', description: 'Erreur lors de la création de l\'événement', color: 'error' })
@@ -128,8 +128,11 @@ async function updateEvent(event: EventInfo, files: File[]) {
   try {
     await dossierStore.updateEvent(event)
     await dossierStore.uploadFiles(files, event.idDemarche, idDossier)
-  } catch {
+
+    toast.add({ title: 'Succès', description: 'Événement mis à jour avec succès', color: 'success' })
+  } catch (error) {
     toast.add({ title: 'Erreur', description: 'Erreur lors de la mise à jour de l\'événement', color: 'error' })
+    console.error('Error updating event', error)
   }
 }
 
@@ -138,8 +141,9 @@ async function deleteEvent(event: EventInfo) {
     await dossierStore.deleteEvent(event)
     toast.add({ title: 'Succès', description: 'Événement supprimé avec succès', color: 'success' })
     openedEventCreation.value = false
-  } catch {
+  } catch (error) {
     toast.add({ title: 'Erreur', description: 'Erreur lors de la suppression de l\'événement', color: 'error' })
+    console.error('Error deleting event', error)
   }
 }
 
@@ -172,6 +176,7 @@ async function updateDossier() {
 
     toast.add({ title: 'Succès', description: 'Dossier mis à jour avec succès', color: 'success' })
   } catch (error) {
+    toast.add({ title: 'Erreur', description: 'Erreur lors de la mise à jour du dossier', color: 'error' })
     console.error('Error updating dossier:', error)
   }
 }
@@ -188,16 +193,15 @@ async function downloadFile(file: EventFile) {
     }
 
     const blob = await dossierStore.downloadFile(file, eventId, dossierStore.getDossierId!)
-    
+
     const url = URL.createObjectURL(blob)
-    
+
     const link = document.createElement('a')
     link.href = url
     link.download = file.name
     link.click()
     URL.revokeObjectURL(url)
-  } 
-  catch (error) {
+  } catch (error) {
     console.error('Error downloading file:', error)
     toast.add({ title: 'Erreur', description: 'Erreur lors du téléchargement du fichier', color: 'error' })
     return
@@ -286,11 +290,14 @@ onMounted(async () => {
               <EventsManagement
                 :events="dossierStore.events"
                 :dossier-id="idDossier"
-                :readOnly="isreadOnly"
+                :read-only="isreadOnly"
                 @updated="updateEvent"
                 @deleted="deleteEvent"
               >
-                <template #header_action v-if="!isreadOnly">
+                <template
+                  v-if="!isreadOnly"
+                  #header_action
+                >
                   <UButton @click="openedEventCreation = true">
                     Ajouter un événement
                   </UButton>
@@ -307,7 +314,10 @@ onMounted(async () => {
                   <p class="min-w-0 font-medium">
                     {{ dossierStore.dossier.Entreprise.nom || 'Aucune entreprise associée' }}
                   </p>
-                  <p class="min-w-0 font-medium" v-if="dossierStore.dossier.Entreprise.nomEtab">
+                  <p
+                    v-if="dossierStore.dossier.Entreprise.nomEtab"
+                    class="min-w-0 font-medium"
+                  >
                     {{ ' : ' + dossierStore.dossier.Entreprise.nomEtab || '' }}
                   </p>
                 </div>
@@ -391,7 +401,7 @@ onMounted(async () => {
                   v-model:tags="dossierStore.dossierTags"
                   :id-departement="departementId"
                   :id-dossier="idDossier"
-                  :readOnly="isreadOnly"
+                  :read-only="isreadOnly"
                   class="w-full"
                 />
               </UFormField>
@@ -421,7 +431,7 @@ onMounted(async () => {
                     update
                     :dossier-id="dossierStore.getDossierId!"
                     :contact="item"
-                    :readOnly="isreadOnly"
+                    :read-only="isreadOnly"
                     @deleted="contactDeleted(Number(item.value))"
                     @updated="contactUpdated"
                   />

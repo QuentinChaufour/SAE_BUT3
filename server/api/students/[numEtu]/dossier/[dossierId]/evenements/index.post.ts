@@ -6,6 +6,95 @@ import { Demarche_Source, Recherche_Stage_Status } from '~~/generated/prisma/enu
 import { checkAuthWithOnlySelfStudentData } from '~~/server/utils/middleware'
 import UserRole from '~~/shared/types/role'
 
+defineRouteMeta({
+  openAPI: {
+    tags: ['students'],
+    description: 'Crée un nouvel événement.',
+    parameters: [
+      {
+        name: 'numEtu',
+        in: 'path',
+        required: true,
+        description: 'Numéro de l\'étudiant.',
+        schema: {
+          type: 'string'
+        }
+      },
+      {
+        name: 'dossierId',
+        in: 'path',
+        required: true,
+        description: 'ID du dossier.',
+        schema: {
+          type: 'number'
+        }
+      }
+    ],
+    requestBody: {
+      required: true,
+      content: {
+        'application/json': {
+          schema: {
+            type: 'object',
+            properties: {
+              titre: { type: 'string' },
+              description: { type: 'string' },
+              date: { type: 'string', format: 'date' },
+              source: { type: 'string', enum: Object.values(Demarche_Source) },
+              status: { type: 'string', enum: Object.values(Recherche_Stage_Status) },
+              contacts: {
+                type: 'array',
+                items: { type: 'number' },
+                description: 'Liste des IDs des contacts associés à l\'événement.'
+              }
+            },
+            required: ['files']
+          }
+        }
+      }
+    },
+    responses: {
+      201: {
+        description: 'Event created successfully.',
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                idDemarche: { type: 'number' },
+                idRecherche: { type: 'number' },
+                titre: { type: 'string' },
+                description: { type: 'string' },
+                date: { type: 'string', format: 'date' },
+                source: { type: 'string', enum: Object.values(Demarche_Source) },
+                status: { type: 'string', enum: Object.values(Recherche_Stage_Status) },
+                contacts: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      idContact: { type: 'number' },
+                      nomContact: { type: 'string' },
+                      prenomContact: { type: 'string' },
+                      emailContact: { type: 'string' }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      403: {
+        description: 'Forbidden.'
+      },
+      500: {
+        description: 'Could not create the event.'
+      }
+    }
+  }
+})
+
 const routeSchema = z.object({
   numEtu: studentIdSchema,
   dossierId: dossierIdSchema

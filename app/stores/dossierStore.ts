@@ -102,7 +102,7 @@ export const useDossierStore = defineStore('dossier', {
           source: event.source,
           contacts: event.DemarcheRechercheContact.map(c => c.DemarcheContact),
           files: event.LienPj.map((pj) => {
-            return { 
+            return {
               id: pj.PieceJointe.idPieceJointe.toString(),
               name: pj.PieceJointe.nom!,
               size: pj.PieceJointe.taille || undefined,
@@ -173,6 +173,7 @@ export const useDossierStore = defineStore('dossier', {
     },
     async updateEvent(event: EventInfo) {
       const dossierId = this.getDossierId
+      console.log('Updating event:', event, 'for dossier ID:', dossierId)
       try {
         const session = useUserSession()
         const response = await $fetch<APIResponse<EventInfo>>(`/api/students/${session.user.value?.numId}/dossier/${dossierId}/evenements/${event.idDemarche}`, {
@@ -282,51 +283,43 @@ export const useDossierStore = defineStore('dossier', {
       return response.data ?? []
     },
 
-    async uploadFiles(files:File[], eventId: number, dossierId: number) {
+    async uploadFiles(files: File[], eventId: number, dossierId: number) {
       if (files.length === 0) return
 
       const formData = new FormData()
-      files.forEach((file, index) => {
+      files.forEach((file) => {
         formData.append('files', file)
       })
-    
-      try{
-        const session = useUserSession()
-        const response = await $fetch<APIResponse<EventFile[]>>(`/api/students/${session.user.value?.numId}/dossier/${dossierId}/evenements/${eventId}/files/upload`, 
-          { 
-            method: 'POST',
-            body: formData, 
-          }
-        )
-      
-        if(!response.statusCode || response.statusCode !== 200) {
-          throw createError({
-            statusCode: response.statusCode || 500,
-            statusMessage: response.message || 'Erreur lors de l\'upload des fichiers'
-          })
-        }
 
-        const event = this.events.find(e => e.idDemarche === eventId)
-        if (event) {
-          event.files = [...(event.files || []), ...(response.data || [])]
+      const session = useUserSession()
+      const response = await $fetch<APIResponse<EventFile[]>>(`/api/students/${session.user.value?.numId}/dossier/${dossierId}/evenements/${eventId}/files/upload`,
+        {
+          method: 'POST',
+          body: formData
         }
+      )
+      console.log('Upload response:', response)
+
+      if (!response.statusCode || response.statusCode !== 200) {
+        throw createError({
+          statusCode: response.statusCode || 500,
+          statusMessage: response.message || 'Erreur lors de l\'upload des fichiers'
+        })
       }
-      catch (error) {
-        // TODO toast
-        console.error('Error uploading files:', error)
+      const event = this.events.find(e => e.idDemarche === eventId)
+      if (event) {
+        event.files = [...(event.files || []), ...(response.data || [])]
       }
     },
 
     async downloadFile(file: EventFile, eventId: number, dossierId: number) {
-
       const session = useUserSession()
       const response = await $fetch<Blob>(`/api/students/${session.user.value?.numId}/dossier/${dossierId}/evenements/${eventId}/files/${file.id}/download`, {
         method: 'GET',
         responseType: 'blob'
       })
 
-
-      if(!response) {
+      if (!response) {
         throw new Error('Erreur lors du téléchargement du fichier')
       }
 
@@ -339,7 +332,7 @@ export const useDossierStore = defineStore('dossier', {
         method: 'DELETE'
       })
 
-      if(!response.statusCode || response.statusCode !== 204) {
+      if (!response.statusCode || response.statusCode !== 204) {
         throw createError({
           statusCode: response.statusCode || 500,
           statusMessage: response.message || 'Erreur lors de la suppression du fichier'
