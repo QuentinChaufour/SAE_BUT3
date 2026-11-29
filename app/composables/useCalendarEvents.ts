@@ -319,6 +319,11 @@ const _useCalendarEvents = () => {
     })
   }
 
+
+// ===============================================================================================================
+// ===============================================================================================================
+  // Crud event (Ajouter, modifier, delete) pour un evenement
+
   function addEvent(event: CalendarEvent) {
     mutate(event.id, () => {
       overlay.value.created[event.id] = event

@@ -43,13 +43,16 @@ export interface Calendar {
 // }
 
 export interface CalendarEvent {
+  // Ids
   id: string
   calendarId: string
-  title: string
-  description?: string
+
+  // Event data
+  allDay?: boolean
   start: string
   end: string
-  allDay?: boolean
+
+  // Details data
   salle: string
   etu: string
   tuteur: string

@@ -22,59 +22,8 @@ const calendars: Calendar[] = [
   { id: 'side-project', name: 'Side project', color: 'warning' }
 ]
 
-function at(day: Date, hours: number, minutes = 0): Date {
-  return set(day, { hours, minutes, seconds: 0, milliseconds: 0 })
-}
-function timed(id: string, calendarId: string, title: string, start: Date, durationMinutes: number, description?: string, salle = '', etu = '', tuteur = '', candideUn?: string, candideDeux?: string): CalendarEvent {
-  return {
-    id,
-    calendarId,
-    title,
-    description,
-    start: toLocalISO(start),
-    end: toLocalISO(addMinutes(start, durationMinutes)),
-    salle,
-    etu,
-    tuteur,
-    candideUn,
-    candideDeux,
-  }
-}
-
-function allDay(id: string, calendarId: string, title: string, start: Date, days = 1, description?: string, salle = '', etu = '', tuteur = ''): CalendarEvent {
-  return {
-    id,
-    calendarId,
-    title,
-    description,
-    start: toLocalISO(at(start, 0)),
-    end: toLocalISO(at(addDays(start, days), 0)),
-    allDay: true,
-    salle,
-    etu,
-    tuteur,
-  }
-}
-
-// Stable pseudo-random in [0, 1) for a given week and event, so the same
-// calendar is generated on every boot and no two weeks look alike
-function chance(week: number, key: string): number {
-  let hash = week * 31
-
-  for (const char of key) {
-    hash = (hash * 31 + char.charCodeAt(0)) | 0
-  }
-
-  const value = Math.sin(hash) * 10000
-
-  return value - Math.floor(value)
-}
-
-// Deterministic pick for a given week and key, so a drawn event varies its
-// day, hour or title from week to week without losing the stable seed
-function pick<T>(week: number, key: string, options: T[]): T {
-  return options[Math.floor(chance(week, key) * options.length)]!
-}
+// ===============================================================================================================
+// ===============================================================================================================
 
 // Deterministic seed relative to now so the demo is always populated,
 // same trick as the dashboard template's notifications endpoint
@@ -83,9 +32,8 @@ function seed(): Map<string, CalendarEvent> {
   return new Map()
 }
 
-function eachDayOfWeek(start: Date): Date[] {
-  return Array.from({ length: 7 }, (_, index) => addDays(start, index))
-}
+// ===============================================================================================================
+// ===============================================================================================================
 
 // The demo is public and unauthenticated, so a single shared store would let
 // anyone edit the calendar everyone else sees. Each visitor gets their own copy
