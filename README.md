@@ -19,6 +19,7 @@ _Au stade actuel du développement, l'application permet :_
   - Gestion des départements
     - Création, suppression et modification
     - Gestion du secretariat
+  - Gestion des administrateurs
 
 _Il est prévu dans la seconde partie de la SAE de se concentrer sur la planification des soutenances._
 
