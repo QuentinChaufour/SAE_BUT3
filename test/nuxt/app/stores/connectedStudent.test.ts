@@ -25,7 +25,8 @@ const mockPromotions: APIConnectedStudent[] = [
     readOnly: true,
     formation: {
       nom: 'BUT2 Informatique',
-      departement: 'Informatique'
+      departement: 'Informatique',
+      idDepartement: 0
     }
   },
   {
@@ -34,7 +35,8 @@ const mockPromotions: APIConnectedStudent[] = [
     readOnly: false,
     formation: {
       nom: 'BUT3 Informatique',
-      departement: 'Informatique'
+      departement: 'Informatique',
+      idDepartement: 0
     }
   }
 ]
