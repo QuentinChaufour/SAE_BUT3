@@ -26,7 +26,7 @@ function formatFileSize(size: number | undefined): string {
 
 function deleteFile(file: EventFile) {
   if (!model.value.includes(file)) {
-    model.value.push(file)
+    model.value = [...model.value, file]
   } else {
     model.value = model.value.filter(f => f !== file)
   }

@@ -12,8 +12,6 @@ const props = withDefaults(defineProps<{
   readOnly: false
 })
 
-// TODO find an other way to fetch the tags of the department
-
 const dossierTags = ref<string[]>(tags.value)
 const optionTags = ref<string[]>([])
 const disabled = ref<boolean>(false)
@@ -22,7 +20,7 @@ const session = useUserSession()
 watch(
   () => props.idDepartement,
   async (newId) => {
-    if (newId !== null) {
+    if (newId !== null && !props.readOnly) {
       try {
         await getDepartementTags(newId)
       } catch (error) {

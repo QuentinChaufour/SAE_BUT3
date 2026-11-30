@@ -11,8 +11,11 @@ vi.mock('~~/server/utils/prisma', () => ({
       deleteMany: vi.fn()
     },
     demarcheEvenement: {
+      findUnique: vi.fn(),
       delete: vi.fn()
-    }
+    },
+    lienPj: { deleteMany: vi.fn() },
+    pieceJointe: { delete: vi.fn() }
   }
 }))
 
@@ -54,10 +57,13 @@ const eventId = '21'
 describe('DELETE /api/students/[numEtu]/dossier/:dossierId/evenements/:eventId', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
+    vi.mocked(prisma.demarcheEvenement.findUnique).mockResolvedValue({ LienPj: [] } as never)
     vi.mocked(prisma.$transaction).mockImplementation(
       async callback => callback({
         demarcheRechercheContact: prisma.demarcheRechercheContact,
-        demarcheEvenement: prisma.demarcheEvenement
+        demarcheEvenement: prisma.demarcheEvenement,
+        lienPj: prisma.lienPj,
+        pieceJointe: prisma.pieceJointe
       } as never)
     )
     handler = (await import(
@@ -99,8 +105,7 @@ describe('DELETE /api/students/[numEtu]/dossier/:dossierId/evenements/:eventId',
   })
 
   it('return not found when the event does not exist', async () => {
-    vi.mocked(prisma.demarcheRechercheContact.deleteMany).mockResolvedValue({ count: 0 })
-    vi.mocked(prisma.demarcheEvenement.delete).mockResolvedValue(null as never)
+    vi.mocked(prisma.demarcheEvenement.findUnique).mockResolvedValue(null as never)
 
     const event = {
       context: {
@@ -111,7 +116,8 @@ describe('DELETE /api/students/[numEtu]/dossier/:dossierId/evenements/:eventId',
     const response = await handler(event)
 
     expect(response).toMatchObject({ statusCode: 404 })
-    expect((response as unknown as { error: Error }).error.message).toContain('événement')
+    expect((response as unknown as { error: Error }).error.message).toContain('event')
+    expect(prisma.$transaction).not.toHaveBeenCalled()
   })
 
   it('reject request if route parameters are invalid', async () => {

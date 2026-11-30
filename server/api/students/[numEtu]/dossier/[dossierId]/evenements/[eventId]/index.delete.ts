@@ -4,7 +4,7 @@ import { studentIdSchema } from '~~/shared/schemas/student'
 import { prisma } from '~~/server/utils/prisma'
 import { checkAuthWithOnlySelfStudentData } from '~~/server/utils/middleware'
 import UserRole from '~~/shared/types/role'
-import { DemarcheEvenement } from '~~/generated/prisma/client'
+import { unlink } from 'node:fs/promises'
 
 defineRouteMeta({
   openAPI: {
@@ -65,7 +65,45 @@ export default defineEventHandler(async (event) => {
   await checkAuthWithOnlySelfStudentData(event, numEtu, [UserRole.Student])
 
   // TODO transaction & files
-  let updatedEvent: DemarcheEvenement | null = null
+
+  const existingEvent = await prisma.demarcheEvenement.findUnique({
+    where: {
+      idRecherche: dossierId,
+      idDemarche: eventId
+    },
+    select: {
+      idDemarche: true,
+      idRecherche: true,
+      LienPj: {
+        select: {
+          PieceJointe: {
+            select: {
+              idPieceJointe: true,
+              chemin: true
+            }
+          }
+        }
+      }
+    }
+  })
+
+  if (!existingEvent) {
+    return sendError(event, createError({
+      statusCode: 404,
+      message: 'event not found'
+    }))
+  }
+
+  // Delete all associated files
+  await Promise.all(existingEvent.LienPj.map(async (lien) => {
+    const filePath = lien.PieceJointe.chemin
+    try {
+      await unlink(filePath)
+    } catch (err) {
+      console.error(`Failed to delete file at ${filePath}:`, err)
+    }
+  }))
+
   await prisma.$transaction(async (prisma) => {
     await prisma.demarcheRechercheContact.deleteMany({
       where: {
@@ -73,20 +111,27 @@ export default defineEventHandler(async (event) => {
       }
     })
 
-    updatedEvent = await prisma.demarcheEvenement.delete({
+    await prisma.lienPj.deleteMany({
+      where: {
+        idDemarche: eventId
+      }
+    })
+
+    await Promise.all(existingEvent.LienPj.map(async (lien) => {
+      await prisma.pieceJointe.delete({
+        where: {
+          idPieceJointe: lien.PieceJointe.idPieceJointe
+        }
+      })
+    }))
+
+    await prisma.demarcheEvenement.delete({
       where: {
         idRecherche: dossierId,
         idDemarche: eventId
       }
     })
   })
-
-  if (!updatedEvent) {
-    return sendError(event, createError({
-      statusCode: 404,
-      message: 'Impossible de trouver l\'événement à mettre à jour'
-    }))
-  }
 
   return {
     statusCode: 204

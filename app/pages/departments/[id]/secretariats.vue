@@ -31,6 +31,8 @@ const breadcrumbs = [
   { label: 'Départements', to: '/departments' },
   { label: 'Secrétariats', to: `/departments/${route.params.id}/secretariats` }
 ]
+
+// const departmentTags = await useFetch<{ nomTag: string }[]>(`/api/departments/${route.params.id}/tags`)
 </script>
 
 <template>
@@ -56,7 +58,6 @@ const breadcrumbs = [
     </template>
 
     <template #body>
-      <!-- TODO: Ajouter tags départment -->
       <PersonnelsTable
         ref="personnelsTable"
         :type="'secretariat'"
