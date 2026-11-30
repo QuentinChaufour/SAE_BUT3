@@ -4,7 +4,7 @@ interface APIConnectedStudent {
   readOnly: boolean
   formation: {
     nom: string
-    departement: string,
+    departement: string
     idDepartement: number
   }
 }

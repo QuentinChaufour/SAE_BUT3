@@ -43,8 +43,8 @@ describe('FileDetails', () => {
     const addToModel = vi.fn<(value: EventFile[]) => void>()
     const addWrapper = await mountSuspended(FileDetails, {
       props: {
-        files: [file],
-        modelValue: [],
+        'files': [file],
+        'modelValue': [],
         'onUpdate:modelValue': addToModel
       }
     })
@@ -55,8 +55,8 @@ describe('FileDetails', () => {
     const removeFromModel = vi.fn<(value: EventFile[]) => void>()
     const removeWrapper = await mountSuspended(FileDetails, {
       props: {
-        files: [file],
-        modelValue: [file],
+        'files': [file],
+        'modelValue': [file],
         'onUpdate:modelValue': removeFromModel
       }
     })
