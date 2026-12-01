@@ -487,7 +487,7 @@ onMounted(async () => {
       <UFormField
         label="Fichiers"
         name="files"
-        description="Ajoutez des fichiers liés à l’événement (e.g. Votre CV,LM, une capture d'écran). Vous pouvez télécharger plusieurs fichiers à la fois."
+        description="Ajoutez des fichiers liés à l’événement (e.g. votre CV, lettre de motivation, une capture d'écran). Vous pouvez télécharger plusieurs fichiers à la fois."
       >
         <UFileUpload
           v-model="files"
