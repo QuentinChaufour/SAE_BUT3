@@ -5,6 +5,114 @@ import { studentIdSchema } from '~~/shared/schemas/student'
 import { checkAuthWithOnlySelfStudentData } from '~~/server/utils/middleware'
 import UserRole from '~~/shared/types/role'
 
+defineRouteMeta({
+  openAPI: {
+    tags: ['student'],
+    description: 'Obtenir un dossier de recherche d\'un étudiant.',
+    parameters: [
+      {
+        name: 'numEtu',
+        in: 'path',
+        description: 'Le numéro d\'étudiant.',
+        required: true,
+        schema: { type: 'string' }
+      },
+      {
+        name: 'dossierId',
+        in: 'path',
+        description: 'Filtrer un dossier de recherche spécifique de l\'étudiant.',
+        required: true,
+        schema: { type: 'number' }
+      }
+    ],
+    responses: {
+      200: {
+        description: 'Le dossier complet.',
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                statusCode: { type: 'number' },
+                data: {
+                  type: 'object',
+                  properties: {
+                    idRecherche: { type: 'number' },
+                    description: { type: 'string' },
+                    titre: { type: 'string' },
+                    alternance: { type: 'boolean' },
+                    Entreprise: {
+                      type: 'object',
+                      properties: {
+                        nom: { type: 'string' },
+                        nomEtab: { type: 'string' },
+                        adresse: { type: 'string' },
+                        codePostal: { type: 'string' },
+                        ville: { type: 'string' }
+                      }
+                    },
+                    DemarcheEvenement: {
+                      type: 'array',
+                      items: {
+                        type: 'object',
+                        properties: {
+                          idDemarche: { type: 'number' },
+                          date: { type: 'string', format: 'date-time' },
+                          description: { type: 'string' },
+                          titre: { type: 'string' },
+                          status: { type: 'string' },
+                          source: { type: 'string' },
+                          LienPj: {
+                            type: 'array',
+                            items: {
+                              type: 'object',
+                              properties: {
+                                PieceJointe: {
+                                  type: 'object',
+                                  properties: {
+                                    idPieceJointe: { type: 'number' },
+                                    nom: { type: 'string' },
+                                    taille: { type: 'number' },
+                                    type: { type: 'string' }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          DemarcheRechercheContact: {
+                            type: 'array',
+                            items: {
+                              type: 'object',
+                              properties: {
+                                DemarcheContact: { type: 'object' }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    DepartementTagRecherche: {
+                      type: 'array',
+                      items: {
+                        type: 'object',
+                        properties: {
+                          DepartementTag: { type: 'object' }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      403: { description: 'Forbidden' },
+      404: { description: 'Dossier not found' }
+    }
+  }
+})
+
 const paramsSchema = z.object({
   numEtu: studentIdSchema,
   dossierId: dossierIdSchema
@@ -14,9 +122,6 @@ export default defineEventHandler(async (event) => {
   const { numEtu, dossierId } = await getValidatedRouterParams(event, paramsSchema.parse)
 
   await checkAuthWithOnlySelfStudentData(event, numEtu, [UserRole.Student, UserRole.Secretary, UserRole.Teacher, UserRole.Admin])
-  // récupérer le dossier de recherche
-
-  // TODO Forbidden access if the user is not the student himself or a secretary, teacher or admin
 
   const dossier = await prisma.rechercheStage.findUnique({
     select: {
@@ -46,7 +151,9 @@ export default defineEventHandler(async (event) => {
               PieceJointe: {
                 select: {
                   idPieceJointe: true,
-                  nom: true
+                  nom: true,
+                  taille: true,
+                  type: true
                 }
               }
             }

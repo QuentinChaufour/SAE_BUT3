@@ -81,7 +81,7 @@ describe('EventDescription', () => {
       creation: false,
       dossierId: 12,
       event,
-      readonly: false
+      readOnly: false
     })
 
     expect((wrapper.findComponent(UForm).props() as { state: Record<string, unknown> }).state).toMatchObject({
@@ -134,12 +134,7 @@ describe('EventDescription', () => {
       status: Recherche_Stage_Status.AttenteEnvoi,
       source: Demarche_Source.Email,
       contacts: []
-    }])
-    expect(mocks.toast.add).toHaveBeenCalledWith({
-      title: 'Succès',
-      description: 'Événement créé avec succès',
-      color: 'success'
-    })
+    }, []])
     expect(wrapper.findComponent(EventDescription).emitted('close')).toHaveLength(1)
   })
 

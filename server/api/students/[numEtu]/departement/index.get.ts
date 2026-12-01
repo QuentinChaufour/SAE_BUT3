@@ -4,6 +4,48 @@ import { prisma } from '~~/server/utils/prisma'
 import UserRole from '~~/shared/types/role'
 import { checkAuthWithOnlySelfStudentData } from '~~/server/utils/middleware'
 
+// TODO a refaire avec gestion des années etc ...
+
+defineRouteMeta({
+  openAPI: {
+    tags: ['student'],
+    description: 'Récupère le département universitaire d\'un étudiant.',
+    parameters: [
+      {
+        name: 'numEtu',
+        in: 'path',
+        description: 'Le numéro d\'étudiant.',
+        required: true,
+        schema: { type: 'string' }
+      }
+    ],
+    responses: {
+      200: {
+        description: 'Département récupéré avec succès.',
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                statusCode: { type: 'number' },
+                data: {
+                  type: 'object',
+                  properties: {
+                    idDepartement: { type: 'string' },
+                    nomDepartement: { type: 'string' }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      403: { description: 'Forbidden' },
+      404: { description: 'Département non trouvé pour l\'étudiant donné' }
+    }
+  }
+})
+
 const routeSchema = z.object({
   numEtu: studentIdSchema
 })

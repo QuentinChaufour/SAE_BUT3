@@ -14,6 +14,10 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
+  runtimeConfig: {
+    uploadDir: process.env.UPLOAD_DIR || '/tmp/uploads'
+  },
+
   routeRules: {
     '/': { prerender: true }
   },
@@ -25,7 +29,6 @@ export default defineNuxtConfig({
       openAPI: true
     }
   },
-
   vite: {
     server: {
       watch: {

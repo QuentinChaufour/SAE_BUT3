@@ -27,6 +27,8 @@ export default defineEventHandler(async (event) => {
   await checkAuth(event, [UserRole.Admin])
 
   const params = await getValidatedRouterParams(event, paramsSchema.parse)
+
+  // TODO check avec erwan
   await prisma.$transaction(async (tx) => {
     await tx.departementTag.deleteMany({ where: { idDepartement: params.id } }) // Tags
     await tx.formation.deleteMany({ where: { idDepartement: params.id } }) // Formations

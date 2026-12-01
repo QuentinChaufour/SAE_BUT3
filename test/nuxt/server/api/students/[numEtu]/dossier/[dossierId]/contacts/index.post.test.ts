@@ -17,6 +17,7 @@ vi.stubGlobal(
   'getValidatedRouterParams',
   async (event: H3Event, parse: (params: unknown) => unknown) => parse(event.context.params)
 )
+vi.stubGlobal('defineRouteMeta', () => {})
 
 vi.stubGlobal('requireUserSession', async () => ({
   user: { role: UserRole.Student, numId: 'o123456789' }
@@ -46,6 +47,7 @@ vi.stubGlobal(
 )
 
 const numEtu = 'o123456789'
+const dossierId = '12'
 
 let handler: typeof import('~~/server/api/students/[numEtu]/dossier/[dossierId]/contacts/index.post')['default']
 
@@ -72,7 +74,7 @@ describe('POST /api/contacts', () => {
     vi.mocked(prisma.demarcheContact.create).mockResolvedValue(contact as never)
 
     const event = {
-      context: { params: { numEtu }, body }
+      context: { params: { numEtu, dossierId }, body }
     } as unknown as H3Event
 
     const response = await handler(event)
@@ -106,7 +108,7 @@ describe('POST /api/contacts', () => {
     vi.mocked(prisma.demarcheContact.create).mockResolvedValue(contact as never)
 
     const event = {
-      context: { params: { numEtu }, body }
+      context: { params: { numEtu, dossierId }, body }
     } as unknown as H3Event
 
     await handler(event)
@@ -132,7 +134,7 @@ describe('POST /api/contacts', () => {
       idRecherche: 12
     }
     const event = {
-      context: { params: { numEtu }, body }
+      context: { params: { numEtu, dossierId }, body }
     } as unknown as H3Event
 
     const response = await handler(event)
@@ -146,6 +148,7 @@ describe('POST /api/contacts', () => {
   it('reject request if the contact body is invalid', async () => {
     const event = {
       context: {
+        params: { numEtu, dossierId },
         body: {
           nom: '',
           prenom: 'Alice',

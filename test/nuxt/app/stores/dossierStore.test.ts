@@ -45,7 +45,7 @@ const dossierResponse = {
     status: Recherche_Stage_Status.Entretien,
     source: Demarche_Source.Email,
     DemarcheRechercheContact: [{ DemarcheContact: contact }],
-    LienPj: [{ PieceJointe: { idPieceJointe: 3, nom: 'cv.pdf' } }]
+    LienPj: [{ PieceJointe: { idPieceJointe: 3, nom: 'cv.pdf', taille: 1234, type: 'application/pdf' } }]
   }]
 }
 
@@ -96,7 +96,7 @@ describe('dossierStore', () => {
       status: Recherche_Stage_Status.Entretien,
       source: Demarche_Source.Email,
       contacts: [contact],
-      files: [{ idPieceJointe: 3, nom: 'cv.pdf' }]
+      files: [{ id: '3', name: 'cv.pdf', size: 1234, type: 'application/pdf' }]
     }])
     expect(store.contacts).toEqual([contact])
   })

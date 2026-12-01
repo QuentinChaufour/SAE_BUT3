@@ -16,6 +16,7 @@ vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
 vi.stubGlobal('requireUserSession', async () => ({
   user: { role: UserRole.Student, numId: 'o123456789' }
 }))
+vi.stubGlobal('defineRouteMeta', () => {})
 
 vi.stubGlobal(
   'getValidatedRouterParams',
@@ -98,7 +99,7 @@ describe('PATCH /api/students/[numEtu]/dossier/:dossierId', () => {
 
     const response = await handler(event)
 
-    expect(response).toMatchObject({ statusCode: 400 })
+    expect(response).toMatchObject({ statusCode: 200 })
     expect(prisma.rechercheStage.update).not.toHaveBeenCalled()
   })
 

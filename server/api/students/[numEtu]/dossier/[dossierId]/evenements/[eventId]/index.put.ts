@@ -6,6 +6,118 @@ import { Demarche_Source, Recherche_Stage_Status } from '~~/generated/prisma/enu
 import { checkAuthWithOnlySelfStudentData } from '~~/server/utils/middleware'
 import UserRole from '~~/shared/types/role'
 
+defineRouteMeta({
+  openAPI: {
+    tags: ['students'],
+    description: 'Met a jour un événement.',
+    parameters: [
+      {
+        name: 'numEtu',
+        in: 'path',
+        required: true,
+        description: 'Numéro de l\'étudiant.',
+        schema: {
+          type: 'string'
+        }
+      },
+      {
+        name: 'dossierId',
+        in: 'path',
+        required: true,
+        description: 'ID du dossier.',
+        schema: {
+          type: 'number'
+        }
+      },
+      {
+        name: 'eventId',
+        in: 'path',
+        required: true,
+        description: 'ID de l\'événement.',
+        schema: {
+          type: 'number'
+        }
+      },
+      {
+        name: 'fileId',
+        in: 'path',
+        required: true,
+        description: 'ID du fichier.',
+        schema: {
+          type: 'number'
+        }
+      }
+    ],
+    requestBody: {
+      required: true,
+      content: {
+        'application/json': {
+          schema: {
+            type: 'object',
+            properties: {
+              titre: { type: 'string' },
+              description: { type: 'string' },
+              date: { type: 'string', format: 'date-time' },
+              source: { type: 'string' },
+              status: { type: 'string' },
+              contacts: {
+                type: 'array',
+                items: {
+                  type: 'number'
+                }
+              }
+            },
+            required: ['titre', 'date', 'source', 'status']
+          }
+        }
+      }
+    },
+    responses: {
+      200: {
+        description: 'Event updated successfully.',
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                statusCode: { type: 'number' },
+                data: {
+                  type: 'object',
+                  properties: {
+                    idDemarche: { type: 'number' },
+                    titre: { type: 'string' },
+                    description: { type: 'string' },
+                    date: { type: 'string', format: 'date-time' },
+                    source: { type: 'string' },
+                    status: { type: 'string' },
+                    contacts: {
+                      type: 'array',
+                      items: {
+                        type: 'object',
+                        properties: {
+                          idContact: { type: 'number' },
+                          nomContact: { type: 'string' },
+                          prenomContact: { type: 'string' }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      403: {
+        description: 'Forbidden.'
+      },
+      404: {
+        description: 'Event not found.'
+      }
+    }
+  }
+})
+
 const routeSchema = z.object({
   numEtu: studentIdSchema,
   dossierId: dossierIdSchema,

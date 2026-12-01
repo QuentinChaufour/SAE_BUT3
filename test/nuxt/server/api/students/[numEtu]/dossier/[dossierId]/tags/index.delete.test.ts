@@ -17,6 +17,7 @@ vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
 vi.stubGlobal('requireUserSession', async () => ({
   user: { role: UserRole.Student, numId: 'o123456789' }
 }))
+vi.stubGlobal('defineRouteMeta', () => {})
 
 vi.stubGlobal(
   'getValidatedRouterParams',

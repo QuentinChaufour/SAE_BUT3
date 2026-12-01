@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import TagSelection from '~/components/common/TagSelection.vue'
-// TODO bug
 
 const tags = defineModel<string[]>('tags', { required: true })
 const toast = useToast()
@@ -8,9 +7,9 @@ const toast = useToast()
 const props = withDefaults(defineProps<{
   idDepartement: number | null
   idDossier: number
-  readonly?: boolean
+  readOnly?: boolean
 }>(), {
-  readonly: false
+  readOnly: false
 })
 
 const dossierTags = ref<string[]>(tags.value)
@@ -21,7 +20,7 @@ const session = useUserSession()
 watch(
   () => props.idDepartement,
   async (newId) => {
-    if (newId !== null) {
+    if (newId !== null && !props.readOnly) {
       try {
         await getDepartementTags(newId)
       } catch (error) {
@@ -114,7 +113,7 @@ onMounted(async () => {
   <TagSelection
     v-model:tags="dossierTags"
     :option-tags="optionTags"
-    :disabled="disabled || readonly"
+    :disabled="disabled || readOnly"
     placeholder="Ajouter un tag"
     @updated-tags="updateDossierTags"
   />

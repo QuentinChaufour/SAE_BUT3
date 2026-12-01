@@ -16,6 +16,7 @@ vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
 vi.stubGlobal('requireUserSession', async () => ({
   user: { role: UserRole.Student, numId: 'o123456789' }
 }))
+vi.stubGlobal('defineRouteMeta', () => {})
 
 vi.stubGlobal(
   'getValidatedRouterParams',
@@ -106,7 +107,9 @@ describe('GET /api/students/[numEtu]/dossier/:dossierId', () => {
                 PieceJointe: {
                   select: {
                     idPieceJointe: true,
-                    nom: true
+                    nom: true,
+                    taille: true,
+                    type: true
                   }
                 }
               }

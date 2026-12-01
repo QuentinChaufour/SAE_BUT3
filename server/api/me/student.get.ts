@@ -53,7 +53,7 @@ export default defineEventHandler(async (event) => {
       Formation: {
         select: {
           nomFormation: true,
-          Departement: { select: { nom: true, anneeActuelle: true } }
+          Departement: { select: { nom: true, anneeActuelle: true, idDepartement: true } }
         }
       }
     }
@@ -65,7 +65,8 @@ export default defineEventHandler(async (event) => {
     readOnly: inscription.annee !== inscription.Formation.Departement.anneeActuelle,
     formation: {
       nom: inscription.Formation.nomFormation,
-      departement: inscription.Formation.Departement.nom
+      departement: inscription.Formation.Departement.nom,
+      idDepartement: inscription.Formation.Departement.idDepartement
     }
   })) satisfies APIConnectedStudent[]
 })

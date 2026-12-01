@@ -70,7 +70,7 @@ describe('GET /api/me/student', () => {
         Formation: {
           select: {
             nomFormation: true,
-            Departement: { select: { nom: true, anneeActuelle: true } }
+            Departement: { select: { nom: true, anneeActuelle: true, idDepartement: true } }
           }
         }
       }
