@@ -6,6 +6,10 @@ Application de gestion de stages et planifications de soutenances réalisée dan
 
 _Au stade actuel du développement, l'application permet :_
 
+- Commun
+  - Connexion à l'application
+  - Changement de mot de passe une fois connecté
+  - Changement de département/année universitaire
 - Recherche de stages/alternances
   - Liste des recherches créées (étudiants et enseignants)
   - Création d'une recherche
