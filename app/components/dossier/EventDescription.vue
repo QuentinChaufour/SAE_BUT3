@@ -346,7 +346,7 @@ onMounted(async () => {
           v-model="state.description"
           class="w-full"
           :disabled="readOnly"
-          placeholder="envoie de la candidature, relance, entretien, etc..."
+          placeholder="Envoi de la candidature, relance, entretien, etc..."
         />
       </UFormField>
 
