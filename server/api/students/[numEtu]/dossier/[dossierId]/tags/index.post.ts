@@ -32,7 +32,7 @@ defineRouteMeta({
           schema: {
             type: 'object',
             properties: {
-              tag: { type: 'string', nullable: true }
+              tag: { type: 'number', nullable: true, description: 'L\'ID du tag à ajouter au dossier.' }
             }
           }
         }
@@ -54,7 +54,7 @@ const paramsSchema = z.object({
 })
 
 const addTagSchema = z.object({
-  tag: z.string().nonoptional()
+  tag: z.number().int().positive().nonoptional()
 })
 
 export default defineEventHandler(async (event) => {
@@ -63,36 +63,21 @@ export default defineEventHandler(async (event) => {
   const { tag } = await readValidatedBody(event, addTagSchema.parse)
 
   try {
-    // TODO restrict the tag to the department of the student in case
-    //  other departments have the same tag name
-    const tagId = await prisma.departementTag.findFirst({
-      where: {
-        nomTag: tag
-      },
-      select: {
-        idTag: true
-      }
-    })
-
-    if (!tagId) {
-      throw new Error('Tag not found')
-    }
-
     await prisma.departementTagRecherche.create({
       data: {
         idRecherche: dossierId,
-        idTag: tagId.idTag
+        idTag: tag
       }
     })
 
     return {
       statusCode: 200,
-      message: `Tag : ${tag} Added successfully`
+      message: `Tag added successfully`
     }
   } catch {
     throw createError({
       statusCode: 404,
-      message: `Tag: ${tag} not found`
+      message: `Tag not found`
     })
   }
 })

@@ -1,21 +1,21 @@
 <script setup lang="ts">
 import TagSelection from '~/components/common/TagSelection.vue'
 
-const tags = defineModel<string[]>('tags', { required: true })
+const tags = defineModel<{ idTag: number, nomTag: string }[]>('tags', { required: true })
 const toast = useToast()
 
 const props = withDefaults(defineProps<{
   idDepartement: number | null
-  idDossier: number
+  idDossier?: number
   readOnly?: boolean
 }>(), {
   readOnly: false
 })
 
-const dossierTags = ref<string[]>(tags.value)
-const optionTags = ref<string[]>([])
+const dossierTags = computed(() => tags.value.map(tag => tag.nomTag))
+const optionTags = ref<{ idTag: number, nomTag: string }[]>([])
 const disabled = ref<boolean>(false)
-const session = useUserSession()
+const dossierStore = useDossierStore()
 
 watch(
   () => props.idDepartement,
@@ -41,7 +41,7 @@ async function getDepartementTags(idDepartement: number | null) {
     throw new Error('idDepartement is null or undefined')
   }
 
-  const response = await $fetch<APIResponse<{ nomTag: string }[]>>(
+  const response = await $fetch<APIResponse<{ idTag: number, nomTag: string }[]>>(
     `/api/departments/${idDepartement}/tags`,
     { method: 'GET' }
   )
@@ -50,58 +50,59 @@ async function getDepartementTags(idDepartement: number | null) {
     throw new Error('Failed to fetch departement tags')
   }
 
-  optionTags.value = response.data.map(tag => tag.nomTag)
-}
-
-async function deleteTag(tagToDelete: string) {
-  const index = tags.value.indexOf(tagToDelete)
-  if (index !== -1) {
-    const response = await $fetch<APIResponse<null>>(`/api/students/${session.user.value?.numId}/dossier/${props.idDossier}/tags`, {
-      method: 'DELETE',
-      body: { tag: tagToDelete }
-    })
-
-    if (!response.statusCode || response.statusCode !== 200) {
-      throw new Error('Failed to add tag')
-    }
-  }
-}
-
-async function addTag(newTag: string) {
-  if (!dossierTags.value.includes(newTag)) {
-    dossierTags.value.push(newTag)
-  }
-
-  const response = await $fetch<APIResponse<null>>(`/api/students/${session.user.value?.numId}/dossier/${props.idDossier}/tags`, {
-    method: 'POST',
-    body: { tag: newTag }
-  })
-
-  if (!response.statusCode || response.statusCode !== 200) {
-    throw new Error('Failed to add tag')
-  }
+  optionTags.value = response.data
 }
 
 async function updateDossierTags(newTags: string[]) {
-  dossierTags.value = newTags
+  if (!props.idDossier) {
+    // If idDossier is not provided, we are in creation mode, just update the tags.
+    tags.value = optionTags.value.filter(tag => newTags.includes(tag.nomTag))
+    return
+  }
 
-  tags.value.forEach((tag) => {
-    if (!dossierTags.value.includes(tag)) {
-      deleteTag(tag)
-      tags.value = tags.value.filter(t => t !== tag)
-    }
-  })
+  const desiredById = new Map<number, { idTag: number, nomTag: string }>()
 
-  dossierTags.value.forEach((tag) => {
-    if (!tags.value.includes(tag)) {
-      addTag(tag)
-      tags.value.push(tag)
+  for (const name of new Set(newTags)) {
+    const tag = optionTags.value.find(option => option.nomTag === name)
+    if (tag) desiredById.set(tag.idTag, tag)
+  }
+
+  const currentById = new Map(tags.value.map(tag => [tag.idTag, tag]))
+  const toAdd = [...desiredById.values()].filter(tag => !currentById.has(tag.idTag))
+  const toRemove = [...currentById.values()].filter(tag => !desiredById.has(tag.idTag))
+
+  try {
+    if (props.idDossier) {
+      await Promise.all([
+        ...toAdd.map(tag => dossierStore.addTag(tag)),
+        ...toRemove.map(tag => dossierStore.deleteTag(tag))
+      ])
     }
-  })
+
+    // Also handles tag selection while creating a dossier.
+    tags.value = [...desiredById.values()]
+    toast.add({
+      color: 'success',
+      title: 'Tags mis à jour',
+      description: 'Les tags du dossier ont été mis à jour avec succès.'
+    })
+  } catch (error) {
+    toast.add({
+      color: 'error',
+      title: 'Erreur',
+      description: 'Impossible de mettre à jour les tags du dossier'
+    })
+    console.error(error)
+  }
 }
 
 onMounted(async () => {
   try {
+    if (props.readOnly) {
+      disabled.value = true
+      return
+    }
+
     await getDepartementTags(props.idDepartement)
   } catch (error) {
     console.warn(error)
@@ -112,7 +113,7 @@ onMounted(async () => {
 <template>
   <TagSelection
     v-model:tags="dossierTags"
-    :option-tags="optionTags"
+    :option-tags="optionTags.map(tag => tag.nomTag)"
     :disabled="disabled || readOnly"
     placeholder="Ajouter un tag"
     @updated-tags="updateDossierTags"

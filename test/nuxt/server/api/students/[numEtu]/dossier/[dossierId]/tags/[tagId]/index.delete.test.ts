@@ -7,7 +7,6 @@ import UserRole from '~~/shared/types/role'
 vi.mock('~~/server/utils/prisma', () => ({
   prisma: {
     departementTagRecherche: {
-      findFirst: vi.fn(),
       delete: vi.fn()
     }
   }
@@ -42,24 +41,21 @@ vi.stubGlobal(
   }
 )
 
-let handler: typeof import('~~/server/api/students/[numEtu]/dossier/[dossierId]/tags/index.delete')['default']
+let handler: typeof import('~~/server/api/students/[numEtu]/dossier/[dossierId]/tags/[tagId]/index.delete')['default']
 
 const numEtu = 'o123456789'
 const dossierId = '12'
-const tag = 'JavaScript'
+const tagId = '4'
 
 describe('DELETE /api/students/[numEtu]/dossier/:dossierId/tags', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
     handler = (await import(
-      '~~/server/api/students/[numEtu]/dossier/[dossierId]/tags/index.delete'
+      '~~/server/api/students/[numEtu]/dossier/[dossierId]/tags/[tagId]/index.delete'
     )).default
   })
 
   it('delete a tag from a dossier', async () => {
-    vi.mocked(prisma.departementTagRecherche.findFirst).mockResolvedValue({
-      idTag: 4
-    } as never)
     vi.mocked(prisma.departementTagRecherche.delete).mockResolvedValue({
       idRecherche: 12,
       idTag: 4
@@ -67,24 +63,12 @@ describe('DELETE /api/students/[numEtu]/dossier/:dossierId/tags', () => {
 
     const event = {
       context: {
-        params: { numEtu, dossierId },
-        body: { tag }
+        params: { numEtu, dossierId, tagId }
       }
     } as unknown as H3Event
 
     const response = await handler(event)
 
-    expect(prisma.departementTagRecherche.findFirst).toHaveBeenCalledWith({
-      where: {
-        idRecherche: 12,
-        DepartementTag: {
-          nomTag: tag
-        }
-      },
-      select: {
-        idTag: true
-      }
-    })
     expect(prisma.departementTagRecherche.delete).toHaveBeenCalledWith({
       where: {
         idRecherche_idTag: {
@@ -95,61 +79,60 @@ describe('DELETE /api/students/[numEtu]/dossier/:dossierId/tags', () => {
     })
     expect(response).toEqual({
       statusCode: 200,
-      message: `Tag : ${tag} deleted successfully`
+      message: 'Tag deleted successfully'
     })
   })
 
   it('return not found when the tag is not associated with the dossier', async () => {
-    vi.mocked(prisma.departementTagRecherche.findFirst).mockResolvedValue(null)
-
+    vi.mocked(prisma.departementTagRecherche.delete).mockRejectedValue(new Error('Delete failed'))
     const event = {
       context: {
-        params: { numEtu, dossierId },
-        body: { tag }
+        params: { numEtu, dossierId, tagId }
       }
     } as unknown as H3Event
 
-    await expect(handler(event)).rejects.toThrow(`Tag: ${tag} not found`)
-    expect(prisma.departementTagRecherche.delete).not.toHaveBeenCalled()
+    await expect(handler(event)).rejects.toThrow('Tag not found')
+    expect(prisma.departementTagRecherche.delete).toHaveBeenCalledWith({
+      where: {
+        idRecherche_idTag: {
+          idRecherche: 12,
+          idTag: 4
+        }
+      }
+    })
   })
 
   it('return not found when deleting the tag fails', async () => {
-    vi.mocked(prisma.departementTagRecherche.findFirst).mockResolvedValue({
-      idTag: 4
-    } as never)
     vi.mocked(prisma.departementTagRecherche.delete).mockRejectedValue(new Error('Delete failed'))
 
     const event = {
       context: {
-        params: { numEtu, dossierId },
-        body: { tag }
+        params: { numEtu, dossierId, tagId }
       }
     } as unknown as H3Event
 
-    await expect(handler(event)).rejects.toThrow(`Tag: ${tag} not found`)
+    await expect(handler(event)).rejects.toThrow('Tag not found')
   })
 
   it('reject request if the dossier ID is invalid', async () => {
     const event = {
       context: {
-        params: { numEtu, dossierId: 'invalid' },
-        body: { tag }
+        params: { numEtu, dossierId: 'invalid', tagId }
       }
     } as unknown as H3Event
 
     await expect(handler(event)).rejects.toThrow()
-    expect(prisma.departementTagRecherche.findFirst).not.toHaveBeenCalled()
+    expect(prisma.departementTagRecherche.delete).not.toHaveBeenCalled()
   })
 
   it('reject request if the tag is missing', async () => {
     const event = {
       context: {
-        params: { numEtu, dossierId },
-        body: {}
+        params: { numEtu, dossierId }
       }
     } as unknown as H3Event
 
     await expect(handler(event)).rejects.toThrow()
-    expect(prisma.departementTagRecherche.findFirst).not.toHaveBeenCalled()
+    expect(prisma.departementTagRecherche.delete).not.toHaveBeenCalled()
   })
 })

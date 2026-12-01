@@ -161,7 +161,7 @@ describe('Student dossier page', () => {
     await mountPage()
 
     await vi.waitFor(() => expect(mocks.store.initState).toHaveBeenCalledWith(42))
-    expect(mocks.fetch).toHaveBeenCalledWith('/api/students/o123456789/departement', { method: 'GET' })
+    expect(mocks.store.initState).toHaveBeenCalledTimes(1)
   })
 
   it('renders dossier details and empty contact/file states', async () => {

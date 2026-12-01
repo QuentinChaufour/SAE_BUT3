@@ -44,7 +44,7 @@ interface StoreState {
   dossier: DossierFull | null
   events: EventInfo[]
   contacts: DemarcheContact[]
-  dossierTags: string[]
+  dossierTags: Omit<DepartementTag, 'idDepartement'>[]
 }
 
 export const useDossierStore = defineStore('dossier', {
@@ -88,7 +88,10 @@ export const useDossierStore = defineStore('dossier', {
 
       // populate the dossierTags array with the tags from the dossier
       for (const tag of this.dossier?.DepartementTagRecherche ?? []) {
-        this.dossierTags.push(tag.DepartementTag.nomTag)
+        this.dossierTags.push({
+          idTag: tag.DepartementTag.idTag,
+          nomTag: tag.DepartementTag.nomTag
+        })
       }
 
       // populate the timeline items with the events from the dossier
@@ -133,6 +136,46 @@ export const useDossierStore = defineStore('dossier', {
         this.dossier.alternance = state.alternance
       } catch (error) {
         console.error('Error updating dossier:', error)
+        throw error
+      }
+    },
+    async deleteTag(tagToDelete: { idTag: number, nomTag: string }) {
+      try {
+        const index = this.dossierTags.indexOf(tagToDelete)
+        const session = useUserSession()
+        const response = await $fetch<APIResponse<null>>(`/api/students/${session.user.value?.numId}/dossier/${this.getDossierId}/tags/${tagToDelete.idTag}`, {
+          method: 'DELETE'
+        })
+
+        if (index !== -1) {
+          this.dossierTags.splice(index, 1)
+        }
+
+        if (!response.statusCode || response.statusCode !== 200) {
+          throw new Error('Failed to add tag')
+        }
+      } catch (error) {
+        console.error('Error deleting tag:', error)
+        throw error
+      }
+    },
+    async addTag(newTag: { idTag: number, nomTag: string }) {
+      if (!this.dossierTags.find(tag => tag.idTag === newTag.idTag)) {
+        this.dossierTags.push(newTag)
+      }
+
+      try {
+        const session = useUserSession()
+        const response = await $fetch<APIResponse<null>>(`/api/students/${session.user.value?.numId}/dossier/${this.getDossierId}/tags`, {
+          method: 'POST',
+          body: { tag: newTag.idTag }
+        })
+
+        if (!response.statusCode || response.statusCode !== 200) {
+          throw new Error('Failed to add tag')
+        }
+      } catch (error) {
+        console.error('Error adding tag:', error)
         throw error
       }
     },

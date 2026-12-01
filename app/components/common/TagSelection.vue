@@ -8,13 +8,19 @@ const props = withDefaults(defineProps<{
   disabled: false
 })
 
+const dossierTags = ref<string[]>(tags.value)
+
+watch(
+  () => tags.value,
+  (value) => { dossierTags.value = [...value] },
+  { immediate: true, deep: true }
+)
+
 const loading = computed(() => !(props.optionTags.length > 0))
 
 const emits = defineEmits<{
   updatedTags: [tags: string[]]
 }>()
-
-const dossierTags = ref<string[]>(tags.value)
 </script>
 
 <template>
