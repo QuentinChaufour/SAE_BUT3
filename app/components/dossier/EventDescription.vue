@@ -491,7 +491,7 @@ onMounted(async () => {
       >
         <UFileUpload
           v-model="files"
-          label="Insérez vos fichier"
+          label="Insérez vos fichiers"
           description="Accepté : .pdf, .jpg, .png ..."
           :accept="Array.from(AllowedMIMEFile).join(',')"
           layout="list"
