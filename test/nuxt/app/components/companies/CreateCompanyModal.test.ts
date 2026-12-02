@@ -46,7 +46,7 @@ describe('CreateCompanyModal', () => {
     expect(seperator.props('label')).toBe('ou')
 
     const companyInputFields = wrapper.findAllComponents(UFormField).filter(component => component.props('label') !== 'Préremplir avec le SIRET')
-    const nomLabels = ['Nom de l\'entreprise', 'Nom de l\'établissement (optionnel)', 'Adresse', 'Code postal', 'Ville', 'Entreprise étrangère']
+    const nomLabels = ['Nom de l\'entreprise', 'Nom de l\'établissement', 'Adresse', 'Code postal', 'Ville', 'Entreprise étrangère']
 
     expect(companyInputFields.length).toBe(nomLabels.length)
     for (let i = 0; i < companyInputFields.length; i++) {
@@ -266,7 +266,7 @@ describe('CreateCompanyModal', () => {
     const nomEntrepriseField = wrapper.findAllComponents(UFormField).find(component => component.props('label') === 'Nom de l\'entreprise')
     expect(nomEntrepriseField).toBeDefined()
 
-    const nomEtabField = wrapper.findAllComponents(UFormField).find(component => component.props('label') === 'Nom de l\'établissement (optionnel)')
+    const nomEtabField = wrapper.findAllComponents(UFormField).find(component => component.props('label') === 'Nom de l\'établissement')
     expect(nomEtabField).toBeDefined()
 
     const adresseField = wrapper.findAllComponents(UFormField).find(component => component.props('label') === 'Adresse')

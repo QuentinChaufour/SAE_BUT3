@@ -68,12 +68,19 @@ describe('connectedStudent Store', () => {
       expect(store.getSelectedPromotion).toEqual(mockPromotions[1])
     })
 
-    it('getSelectedPromotion clears invalid cookie and fallback to first promotion', () => {
+    it('getSelectedPromotion defaults to the most recent promotion regardless of list order', () => {
+      const store = useConnectedStudentStore()
+      store.promotions = [...mockPromotions].reverse()
+
+      expect(store.getSelectedPromotion).toEqual(mockPromotions[1])
+    })
+
+    it('getSelectedPromotion clears invalid cookie and fallback to the most recent promotion', () => {
       const store = useConnectedStudentStore()
       store.promotions = mockPromotions
       mocks.cookieValues['selectedPromotion'] = '9999'
 
-      expect(store.getSelectedPromotion).toEqual(mockPromotions[0])
+      expect(store.getSelectedPromotion).toEqual(mockPromotions[1])
       expect(mocks.cookieValues['selectedPromotion']).toBeNull()
     })
 

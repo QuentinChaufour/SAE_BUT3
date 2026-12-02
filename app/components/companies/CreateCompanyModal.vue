@@ -134,7 +134,10 @@ function switchEtranger(status: boolean) {
         :state="state"
         @submit="onSubmit"
       >
-        <UFormField label="Nom de l'entreprise">
+        <UFormField
+          label="Nom de l'entreprise"
+          required
+        >
           <UInput
             v-model="state.nom"
             placeholder="Nom"
@@ -144,7 +147,10 @@ function switchEtranger(status: boolean) {
             :maxlength="100"
           />
         </UFormField>
-        <UFormField label="Nom de l'établissement (optionnel)">
+        <UFormField
+          label="Nom de l'établissement"
+          hint="Optionnel"
+        >
           <UInput
             v-model="state.nomEtab"
             placeholder="Nom"
@@ -152,7 +158,10 @@ function switchEtranger(status: boolean) {
             :maxlength="100"
           />
         </UFormField>
-        <UFormField label="Adresse">
+        <UFormField
+          label="Adresse"
+          required
+        >
           <UInput
             v-model="state.adresse"
             placeholder="Adresse"
@@ -161,7 +170,10 @@ function switchEtranger(status: boolean) {
             required
           />
         </UFormField>
-        <UFormField label="Code postal">
+        <UFormField
+          label="Code postal"
+          :required="!state.etranger"
+        >
           <UInput
             v-model="state.codePostal"
             placeholder="Code postal"
@@ -169,7 +181,10 @@ function switchEtranger(status: boolean) {
             :maxlength="10"
           />
         </UFormField>
-        <UFormField label="Ville">
+        <UFormField
+          label="Ville"
+          required
+        >
           <UInput
             v-model="state.ville"
             placeholder="Ville"

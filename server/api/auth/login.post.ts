@@ -4,7 +4,7 @@ import UserRole from '~~/shared/types/role'
 
 const loginSchema = z.object({
   login: z.string().trim().min(1, 'Le login doit faire au minimum 1 caratère'),
-  password: z.string().trim().min(8, 'Le mot de passe doit faire au minimum 8 caratère')
+  password: z.string().trim().min(1, 'Le mot de passe doit faire au minimum 1 caratère')
 })
 
 defineRouteMeta({

@@ -90,10 +90,14 @@ async function onSubmit(_event: FormSubmitEvent<Schema>) {
 
     toast.add({
       title: 'Personnel ajouté',
-      description: props.type === 'secretariat'
-        ? `${state.prenom} ${state.nom} a été ajouté au département ${props.department.nom}.`
-        : `${state.prenom} ${state.nom} a été ajouté comme administrateur.`,
-      color: 'success'
+      description: [
+        props.type === 'secretariat'
+          ? `${state.prenom} ${state.nom} a été ajouté au département ${props.department.nom}.`
+          : `${state.prenom} ${state.nom} a été ajouté comme administrateur.`,
+        'Le mot de passe par défaut est le numéro personnel.'
+      ].join('\n'),
+      color: 'success',
+      duration: 10_000
     })
 
     emit('created', { numPersonnel: state.numPersonnel, nom: state.nom, prenom: state.prenom, email: state.email || '' })

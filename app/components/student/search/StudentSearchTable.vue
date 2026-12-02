@@ -41,13 +41,7 @@ const columns: TableColumn<RechercheStageWithEntreprise>[] = [
   {
     accessorKey: 'dateDerniereModification',
     header: 'Date MàJ',
-    cell: ({ row }) => {
-      return new Date(row.getValue('dateDerniereModification')).toLocaleString('fr-FR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-      })
-    }
+    cell: ({ row }) => formatDateToFRFormat(row.getValue('dateDerniereModification'))
   },
   {
     id: 'entreprise',
@@ -187,7 +181,7 @@ function searchSelected(row: RechercheStageWithEntreprise) {
       :columns="columns"
       :search-fields="searchFields"
       search-placeholder="Rechercher parmi les recherches..."
-      :page-size="5"
+      :page-size="10"
       sortable
       selectable
       @selected="searchSelected"
