@@ -34,7 +34,7 @@ const items = computed<DropdownMenuItem[][]>(() => {
   <UDropdownMenu
     :items="items"
     :content="{ align: 'center', collisionPadding: 12 }"
-    :ui="{ content: collapsed ? 'w-48' : 'w-(--reka-dropdown-menu-trigger-width)' }"
+    :ui="{ content: 'w-max min-w-(--reka-dropdown-menu-trigger-width) max-w-[calc(100vw-1.5rem)]' }"
   >
     <UButton
       v-bind="{
