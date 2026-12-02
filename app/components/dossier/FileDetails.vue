@@ -45,7 +45,7 @@ function deleteFile(file: EventFile) {
         name="i-lucide-file"
         class="h-5 w-5 shrink-0 text-gray-500 "
       />
-      <div class="flex min-w-0 flex-1 gap-2">
+      <div class="flex items-center min-w-0 flex-1 gap-2">
         <span
           class="min-w-0 truncate text-sm text-gray-600"
           :title="file.name"
