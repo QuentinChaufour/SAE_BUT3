@@ -37,33 +37,36 @@ function deleteFile(file: EventFile) {
   <div
     v-for="file in props.files"
     :key="file.id"
+    class="flex justify-between gap-2 my-4 p-2 rounded-md border-2 border-gray-200"
+    :class="{ 'border-red-300': model.some(f => f.id === file.id) }"
   >
-    <div
-      :key="file.id"
-      :class="'flex items-center justify-between gap-2 ' + (model.some(f => f.id === file.id) ? 'bg-red-100' : '')"
-    >
+    <div class="flex min-w-0 max-w-[80%] flex-1 items-center gap-2">
       <UIcon
-        name="file"
-        class="w-5 h-5 text-gray-500"
+        name="i-lucide-file"
+        class="h-5 w-5 shrink-0 text-gray-500 "
       />
-      <div class="flex items-center gap-2">
-        <span class="text-sm text-gray-600">{{ file.name }}</span>
-        <span class="text-xs text-gray-400">({{ formatFileSize(file.size) }})</span>
+      <div class="flex min-w-0 flex-1 gap-2">
+        <span
+          class="min-w-0 truncate text-sm text-gray-600"
+          :title="file.name"
+        >
+          {{ file.name }}
+        </span>
+        <span class="shrink-0 text-xs text-gray-400">
+          ({{ formatFileSize(file.size) }})
+        </span>
       </div>
-
-      <UButton
-        @click="emits('download', file)"
-      >
-        Télécharger
-      </UButton>
-
-      <UButton
-        v-if="!props.readOnly"
-        class="text-red-500 hover:text-red-700 text-sm"
-        @click.prevent="deleteFile(file)"
-      >
-        {{ model.some(f => f.id === file.id) ? 'Annuler' : 'Supprimer' }}
-      </UButton>
     </div>
+    <UButton
+      @click="emits('download', file)"
+    >
+      Télécharger
+    </UButton>
+    <UButton
+      v-if="!props.readOnly"
+      color="error"
+      icon="i-lucide-trash-2"
+      @click.prevent="deleteFile(file)"
+    />
   </div>
 </template>

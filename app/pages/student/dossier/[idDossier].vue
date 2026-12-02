@@ -2,10 +2,8 @@
 import UserRole from '~~/shared/types/role'
 import { z } from 'zod/v4'
 import type {
-  DemarcheContact,
-  Departement
+  DemarcheContact
 } from '~~/generated/prisma/client'
-import type { APIResponse } from '~~/shared/types/apiResponse'
 import EventsManagement from '~/components/dossier/EventsManagement.vue'
 import EventDescription from '~/components/dossier/EventDescription.vue'
 import ContactForm from '~/components/forms/ContactForm.vue'
@@ -57,7 +55,7 @@ const getEventFiles = computed(() => {
   return files
 })
 
-const departementId = ref<number | null>(null)
+const departementId = studentStore.getSelectedPromotion?.formation.idDepartement || null
 const openedEventCreation = ref<boolean>(false)
 const idDossier = Number(useRoute().params.idDossier)
 const isreadOnly = computed(() => studentStore.isreadOnlyYear)
@@ -76,25 +74,6 @@ const contactItems = computed(() =>
     content: ''
   }))
 )
-
-async function getDepartementId(): Promise<number | null> {
-  const session = useUserSession()
-
-  try {
-    const response = await $fetch<APIResponse<Departement>>(`/api/students/${session.user.value?.numId}/departement`, {
-      method: 'GET'
-    })
-
-    if (!response || response.statusCode !== 200) {
-      throw new Error('Failed to get departement id')
-    }
-
-    return response.data?.idDepartement ?? null
-  } catch (e) {
-    console.error(e)
-    return null
-  }
-}
 
 // keep the contact list up to date when a contact is added or updated
 // without reloading the page & without making another API call
@@ -213,13 +192,13 @@ onMounted(async () => {
     await dossierStore.initState(idDossier)
     await studentStore.fetchPromotions()
 
+    console.log('Dossier loaded:', dossierStore.dossierTags)
+
     if (dossierStore.dossier) {
       state.titre = dossierStore.dossier.titre
       state.description = dossierStore.dossier.description || ''
       state.alternance = dossierStore.dossier.alternance
     }
-
-    departementId.value = await getDepartementId()
   } catch (error) {
     showError({
       statusCode: 500,

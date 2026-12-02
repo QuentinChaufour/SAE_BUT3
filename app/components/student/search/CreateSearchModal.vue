@@ -6,6 +6,7 @@ import type { RechercheStage } from '~~/generated/prisma/client.ts'
 import type { RechercheStageUncheckedCreateInput } from '~~/generated/prisma/models'
 
 import { studentSearchFields } from '~~/shared/schemas/student-search'
+import dossierTagSelections from '~/components/dossier/DossierTagSelection.vue'
 
 type Schema = z.output<typeof studentSearchFields>
 
@@ -19,6 +20,7 @@ interface StateType {
   description: string
   alternance: boolean
   idEntreprise: number | undefined
+  tags: { idTag: number, nomTag: string }[]
 }
 
 function createDefaultState(): StateType {
@@ -26,7 +28,8 @@ function createDefaultState(): StateType {
     titre: '',
     description: '',
     alternance: false,
-    idEntreprise: undefined
+    idEntreprise: undefined,
+    tags: []
   }
 }
 
@@ -44,6 +47,7 @@ const validationMessage = computed(() => {
 const toast = useToast()
 
 const isLoading = ref(false)
+
 async function onSubmit(_event: FormSubmitEvent<Schema>) {
   isLoading.value = true
 
@@ -53,15 +57,16 @@ async function onSubmit(_event: FormSubmitEvent<Schema>) {
   const store = useConnectedStudentStore()
 
   try {
-    const response = await $fetch<RechercheStage>(`/api/students/${numEtu}/search`, {
+    const response = await $fetch<RechercheStage & { tags: { idTag: number, nomTag: string }[] }>(`/api/students/${numEtu}/search`, {
       method: 'POST',
       body: {
         titre: state.titre,
         description: state.description,
         alternance: state.alternance,
         idEntreprise: state.idEntreprise as number,
-        idInscription: store.getSelectedPromotion!.idInscription
-      } satisfies Omit<RechercheStageUncheckedCreateInput, 'numEtu'>
+        idInscription: store.getSelectedPromotion!.idInscription,
+        tags: state.tags
+      } satisfies Omit<RechercheStageUncheckedCreateInput, 'numEtu'> & { tags: { idTag: number, nomTag: string }[] }
     })
 
     toast.add({
@@ -141,6 +146,17 @@ async function onSubmit(_event: FormSubmitEvent<Schema>) {
           />
         </UFormField>
         <!-- TODO: Add tags -->
+
+        <UFormField
+          label="Tags"
+          name="tags"
+        >
+          <dossierTagSelections
+            v-model:tags="state.tags"
+            :id-departement="useConnectedStudentStore().getSelectedPromotion?.formation.idDepartement ?? null"
+          />
+        </UFormField>
+
         <UFormField
           label="Alternance"
           name="alternance"

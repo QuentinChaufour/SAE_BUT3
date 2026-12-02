@@ -6,9 +6,6 @@ import UserRole from '~~/shared/types/role'
 
 vi.mock('~~/server/utils/prisma', () => ({
   prisma: {
-    departementTag: {
-      findFirst: vi.fn()
-    },
     departementTagRecherche: {
       create: vi.fn()
     }
@@ -48,7 +45,7 @@ let handler: typeof import('~~/server/api/students/[numEtu]/dossier/[dossierId]/
 
 const numEtu = 'o123456789'
 const dossierId = '12'
-const tag = 'JavaScript'
+const tag = 4
 
 describe('POST /api/students/[numEtu]/dossier/:dossierId/tags', () => {
   beforeEach(async () => {
@@ -59,12 +56,9 @@ describe('POST /api/students/[numEtu]/dossier/:dossierId/tags', () => {
   })
 
   it('add a tag to a dossier', async () => {
-    vi.mocked(prisma.departementTag.findFirst).mockResolvedValue({
-      idTag: 4
-    } as never)
     vi.mocked(prisma.departementTagRecherche.create).mockResolvedValue({
       idRecherche: 12,
-      idTag: 4
+      idTag: tag
     } as never)
 
     const event = {
@@ -76,25 +70,19 @@ describe('POST /api/students/[numEtu]/dossier/:dossierId/tags', () => {
 
     const response = await handler(event)
 
-    expect(prisma.departementTag.findFirst).toHaveBeenCalledWith({
-      where: { nomTag: tag },
-      select: { idTag: true }
-    })
     expect(prisma.departementTagRecherche.create).toHaveBeenCalledWith({
       data: {
         idRecherche: 12,
-        idTag: 4
+        idTag: tag
       }
     })
     expect(response).toEqual({
       statusCode: 200,
-      message: `Tag : ${tag} Added successfully`
+      message: 'Tag added successfully'
     })
   })
 
   it('return not found when the tag does not exist', async () => {
-    vi.mocked(prisma.departementTag.findFirst).mockResolvedValue(null)
-
     const event = {
       context: {
         params: { numEtu, dossierId },
@@ -102,14 +90,12 @@ describe('POST /api/students/[numEtu]/dossier/:dossierId/tags', () => {
       }
     } as unknown as H3Event
 
-    await expect(handler(event)).rejects.toThrow(`Tag: ${tag} not found`)
-    expect(prisma.departementTagRecherche.create).not.toHaveBeenCalled()
+    vi.mocked(prisma.departementTagRecherche.create).mockRejectedValue(new Error('Association failed'))
+    await expect(handler(event)).rejects.toThrow('Tag not found')
+    expect(prisma.departementTagRecherche.create).toHaveBeenCalled()
   })
 
   it('return not found when the tag association cannot be created', async () => {
-    vi.mocked(prisma.departementTag.findFirst).mockResolvedValue({
-      idTag: 4
-    } as never)
     vi.mocked(prisma.departementTagRecherche.create).mockRejectedValue(new Error('Association failed'))
 
     const event = {
@@ -119,7 +105,7 @@ describe('POST /api/students/[numEtu]/dossier/:dossierId/tags', () => {
       }
     } as unknown as H3Event
 
-    await expect(handler(event)).rejects.toThrow(`Tag: ${tag} not found`)
+    await expect(handler(event)).rejects.toThrow('Tag not found')
   })
 
   it('reject request if the dossier ID is invalid', async () => {
@@ -131,7 +117,7 @@ describe('POST /api/students/[numEtu]/dossier/:dossierId/tags', () => {
     } as unknown as H3Event
 
     await expect(handler(event)).rejects.toThrow()
-    expect(prisma.departementTag.findFirst).not.toHaveBeenCalled()
+    expect(prisma.departementTagRecherche.create).not.toHaveBeenCalled()
   })
 
   it('reject request if the tag is missing', async () => {
@@ -143,6 +129,6 @@ describe('POST /api/students/[numEtu]/dossier/:dossierId/tags', () => {
     } as unknown as H3Event
 
     await expect(handler(event)).rejects.toThrow()
-    expect(prisma.departementTag.findFirst).not.toHaveBeenCalled()
+    expect(prisma.departementTagRecherche.create).not.toHaveBeenCalled()
   })
 })

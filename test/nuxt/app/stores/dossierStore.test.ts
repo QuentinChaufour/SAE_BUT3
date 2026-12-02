@@ -35,7 +35,7 @@ const dossierResponse = {
     ville: 'Paris'
   },
   DepartementTagRecherche: [
-    { DepartementTag: { nomTag: 'Java' } }
+    { DepartementTag: { idTag: 1, nomTag: 'Java' } }
   ],
   DemarcheEvenement: [{
     idDemarche: 8,
@@ -87,7 +87,7 @@ describe('dossierStore', () => {
     expect(mocks.fetch).toHaveBeenNthCalledWith(1, '/api/students/o123456789/dossier/42', { method: 'GET' })
     expect(mocks.fetch).toHaveBeenNthCalledWith(2, '/api/students/o123456789/dossier/42/contacts', { method: 'GET' })
     expect(store.getDossierId).toBe(42)
-    expect(store.dossierTags).toEqual(['Java'])
+    expect(store.dossierTags).toEqual([{ idTag: 1, nomTag: 'Java' }])
     expect(store.events).toEqual([{
       date: '2026-11-07T00:00:00.000Z',
       idDemarche: 8,
@@ -264,5 +264,69 @@ describe('dossierStore', () => {
     await expect(store.fetchContacts()).resolves.toEqual([])
     store.orderEvents()
     expect(store.events.map(item => item.idDemarche)).toEqual([2, 1])
+  })
+
+  it('adds and deletes tags through the API and local state', async () => {
+    const store = useDossierStore()
+    store.$patch({ dossier: { ...dossierResponse, DemarcheEvenement: [], DepartementTagRecherche: [] }, dossierTags: [] })
+    const tag = { idTag: 2, nomTag: 'Python' }
+    mocks.fetch
+      .mockResolvedValueOnce({ statusCode: 200 })
+      .mockResolvedValueOnce({ statusCode: 200 })
+
+    await store.addTag(tag)
+    expect(store.dossierTags).toContainEqual(tag)
+    expect(mocks.fetch).toHaveBeenNthCalledWith(1, '/api/students/o123456789/dossier/42/tags', {
+      method: 'POST',
+      body: { tag: 2 }
+    })
+
+    await store.deleteTag(tag)
+    expect(store.dossierTags).not.toContainEqual(tag)
+    expect(mocks.fetch).toHaveBeenNthCalledWith(2, '/api/students/o123456789/dossier/42/tags/2', {
+      method: 'DELETE'
+    })
+  })
+
+  it('rejects adding or deleting a tag on unsuccessful responses', async () => {
+    const store = useDossierStore()
+    const tag = { idTag: 2, nomTag: 'Python' }
+    store.$patch({ dossier: { ...dossierResponse, DemarcheEvenement: [], DepartementTagRecherche: [] } })
+    mocks.fetch
+      .mockResolvedValueOnce({ statusCode: 500 })
+      .mockResolvedValueOnce({ statusCode: 500 })
+
+    await expect(store.addTag(tag)).rejects.toThrow('Failed to add tag')
+    await expect(store.deleteTag(tag)).rejects.toThrow('Failed to add tag')
+  })
+
+  it('uploads and deletes files while updating the event', async () => {
+    const store = useDossierStore()
+    const eventWithFiles = { ...event, idDemarche: 9, files: [] }
+    store.$patch({ dossier: { ...dossierResponse, DemarcheEvenement: [], DepartementTagRecherche: [] }, events: [eventWithFiles] })
+
+    const file = new File(['test'], 'test.txt', { type: 'text/plain' })
+    mocks.fetch
+      .mockResolvedValueOnce({ statusCode: 200, data: [{ id: '3', name: 'test.txt', size: 4, type: 'text/plain' }] })
+      .mockResolvedValueOnce({ statusCode: 204 })
+
+    await store.uploadFiles([file], 9, 42)
+    expect(mocks.fetch.mock.calls[0]?.[0]).toBe('/api/students/o123456789/dossier/42/evenements/9/files/upload')
+    expect(store.events[0]?.files).toEqual([{ id: '3', name: 'test.txt', size: 4, type: 'text/plain' }])
+
+    await store.deleteFile({ id: '3', name: 'test.txt', size: 4, type: 'text/plain' }, 9, 42)
+    expect(store.events[0]?.files).toEqual([])
+  })
+
+  it('downloads a file as a blob', async () => {
+    const store = useDossierStore()
+    const blob = new Blob(['test'], { type: 'text/plain' })
+    mocks.fetch.mockResolvedValueOnce(blob)
+
+    await expect(store.downloadFile({ id: '3', name: 'test.txt' }, 9, 42)).resolves.toBe(blob)
+    expect(mocks.fetch).toHaveBeenCalledWith(
+      '/api/students/o123456789/dossier/42/evenements/9/files/3/download',
+      { method: 'GET', responseType: 'blob' }
+    )
   })
 })

@@ -12,6 +12,8 @@ vi.mock('~~/server/utils/prisma', () => ({
         pieceJointe: { delete: vi.fn() },
         demarcheContact: { deleteMany: vi.fn() },
         demarcheRechercheContact: { deleteMany: vi.fn() },
+        departementTagRecherche: { deleteMany: vi.fn() },
+        demarcheEvenement: { deleteMany: vi.fn() },
         rechercheStage: { delete: vi.fn() }
       })
     }),

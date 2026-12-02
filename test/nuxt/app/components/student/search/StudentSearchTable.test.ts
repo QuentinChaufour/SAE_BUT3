@@ -41,6 +41,10 @@ const searches = [
 
 describe('StudentSearchTable', () => {
   beforeEach(() => {
+    mocks.fetch.mockReset()
+    mocks.useFetch.mockReset()
+    mocks.refresh.mockReset()
+    mocks.toast.add.mockReset()
     mocks.useFetch.mockReturnValue({
       data: ref(searches),
       refresh: mocks.refresh

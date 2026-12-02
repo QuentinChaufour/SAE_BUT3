@@ -7,7 +7,7 @@ import UserRole from '~~/shared/types/role'
 defineRouteMeta({
   openAPI: {
     tags: ['student'],
-    description: 'Supprime un contact pour un dossier de recherche spécifique d\'un étudiant et tout ses liens avec des démarches de recherche.',
+    description: 'Récupère les tags d\'un département.',
     parameters: [
       {
         name: 'departementId',
@@ -31,7 +31,8 @@ defineRouteMeta({
                   items: {
                     type: 'object',
                     properties: {
-                      nomTag: { type: 'string' }
+                      nomTag: { type: 'string' },
+                      idTag: { type: 'number' }
                     }
                   }
                 }
@@ -61,7 +62,8 @@ export default defineEventHandler(async (event) => {
       idDepartement: params.id
     },
     select: {
-      nomTag: true
+      nomTag: true,
+      idTag: true
     }
   })
 

@@ -5,28 +5,42 @@ import DossierTagSelection from '~/components/dossier/DossierTagSelection.vue'
 import { mountWithUApp } from '../../../utils/utils'
 
 const mocks = vi.hoisted(() => ({
-  fetch: vi.fn()
+  fetch: vi.fn(),
+  addTag: vi.fn(),
+  deleteTag: vi.fn()
 }))
 
 mockNuxtImport('$fetch', () => mocks.fetch)
 mockNuxtImport('useUserSession', () => () => ({
   user: { value: { numId: 'o123456789' } }
 }))
+mockNuxtImport('useDossierStore', () => () => ({
+  addTag: mocks.addTag,
+  deleteTag: mocks.deleteTag
+}))
 
 const departementTags = {
   statusCode: 200,
-  data: [{ nomTag: 'Java' }, { nomTag: 'Python' }, { nomTag: 'TypeScript' }]
+  data: [
+    { idTag: 1, nomTag: 'Java' },
+    { idTag: 2, nomTag: 'Python' },
+    { idTag: 3, nomTag: 'TypeScript' }
+  ]
 }
 
 describe('DossierTagSelection', () => {
   beforeEach(() => {
     mocks.fetch.mockReset()
+    mocks.addTag.mockReset()
+    mocks.deleteTag.mockReset()
+    mocks.addTag.mockResolvedValue(undefined)
+    mocks.deleteTag.mockResolvedValue(undefined)
     mocks.fetch.mockResolvedValue(departementTags)
   })
 
   it('loads department tags and passes them to the tag selection', async () => {
     const wrapper = await mountWithUApp(DossierTagSelection, {
-      tags: ['Java'],
+      tags: [{ idTag: 1, nomTag: 'Java' }],
       idDepartement: 7,
       idDossier: 42
     })
@@ -83,7 +97,7 @@ describe('DossierTagSelection', () => {
 
   it('adds newly selected tags to the dossier', async () => {
     const wrapper = await mountWithUApp(DossierTagSelection, {
-      tags: ['Java'],
+      tags: [{ idTag: 1, nomTag: 'Java' }],
       idDepartement: 7,
       idDossier: 42
     })
@@ -91,16 +105,13 @@ describe('DossierTagSelection', () => {
     await wrapper.findComponent(TagSelection).vm.$emit('updatedTags', ['Java', 'Python'])
 
     await vi.waitFor(() => {
-      expect(mocks.fetch).toHaveBeenCalledWith('/api/students/o123456789/dossier/42/tags', {
-        method: 'POST',
-        body: { tag: 'Python' }
-      })
+      expect(mocks.addTag).toHaveBeenCalledWith({ idTag: 2, nomTag: 'Python' })
     })
   })
 
   it('does not add a tag that is already selected', async () => {
     const wrapper = await mountWithUApp(DossierTagSelection, {
-      tags: ['Java'],
+      tags: [{ idTag: 1, nomTag: 'Java' }],
       idDepartement: 7,
       idDossier: 42
     })
@@ -110,12 +121,13 @@ describe('DossierTagSelection', () => {
     await vi.waitFor(() => {
       expect(mocks.fetch).toHaveBeenCalledWith('/api/departments/7/tags', { method: 'GET' })
     })
-    expect(mocks.fetch).not.toHaveBeenCalledWith('/api/students/o123456789/dossier/42/tags', expect.anything())
+    expect(mocks.addTag).not.toHaveBeenCalled()
+    expect(mocks.deleteTag).not.toHaveBeenCalled()
   })
 
   it('deletes tags removed from the dossier', async () => {
     const wrapper = await mountWithUApp(DossierTagSelection, {
-      tags: ['Java', 'Python'],
+      tags: [{ idTag: 1, nomTag: 'Java' }, { idTag: 2, nomTag: 'Python' }],
       idDepartement: 7,
       idDossier: 42
     })
@@ -123,16 +135,13 @@ describe('DossierTagSelection', () => {
     await wrapper.findComponent(TagSelection).vm.$emit('updatedTags', ['Java'])
 
     await vi.waitFor(() => {
-      expect(mocks.fetch).toHaveBeenCalledWith('/api/students/o123456789/dossier/42/tags', {
-        method: 'DELETE',
-        body: { tag: 'Python' }
-      })
+      expect(mocks.deleteTag).toHaveBeenCalledWith({ idTag: 2, nomTag: 'Python' })
     })
   })
 
   it('replaces a selected tag with a new tag', async () => {
     const wrapper = await mountWithUApp(DossierTagSelection, {
-      tags: ['Java'],
+      tags: [{ idTag: 1, nomTag: 'Java' }],
       idDepartement: 7,
       idDossier: 42
     })
@@ -140,14 +149,8 @@ describe('DossierTagSelection', () => {
     await wrapper.findComponent(TagSelection).vm.$emit('updatedTags', ['Python'])
 
     await vi.waitFor(() => {
-      expect(mocks.fetch).toHaveBeenCalledWith('/api/students/o123456789/dossier/42/tags', {
-        method: 'POST',
-        body: { tag: 'Python' }
-      })
+      expect(mocks.addTag).toHaveBeenCalledWith({ idTag: 2, nomTag: 'Python' })
     })
-    expect(mocks.fetch).toHaveBeenCalledWith('/api/students/o123456789/dossier/42/tags', {
-      method: 'DELETE',
-      body: { tag: 'Java' }
-    })
+    expect(mocks.deleteTag).toHaveBeenCalledWith({ idTag: 1, nomTag: 'Java' })
   })
 })

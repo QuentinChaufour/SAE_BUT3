@@ -61,12 +61,10 @@ describe('FileDetails', () => {
       }
     })
 
-    expect(removeWrapper.findAllComponents(UButton)[1]!.text()).toBe('Annuler')
+    expect(removeWrapper.findAllComponents(UButton)[1]!.text()).toBe('')
+    expect(removeWrapper.findAllComponents(UButton)[1]!.props('icon')).toBe('i-lucide-trash-2')
     await removeWrapper.findAllComponents(UButton)[1]!.trigger('click')
     expect(removeFromModel).toHaveBeenCalledWith([])
-
-    await removeWrapper.setProps({ modelValue: [] })
-    expect(removeWrapper.findAllComponents(UButton)[1]!.text()).toBe('Supprimer')
   })
 
   it('hides the delete action in read-only mode', async () => {

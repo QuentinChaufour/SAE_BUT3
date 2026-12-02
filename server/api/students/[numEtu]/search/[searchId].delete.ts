@@ -69,7 +69,9 @@ export default defineEventHandler(async (event) => {
     }))
 
     await tx.demarcheContact.deleteMany({ where: { idRecherche: searchId } })
-    await tx.demarcheRechercheContact.deleteMany({ where: { idDemarche: searchId } })
+    await tx.demarcheRechercheContact.deleteMany({ where: { DemarcheEvenement: { idRecherche: searchId } } })
+    await tx.departementTagRecherche.deleteMany({ where: { idRecherche: searchId } })
+    await tx.demarcheEvenement.deleteMany({ where: { idRecherche: searchId } })
     await tx.rechercheStage.delete({ where: { idRecherche: searchId } })
   })
 

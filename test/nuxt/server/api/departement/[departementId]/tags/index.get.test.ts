@@ -40,8 +40,8 @@ describe('GET /api/departments/:departementId/tags', () => {
 
   it('return the tags of a department', async () => {
     const tags = [
-      { nomTag: 'JavaScript' },
-      { nomTag: 'TypeScript' }
+      { idTag: 1, nomTag: 'JavaScript' },
+      { idTag: 2, nomTag: 'TypeScript' }
     ]
 
     vi.mocked(prisma.departementTag.findMany).mockResolvedValue(tags as never)
@@ -56,7 +56,7 @@ describe('GET /api/departments/:departementId/tags', () => {
 
     expect(prisma.departementTag.findMany).toHaveBeenCalledWith({
       where: { idDepartement: 3 },
-      select: { nomTag: true }
+      select: { idTag: true, nomTag: true }
     })
     expect(response).toEqual({
       statusCode: 200,

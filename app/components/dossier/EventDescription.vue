@@ -346,7 +346,7 @@ onMounted(async () => {
           v-model="state.description"
           class="w-full"
           :disabled="readOnly"
-          placeholder="envoie de la candidature, relance, entretien, etc..."
+          placeholder="Envoi de la candidature, relance, entretien, etc..."
         />
       </UFormField>
 
@@ -487,11 +487,11 @@ onMounted(async () => {
       <UFormField
         label="Fichiers"
         name="files"
-        description="Ajoutez des fichiers liés à l’événement (e.g. Votre CV,LM, une capture d'écran). Vous pouvez télécharger plusieurs fichiers à la fois."
+        description="Ajoutez des fichiers liés à l’événement (e.g. votre CV, lettre de motivation, une capture d'écran). Vous pouvez télécharger plusieurs fichiers à la fois."
       >
         <UFileUpload
           v-model="files"
-          label="Insérez vos fichier"
+          label="Insérez vos fichiers"
           description="Accepté : .pdf, .jpg, .png ..."
           :accept="Array.from(AllowedMIMEFile).join(',')"
           layout="list"

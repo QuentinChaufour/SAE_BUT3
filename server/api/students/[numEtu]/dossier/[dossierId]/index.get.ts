@@ -96,6 +96,7 @@ defineRouteMeta({
                       items: {
                         type: 'object',
                         properties: {
+                          idTagRecherche: { type: 'number' },
                           DepartementTag: { type: 'object' }
                         }
                       }
