@@ -81,7 +81,7 @@ describe('CreateSearchModal', () => {
     })
 
     const forms = wrapper.findAllComponents(UFormField)
-    const nomLabels = ['Entreprise', 'Mission', 'Description', 'Tags', 'Alternance']
+    const nomLabels = ['Entreprise', 'Mission', 'Description', 'Domaines', 'Alternance']
 
     expect(forms.length).toBe(nomLabels.length)
     for (let i = 0; i < forms.length; i++) {
