@@ -145,15 +145,15 @@ async function onSubmit(_event: FormSubmitEvent<Schema>) {
             :maxlength="2000"
           />
         </UFormField>
-        <!-- TODO: Add tags -->
-
         <UFormField
-          label="Tags"
+          label="Domaines"
           name="tags"
+          class="w-full"
         >
           <dossierTagSelections
             v-model:tags="state.tags"
             :id-departement="useConnectedStudentStore().getSelectedPromotion?.formation.idDepartement ?? null"
+            class="w-full"
           />
         </UFormField>
 
