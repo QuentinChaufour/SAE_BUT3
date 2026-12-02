@@ -60,3 +60,15 @@ export interface CalendarEvent {
   candideDeux?: string
 }
 
+export interface Soutenance {
+
+}
+
+export interface SoutenanceStage {
+
+}
+
+export interface SoutenanceProf {
+
+}
+
