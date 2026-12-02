@@ -181,7 +181,7 @@ function searchSelected(row: RechercheStageWithEntreprise) {
       :columns="columns"
       :search-fields="searchFields"
       search-placeholder="Rechercher parmi les recherches..."
-      :page-size="5"
+      :page-size="10"
       sortable
       selectable
       @selected="searchSelected"
