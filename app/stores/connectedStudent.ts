@@ -9,9 +9,9 @@ export const useConnectedStudentStore = defineStore('connectedStudent', {
   }),
   getters: {
     /**
-     * Obtenir la promotion sélectionnée. Si aucune promotion n'est sélectionnée, retourne la première promotion de la liste.
+     * Obtenir la promotion sélectionnée. Si aucune promotion n'est sélectionnée, retourne la plus récente.
      * @param state L'état du store
-     * @returns La promotion sélectionnée ou la première promotion de la liste, ou null si aucune promotion n'est disponible.
+     * @returns La promotion sélectionnée ou la plus récente, ou null si aucune promotion n'est disponible.
      */
     getSelectedPromotion(state): APIConnectedStudent | null {
       if (state.selectedPromotion) return state.selectedPromotion
@@ -24,8 +24,10 @@ export const useConnectedStudentStore = defineStore('connectedStudent', {
         cookie.value = null
       }
 
-      if (state.promotions.length > 0) return state.promotions[0]!
-      return null
+      return state.promotions.reduce<APIConnectedStudent | null>((latest, promotion) => {
+        if (!latest || promotion.annee > latest.annee) return promotion
+        return latest
+      }, null)
     },
     /**
      * Obtenir la liste des promotions de l'utilisateur connecté.
