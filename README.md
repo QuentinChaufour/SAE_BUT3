@@ -1,64 +1,103 @@
-# Nuxt Starter Template
+# O'Stages
 
-[![Nuxt UI](https://img.shields.io/badge/Made%20with-Nuxt%20UI-00DC82?logo=nuxt&labelColor=020420)](https://ui.nuxt.com)
+Application de gestion de stages et planifications de soutenances réalisée dans le cadre de la SAE de troisième de BUT Informatique à [l'IUT d'Orléans](https://www.univ-orleans.fr/fr/iut-orleans) au profit des départements Informatique et de Chimie.
 
-Use this template to get started with [Nuxt UI](https://ui.nuxt.com) quickly.
+## Fonctionnalités principales
 
-- [Live demo](https://starter-template.nuxt.dev/)
-- [Documentation](https://ui.nuxt.com/docs/getting-started/installation/nuxt)
+_Au stade actuel du développement, l'application permet :_
 
-<a href="https://starter-template.nuxt.dev/" target="_blank">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://ui.nuxt.com/assets/templates/nuxt/starter-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://ui.nuxt.com/assets/templates/nuxt/starter-light.png">
-    <img alt="Nuxt Starter Template" src="https://ui.nuxt.com/assets/templates/nuxt/starter-light.png" width="830" height="466">
-  </picture>
-</a>
+- Commun
+  - Connexion à l'application
+  - Changement de mot de passe une fois connecté
+  - Changement de département/année universitaire
+- Recherche de stages/alternances
+  - Liste des recherches créées (étudiants et enseignants)
+  - Création d'une recherche
+    - Sélection et création d'une entreprise
+    - Saisie des informations de la recherche (intitulé, description)
+  - Modification d'une recherche
+    - Gestion des événements (entretiens, envoi de CV, refus, etc.)
+    - Ajout de documents (CV, lettre de motivation, etc.)
+  - Suppression d'une recherche
+- Administration 
+  - Gestion des départements
+    - Création, suppression et modification
+    - Gestion du secretariat
+  - Gestion des administrateurs
 
-> The starter template for Vue is on https://github.com/nuxt-ui-templates/starter-vue.
+_Il est prévu dans la seconde partie de la SAE de se concentrer sur la planification des soutenances._
 
-## Quick Start
+## Technologies utilisées
 
-```bash [Terminal]
-npm create nuxt@latest -- -t ui
-```
+![Liste des technologies utilisées](.github/readme/technologies.png)
 
-## Deploy your own
+## Installation
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-name=starter&repository-url=https%3A%2F%2Fgithub.com%2Fnuxt-ui-templates%2Fstarter&demo-image=https%3A%2F%2Fui.nuxt.com%2Fassets%2Ftemplates%2Fnuxt%2Fstarter-dark.png&demo-url=https%3A%2F%2Fstarter-template.nuxt.dev%2F&demo-title=Nuxt%20Starter%20Template&demo-description=A%20minimal%20template%20to%20get%20started%20with%20Nuxt%20UI.)
+> [!NOTE]
+> Assurez-vous d'avoir installé [git](https://git-scm.com/install/), [Docker](https://www.docker.com) et [pnpm](https://pnpm.io/installation) (avec Node.js >= 26) avant de continuer.
 
-## Setup
-
-Make sure to install the dependencies:
+1. Clonez le dépôt GitHub :
 
 ```bash
+git clone https://github.com/QuentinChaufour/SAE_BUT3.git
+```
+
+2. Téléchargez les dépendances du projet :
+
+```bash
+cd SAE_BUT3/
 pnpm install
 ```
 
-## Development Server
-
-Start the development server on `http://localhost:3000`:
+3. Copier le fichier `.env.example` en `.env` et modifiez les variables d'environnement si nécessaire :
 
 ```bash
-pnpm dev
+cp .env.example .env
 ```
 
-## Production
+<details>
+<summary>Explications des variables d'environnement</summary>
 
-Build the application for production:
+- `POSTGRES_PASSWORD` : Mot de passe de la base de données PostgreSQL.
+- `POSTGRES_USER` : Nom d'utilisateur de la base de données PostgreSQL.
+- `POSTGRES_DB` : Nom de la base de données PostgreSQL.
+- `NUXT_SESSION_SECRET` : Clé secrète pour la gestion des sessions dans l'application Nuxt. Doit faire au moins 32 caractères.
+</details>
+
+4. Lancez l'application avec Docker Compose :
 
 ```bash
-pnpm build
+pnpm run dev
 ```
 
-Locally preview production build:
+5. Lancez les migrations de la base de données :
 
 ```bash
-pnpm preview
+pnpm run migrate:dev
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+6. Accédez à l'application via votre navigateur à l'adresse [http://localhost:3000](http://localhost:3000).
 
-## Renovate integration
+7. Pour arrêter l'application, utilisez `CTRL+C` ou la commande suivante :
 
-Install [Renovate GitHub app](https://github.com/apps/renovate/installations/select_target) on your repository and you are good to go.
+```bash
+pnpm run dev:down
+```
+
+## Données de test
+
+Il est possible de remplir la base de données avec des données de test en exécutant la commande suivante :
+
+```bash
+pnpm run dev:populate
+```
+
+Un certain nombre d'utilisateurs seront créés, avec les identifiants suivants : 
+
+| Rôle | Identifiant | Mot de passe |
+|-------|--------------|--------------|
+| Étudiant | `o12345678` | `password` |
+| Enseignant | `p1001` | `password` |
+| Secrétaire | `p9002` | `password` |
+| Administrateur | `p9001` | `password` |
+
