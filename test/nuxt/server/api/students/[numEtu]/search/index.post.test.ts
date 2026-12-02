@@ -6,10 +6,12 @@ import UserRole from '~~/shared/types/role'
 
 vi.mock('~~/server/utils/prisma', () => ({
   prisma: {
+    $transaction: vi.fn(),
     rechercheStage: {
       create: vi.fn()
     },
-    inscription: { count: vi.fn() }
+    inscription: { count: vi.fn() },
+    departementTagRecherche: { createMany: vi.fn() }
   }
 }))
 
@@ -45,7 +47,8 @@ describe('POST /api/students/[numEtu]/search', () => {
       description: 'Développement d’applications web',
       alternance: true,
       idInscription: 1,
-      idEntreprise: 1
+      idEntreprise: 1,
+      tags: [{ idTag: 4, nomTag: 'Java' }]
     }
 
     const mockCreatedRecord = {
@@ -58,6 +61,8 @@ describe('POST /api/students/[numEtu]/search', () => {
 
     vi.mocked(prisma.inscription.count).mockResolvedValue(1)
     vi.mocked(prisma.rechercheStage.create).mockResolvedValue(mockCreatedRecord as never)
+    vi.mocked(prisma.departementTagRecherche.createMany).mockResolvedValue({ count: 1 } as never)
+    vi.mocked(prisma.$transaction).mockImplementation(async (callback: (tx: typeof prisma) => unknown) => callback(prisma))
 
     const event = {
       context: {
@@ -77,6 +82,10 @@ describe('POST /api/students/[numEtu]/search', () => {
         idInscription: validBody.idInscription,
         idEntreprise: validBody.idEntreprise
       }
+    })
+    expect(prisma.departementTagRecherche.createMany).toHaveBeenCalledWith({
+      data: [{ idTag: 4, idRecherche: mockCreatedRecord.idRecherche }],
+      skipDuplicates: true
     })
     expect(response).toEqual(mockCreatedRecord)
   })

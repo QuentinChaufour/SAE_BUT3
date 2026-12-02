@@ -7,9 +7,17 @@ import UserRole from '~~/shared/types/role'
 vi.mock('~~/server/utils/prisma', () => ({
   prisma: {
     $transaction: vi.fn(async (callback) => {
-      return callback({ rechercheStage: { delete: vi.fn() } })
+      return callback({
+        lienPj: { deleteMany: vi.fn() },
+        pieceJointe: { delete: vi.fn() },
+        demarcheContact: { deleteMany: vi.fn() },
+        demarcheRechercheContact: { deleteMany: vi.fn() },
+        departementTagRecherche: { deleteMany: vi.fn() },
+        demarcheEvenement: { deleteMany: vi.fn() },
+        rechercheStage: { delete: vi.fn() }
+      })
     }),
-    rechercheStage: { count: vi.fn() }
+    rechercheStage: { findUnique: vi.fn() }
   }
 }))
 
@@ -33,7 +41,7 @@ describe('DELETE /api/students/:numEtu/search/:searchId', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
 
-    vi.mocked(prisma.rechercheStage.count).mockResolvedValue(1)
+    vi.mocked(prisma.rechercheStage.findUnique).mockResolvedValue({ LienPj: [] } as never)
 
     handler = (await import('~~/server/api/students/[numEtu]/search/[searchId].delete')).default
   })
@@ -48,7 +56,7 @@ describe('DELETE /api/students/:numEtu/search/:searchId', () => {
   })
 
   it('search not found', async () => {
-    vi.mocked(prisma.rechercheStage.count).mockResolvedValue(0)
+    vi.mocked(prisma.rechercheStage.findUnique).mockResolvedValue(null as never)
 
     const event = { context: { params: { numEtu: 'o123456789', searchId: 999 } } } as unknown as H3Event
 

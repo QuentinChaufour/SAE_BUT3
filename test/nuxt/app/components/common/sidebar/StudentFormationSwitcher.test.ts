@@ -16,8 +16,8 @@ const { storeMock, reloadNuxtAppMock } = vi.hoisted(() => ({
 mockNuxtImport('useConnectedStudentStore', () => () => storeMock)
 mockNuxtImport('reloadNuxtApp', () => reloadNuxtAppMock)
 
-const but2 = { idInscription: 1, annee: '2025-2026', formation: { nom: 'BUT2 Informatique', departement: 'Informatique' }, readOnly: true }
-const but3 = { idInscription: 2, annee: '2026-2027', formation: { nom: 'BUT3 Informatique', departement: 'Informatique' }, readOnly: false }
+const but2 = { idInscription: 1, annee: '2025-2026', formation: { nom: 'BUT2 Informatique', departement: 'Informatique', idDepartement: 0 }, readOnly: true }
+const but3 = { idInscription: 2, annee: '2026-2027', formation: { nom: 'BUT3 Informatique', departement: 'Informatique', idDepartement: 0 }, readOnly: false }
 
 function setStore(promotions: APIConnectedStudent[] = [but2, but3], selected: APIConnectedStudent | null = but3) {
   storeMock.getPromotions = promotions
@@ -94,7 +94,7 @@ describe('StudentFormationSwitcher', () => {
   })
 
   it('check promotions by idInscription and not by formation name', async () => {
-    const sameFormationOtherYear = { idInscription: 3, annee: '2027-2028', readOnly: true, formation: { nom: 'BUT3 Informatique', departement: 'Informatique' } }
+    const sameFormationOtherYear = { idInscription: 3, annee: '2027-2028', readOnly: true, formation: { nom: 'BUT3 Informatique', departement: 'Informatique', idDepartement: 0 } }
     setStore([but3, sameFormationOtherYear], sameFormationOtherYear)
 
     const { items } = await mountSwitcher()

@@ -5,6 +5,7 @@ interface APIConnectedStudent {
   formation: {
     nom: string
     departement: string
+    idDepartement: number
   }
 }
 

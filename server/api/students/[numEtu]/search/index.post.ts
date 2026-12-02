@@ -1,5 +1,5 @@
 import { prisma } from '~~/server/utils/prisma'
-import { z } from 'zod'
+import { z } from 'zod/v4'
 
 import { studentIdSchema } from '~~/shared/schemas/student'
 import { studentSearchFields } from '~~/shared/schemas/student-search'
@@ -57,6 +57,21 @@ defineRouteMeta({
               annee: {
                 type: 'string',
                 description: 'Année universitaire de la recherche.'
+              },
+              idInscription: {
+                type: 'number',
+                description: 'Numéro d\'inscription de l\'étudiant.'
+              },
+              tags: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    idTag: { type: 'number' },
+                    nomTag: { type: 'string' }
+                  }
+                },
+                description: 'Liste des identifiants de tags associés à la recherche.'
               }
             }
           }
@@ -113,14 +128,30 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const created = await prisma.rechercheStage.create({
-    data: {
-      titre: body.titre,
-      description: body.description,
-      alternance: body.alternance,
-      idInscription: body.idInscription,
-      idEntreprise: body.idEntreprise
+  const created = await prisma.$transaction(async (prisma) => {
+    const created = await prisma.rechercheStage.create({
+      data: {
+        titre: body.titre,
+        description: body.description,
+        alternance: body.alternance,
+        idInscription: body.idInscription,
+        idEntreprise: body.idEntreprise
+      }
+    })
+
+    if (body.tags && body.tags.length > 0) {
+      const tagsToConnect = body.tags.map(tag => ({ idTag: tag.idTag }))
+      await prisma.departementTagRecherche.createMany({
+        data: tagsToConnect.map(tag => ({
+          idTag: tag.idTag,
+          idRecherche: created!.idRecherche
+        })),
+        skipDuplicates: true
+      })
     }
+
+    return created
   })
+
   return created
 })

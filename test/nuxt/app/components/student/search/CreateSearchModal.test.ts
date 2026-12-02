@@ -81,7 +81,7 @@ describe('CreateSearchModal', () => {
     })
 
     const forms = wrapper.findAllComponents(UFormField)
-    const nomLabels = ['Entreprise', 'Titre', 'Description', 'Alternance']
+    const nomLabels = ['Entreprise', 'Titre', 'Description', 'Domaines', 'Alternance']
 
     expect(forms.length).toBe(nomLabels.length)
     for (let i = 0; i < forms.length; i++) {
@@ -107,7 +107,8 @@ describe('CreateSearchModal', () => {
           description: 'Une description',
           alternance: true,
           idEntreprise: 42,
-          idInscription: 1
+          idInscription: 1,
+          tags: []
         }
       })
     })
@@ -133,7 +134,7 @@ describe('CreateSearchModal', () => {
 
     await wrapper.findComponent({ name: 'UButton' }).trigger('click')
     await vi.waitFor(() => {
-      expect(wrapper.findAllComponents(UFormField).length).toBe(4)
+      expect(wrapper.findAllComponents(UFormField).length).toBe(5)
     })
 
     expect(getCreateButton().props('loading')).toBe(false)
@@ -163,7 +164,7 @@ describe('CreateSearchModal', () => {
 
     await wrapper.findComponent({ name: 'UButton' }).trigger('click')
     await vi.waitFor(() => {
-      expect(wrapper.findAllComponents(UFormField).length).toBe(4)
+      expect(wrapper.findAllComponents(UFormField).length).toBe(5)
     })
 
     expect(wrapper.findComponent(UInput).find('input').element.value).toBe('')
