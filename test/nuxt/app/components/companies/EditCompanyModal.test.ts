@@ -161,7 +161,7 @@ describe('EditCompanyModal', () => {
     const fields = wrapper.findAllComponents(UFormField)
 
     await fields.find(field => field.props('label') === 'Nom de l\'entreprise')!.find('input').setValue('Nouvelle entreprise')
-    await fields.find(field => field.props('label') === 'Nom de l\'établissement (optionnel)')!.find('input').setValue('Nouvel établissement')
+    await fields.find(field => field.props('label') === 'Nom de l\'établissement')!.find('input').setValue('Nouvel établissement')
     await fields.find(field => field.props('label') === 'Adresse')!.find('input').setValue('20 rue de Lyon')
     await fields.find(field => field.props('label') === 'Code postal')!.find('input').setValue('69001')
     await fields.find(field => field.props('label') === 'Ville')!.find('input').setValue('Lyon')

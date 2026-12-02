@@ -122,7 +122,7 @@ async function onSubmit(_event: FormSubmitEvent<Schema>) {
         </UFormField>
 
         <UFormField
-          label="Titre"
+          label="Mission"
           name="titre"
         >
           <UInput

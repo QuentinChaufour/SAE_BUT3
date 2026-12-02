@@ -112,7 +112,10 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
         :state="state"
         @submit="onSubmit"
       >
-        <UFormField label="Nom de l'entreprise">
+        <UFormField
+          label="Nom de l'entreprise"
+          required
+        >
           <UInput
             v-model="state.nom"
             class="w-full"
@@ -122,7 +125,10 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             :readonly="readOnly"
           />
         </UFormField>
-        <UFormField label="Nom de l'établissement (optionnel)">
+        <UFormField
+          label="Nom de l'établissement"
+          hint="Optionnel"
+        >
           <UInput
             v-model="state.nomEtab"
             class="w-full"
@@ -130,7 +136,10 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             :readonly="readOnly"
           />
         </UFormField>
-        <UFormField label="Adresse">
+        <UFormField
+          label="Adresse"
+          required
+        >
           <UInput
             v-model="state.adresse"
             class="w-full"
@@ -139,7 +148,10 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             :readonly="readOnly"
           />
         </UFormField>
-        <UFormField label="Code postal">
+        <UFormField
+          label="Code postal"
+          :required="!state.etranger"
+        >
           <UInput
             v-model="state.codePostal"
             class="w-full"
@@ -147,7 +159,10 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             :readonly="readOnly"
           />
         </UFormField>
-        <UFormField label="Ville">
+        <UFormField
+          label="Ville"
+          required
+        >
           <UInput
             v-model="state.ville"
             class="w-full"
