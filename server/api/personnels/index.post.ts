@@ -89,6 +89,14 @@ export default defineEventHandler(async (event) => {
       })
     }
 
+    await tx.auth.create({
+      data: {
+        login: body.numPersonnel,
+        password: await hashPassword(body.numPersonnel),
+        numPersonnel: body.numPersonnel
+      }
+    })
+
     return personnel
   })
 

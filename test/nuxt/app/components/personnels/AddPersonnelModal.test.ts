@@ -261,7 +261,8 @@ describe('AddPersonnelModal', () => {
     await vi.waitFor(() => {
       expect(mocks.toast.add).toHaveBeenCalledWith({
         title: 'Personnel ajouté',
-        description: 'Jean Dupont a été ajouté comme administrateur.',
+        description: 'Jean Dupont a été ajouté comme administrateur.\nLe mot de passe par défaut est le numéro personnel.',
+        duration: 10_000,
         color: 'success'
       })
     })
@@ -325,7 +326,8 @@ describe('AddPersonnelModal', () => {
     await vi.waitFor(() => {
       expect(mocks.toast.add).toHaveBeenCalledWith({
         title: 'Personnel ajouté',
-        description: 'Claire Durand a été ajouté au département Informatique.',
+        description: 'Claire Durand a été ajouté au département Informatique.\nLe mot de passe par défaut est le numéro personnel.',
+        duration: 10_000,
         color: 'success'
       })
     })
@@ -389,7 +391,8 @@ describe('AddPersonnelModal', () => {
     await vi.waitFor(() => {
       expect(mocks.toast.add).toHaveBeenCalledWith({
         title: 'Personnel ajouté',
-        description: 'Claire Durand a été ajouté au département Informatique.',
+        description: 'Claire Durand a été ajouté au département Informatique.\nLe mot de passe par défaut est le numéro personnel.',
+        duration: 10_000,
         color: 'success'
       })
     })
@@ -435,7 +438,8 @@ describe('AddPersonnelModal', () => {
     await vi.waitFor(() => {
       expect(mocks.toast.add).toHaveBeenCalledWith({
         title: 'Personnel ajouté',
-        description: 'Alice Martin a été ajouté au département Informatique.',
+        description: 'Alice Martin a été ajouté au département Informatique.\nLe mot de passe par défaut est le numéro personnel.',
+        duration: 10_000,
         color: 'success'
       })
     })

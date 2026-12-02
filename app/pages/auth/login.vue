@@ -35,8 +35,8 @@ const fields = ref<AuthFormField[]>([
 
 // Define the schema
 const schema = z.object({
-  login: z.string().min(1, 'Champs Obligatoire'),
-  password: z.string().min(8, 'Minimum 8 caractères')
+  login: z.string().min(1, 'Champ obligatoire'),
+  password: z.string().nonempty('Champ obligatoire')
 })
 
 const toaster = useToast()
