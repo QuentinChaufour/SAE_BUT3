@@ -148,9 +148,15 @@ describe('Student dossier page', () => {
     })
     mocks.route.mockReturnValue({ params: { idDossier: '42' } })
     mocks.fetch.mockReset()
-    mocks.fetch.mockResolvedValue({
-      statusCode: 200,
-      data: { idDepartement: 7 }
+    mocks.fetch.mockImplementation((url: string) => {
+      if (url === '/api/me/student') {
+        return Promise.resolve([])
+      }
+
+      return Promise.resolve({
+        statusCode: 200,
+        data: { idDepartement: 7 }
+      })
     })
     mocks.toast.add.mockReset()
     mocks.navigateTo.mockReset()
