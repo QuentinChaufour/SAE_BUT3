@@ -202,14 +202,14 @@ describe('StudentSearchTable', () => {
     expect(wrapper.emitted('edit')?.[0]).toEqual([searches[0]])
   })
 
-  it('navigates to the selected search dossier', async () => {
+  it('emits the selected search dossier', async () => {
     const wrapper = await mountSuspended(StudentSearchTable, { props: { numEtu: 'o123456789', idInscription: 1 } })
     const table = wrapper.findComponent({ name: 'UTable' })
     const row = table.vm.tableApi.getRowModel().rows[0]
 
     table.vm.$emit('select', new Event(''), row)
 
-    expect(mocks.navigateTo).toHaveBeenCalledWith('/student/dossier/1')
+    expect(wrapper.emitted('selected')?.[0]).toEqual([searches[0]])
   })
 
   it('check read-only mode', async () => {

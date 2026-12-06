@@ -1,16 +1,11 @@
 <script setup lang="ts">
 import type { DropdownMenuItem, TableColumn } from '@nuxt/ui'
-import type { Entreprise, RechercheStage, DepartementTag } from '~~/generated/prisma/client'
+import type { RechercheStageWithEntreprise } from '~~/shared/types/recherchesStage'
 import SearchStatusBadge from './SearchStatusBadge.vue'
 import DataTable from '~/components/common/DataTable.vue'
 import ConfirmModal from '~/components/common/ConfirmModal.vue'
 import { getSortableSelectHeader, getSortableMultiSelectHeader } from '~/utils/table'
 import { getCityDisplayName } from '~/utils/cities.ts'
-
-type RechercheStageWithEntreprise
-  = Pick<RechercheStage, 'idRecherche' | 'titre' | 'dateDerniereModification' | 'alternance' | 'status'> & {
-    Entreprise: Pick<Entreprise, 'nom' | 'ville' | 'nomEtab' | 'codePostal' | 'pays'>
-  } & { DepartementTagRecherche: { DepartementTag: Pick<DepartementTag, 'nomTag'> }[] }
 
 const props = defineProps<{
   numEtu: string
@@ -21,6 +16,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   edit: [recherche: RechercheStageWithEntreprise]
   delete: [idRecherche: number]
+  selected: [recherche: RechercheStageWithEntreprise]
 }>()
 
 const isDeleteModalOpen = ref(false)
@@ -168,10 +164,6 @@ function getDropdownActions(search: RechercheStageWithEntreprise): DropdownMenuI
     ]
   ]
 }
-
-function searchSelected(row: RechercheStageWithEntreprise) {
-  navigateTo(`/student/dossier/${row.idRecherche}`)
-}
 </script>
 
 <template>
@@ -184,7 +176,7 @@ function searchSelected(row: RechercheStageWithEntreprise) {
       :page-size="10"
       sortable
       selectable
-      @selected="searchSelected"
+      @selected="emit('selected', $event)"
     >
       <template #action-cell="{ row }">
         <UDropdownMenu

@@ -45,7 +45,7 @@ describe('Sidebar', () => {
     const hrefs = navLinks.map(link => link.attributes('href'))
 
     expect(hrefs).toContain('/')
-    expect(hrefs).toContain('/students/')
+    expect(hrefs).toContain('/teacher/students/')
     expect(hrefs).toContain('/soutenances/')
     expect(hrefs).not.toContain('/student/search/')
   })
@@ -66,7 +66,7 @@ describe('Sidebar', () => {
     const hrefs = navLinks.map(link => link.attributes('href'))
 
     expect(hrefs).toContain('/')
-    expect(hrefs).toContain('/students/')
+    expect(hrefs).toContain('/teacher/students/')
     expect(hrefs).toContain('/soutenances/')
     expect(hrefs).toContain('/teachers/')
     expect(hrefs).not.toContain('/student/search/')

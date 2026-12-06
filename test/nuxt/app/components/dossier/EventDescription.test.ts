@@ -10,11 +10,20 @@ import type { DemarcheContact } from '~~/generated/prisma/client'
 
 const mocks = vi.hoisted(() => ({
   fetch: vi.fn(),
-  toast: { add: vi.fn() }
+  toast: { add: vi.fn() },
+  fetchContacts: vi.fn()
 }))
 
 mockNuxtImport('$fetch', () => mocks.fetch)
 mockNuxtImport('useToast', () => () => mocks.toast)
+mockNuxtImport('useUserSession', () => () => ({
+  user: { value: { numId: 'o123456789' } }
+}))
+mockNuxtImport('useDossierStore', () => () => ({
+  fetchContacts: mocks.fetchContacts,
+  downloadFile: vi.fn(),
+  deleteFile: vi.fn()
+}))
 
 const contact: DemarcheContact = {
   idContact: 7,
@@ -47,7 +56,9 @@ describe('EventDescription', () => {
   beforeEach(() => {
     mocks.fetch.mockReset()
     mocks.toast.add.mockReset()
+    mocks.fetchContacts.mockReset()
     mocks.fetch.mockResolvedValue({ data: [contact, secondContact] })
+    mocks.fetchContacts.mockResolvedValue([contact, secondContact])
   })
 
   it('initializes creation mode and loads contacts', async () => {
@@ -63,7 +74,7 @@ describe('EventDescription', () => {
       }
     })
 
-    await vi.waitFor(() => expect(mocks.fetch).toHaveBeenCalled())
+    await vi.waitFor(() => expect(mocks.fetchContacts).toHaveBeenCalledWith('o123456789'))
 
     expect((wrapper.findComponent(UForm).props() as { state: Record<string, unknown> }).state).toMatchObject({
       titre: 'Premier contact',
@@ -158,7 +169,7 @@ describe('EventDescription', () => {
     })
     const contactMenu = wrapper.findComponent(UInputMenu)
 
-    await vi.waitFor(() => expect(mocks.fetch).toHaveBeenCalled())
+    await vi.waitFor(() => expect(mocks.fetchContacts).toHaveBeenCalledWith('o123456789'))
     await contactMenu.vm.$emit('update:modelValue', { value: contact.idContact, label: 'Jean Dupont' })
     await contactMenu.vm.$emit('update:modelValue', { value: contact.idContact, label: 'Jean Dupont' })
     await contactMenu.vm.$emit('update:modelValue', { value: secondContact.idContact, label: 'Marie Martin' })
@@ -224,7 +235,7 @@ describe('EventDescription', () => {
 
   it('reports contact loading failures', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
-    mocks.fetch.mockRejectedValueOnce(new Error('Network error'))
+    mocks.fetchContacts.mockRejectedValueOnce(new Error('Network error'))
 
     await mountWithUApp(EventDescription, {
       creation: true,

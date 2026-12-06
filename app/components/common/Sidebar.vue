@@ -38,7 +38,7 @@ function getLinksByRole(role: UserRole | undefined): NavigationMenuItem[] {
         }, {
           label: 'Étudiants',
           icon: 'i-lucide-users',
-          to: '/students/'
+          to: '/teacher/students/'
         },
         {
           label: 'Soutenances',

@@ -105,7 +105,7 @@ describe('DossierTagSelection', () => {
     await wrapper.findComponent(TagSelection).vm.$emit('updatedTags', ['Java', 'Python'])
 
     await vi.waitFor(() => {
-      expect(mocks.addTag).toHaveBeenCalledWith({ idTag: 2, nomTag: 'Python' })
+      expect(mocks.addTag).toHaveBeenCalledWith('o123456789', { idTag: 2, nomTag: 'Python' })
     })
   })
 
@@ -135,7 +135,7 @@ describe('DossierTagSelection', () => {
     await wrapper.findComponent(TagSelection).vm.$emit('updatedTags', ['Java'])
 
     await vi.waitFor(() => {
-      expect(mocks.deleteTag).toHaveBeenCalledWith({ idTag: 2, nomTag: 'Python' })
+      expect(mocks.deleteTag).toHaveBeenCalledWith('o123456789', { idTag: 2, nomTag: 'Python' })
     })
   })
 
@@ -149,8 +149,8 @@ describe('DossierTagSelection', () => {
     await wrapper.findComponent(TagSelection).vm.$emit('updatedTags', ['Python'])
 
     await vi.waitFor(() => {
-      expect(mocks.addTag).toHaveBeenCalledWith({ idTag: 2, nomTag: 'Python' })
+      expect(mocks.addTag).toHaveBeenCalledWith('o123456789', { idTag: 2, nomTag: 'Python' })
     })
-    expect(mocks.deleteTag).toHaveBeenCalledWith({ idTag: 1, nomTag: 'Java' })
+    expect(mocks.deleteTag).toHaveBeenCalledWith('o123456789', { idTag: 1, nomTag: 'Java' })
   })
 })

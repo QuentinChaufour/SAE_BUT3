@@ -166,7 +166,7 @@ describe('Student dossier page', () => {
   it('initializes the dossier and department on mount', async () => {
     await mountPage()
 
-    await vi.waitFor(() => expect(mocks.store.initState).toHaveBeenCalledWith(42))
+    await vi.waitFor(() => expect(mocks.store.initState).toHaveBeenCalledWith('o123456789', 42))
     expect(mocks.store.initState).toHaveBeenCalledTimes(1)
   })
 
@@ -202,7 +202,7 @@ describe('Student dossier page', () => {
     await title.find('input').trigger('blur')
     await description.find('textarea').trigger('blur')
 
-    await vi.waitFor(() => expect(mocks.store.updateDossier).toHaveBeenCalledWith({
+    await vi.waitFor(() => expect(mocks.store.updateDossier).toHaveBeenCalledWith('o123456789', {
       titre: 'Nouveau titre',
       description: 'Nouvelle description',
       alternance: false
@@ -228,7 +228,7 @@ describe('Student dossier page', () => {
     }
     await eventDescription.vm.$emit('created', createdEvent)
 
-    expect(mocks.store.createEvent).toHaveBeenCalledWith(createdEvent)
+    expect(mocks.store.createEvent).toHaveBeenCalledWith('o123456789', createdEvent)
   })
 
   it('forwards event updates and deletions to the store', async () => {
@@ -239,8 +239,8 @@ describe('Student dossier page', () => {
     await management.vm.$emit('updated', updatedEvent)
     await management.vm.$emit('deleted', updatedEvent)
 
-    expect(mocks.store.updateEvent).toHaveBeenCalledWith(updatedEvent)
-    expect(mocks.store.deleteEvent).toHaveBeenCalledWith(updatedEvent)
+    expect(mocks.store.updateEvent).toHaveBeenCalledWith('o123456789', updatedEvent)
+    expect(mocks.store.deleteEvent).toHaveBeenCalledWith('o123456789', updatedEvent)
   })
 
   it('shows the loading state before a dossier is available', async () => {

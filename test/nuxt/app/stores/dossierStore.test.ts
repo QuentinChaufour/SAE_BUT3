@@ -82,7 +82,7 @@ describe('dossierStore', () => {
       .mockResolvedValueOnce({ statusCode: 200, data: [contact] })
     const store = useDossierStore()
 
-    await store.initState(42)
+    await store.initState('o123456789', 42)
 
     expect(mocks.fetch).toHaveBeenNthCalledWith(1, '/api/students/o123456789/dossier/42', { method: 'GET' })
     expect(mocks.fetch).toHaveBeenNthCalledWith(2, '/api/students/o123456789/dossier/42/contacts', { method: 'GET' })
@@ -108,7 +108,7 @@ describe('dossierStore', () => {
     const store = useDossierStore()
     mocks.fetch.mockResolvedValueOnce(response)
 
-    await store.initState(42)
+    await store.initState('o123456789', 42)
 
     expect(store.dossier).toBeNull()
     expect(store.events).toEqual([])
@@ -119,7 +119,7 @@ describe('dossierStore', () => {
     store.$patch({ dossier: { ...dossierResponse, DemarcheEvenement: [], DepartementTagRecherche: [] } })
     mocks.fetch.mockResolvedValueOnce({ statusCode: 200, data: null })
 
-    await store.updateDossier({ titre: 'Nouveau titre', description: 'Nouvelle description', alternance: false })
+    await store.updateDossier('o123456789', { titre: 'Nouveau titre', description: 'Nouvelle description', alternance: false })
 
     expect(mocks.fetch).toHaveBeenCalledWith('/api/students/o123456789/dossier/42', {
       method: 'PATCH',
@@ -132,11 +132,11 @@ describe('dossierStore', () => {
   it('rejects dossier updates without a selected dossier or with an API error', async () => {
     const store = useDossierStore()
 
-    await expect(store.updateDossier({ titre: 'Titre', description: '', alternance: false })).rejects.toThrow('No dossier selected')
+    await expect(store.updateDossier('o123456789', { titre: 'Titre', description: '', alternance: false })).rejects.toThrow('No dossier selected')
 
     store.$patch({ dossier: { ...dossierResponse, DemarcheEvenement: [], DepartementTagRecherche: [] } })
     mocks.fetch.mockResolvedValueOnce({ statusCode: 500 })
-    await expect(store.updateDossier({ titre: 'Titre', description: '', alternance: false })).rejects.toThrow('Failed to update dossier')
+    await expect(store.updateDossier('o123456789', { titre: 'Titre', description: '', alternance: false })).rejects.toThrow('Failed to update dossier')
   })
 
   it('creates an event, refreshes contacts, and orders events', async () => {
@@ -147,7 +147,7 @@ describe('dossierStore', () => {
       .mockResolvedValueOnce({ statusCode: 201, data: createdEvent })
       .mockResolvedValueOnce({ statusCode: 200, data: [contact] })
 
-    await store.createEvent(event)
+    await store.createEvent('o123456789', event)
 
     expect(mocks.fetch).toHaveBeenNthCalledWith(1, '/api/students/o123456789/dossier/42/evenements', {
       method: 'POST',
@@ -165,7 +165,7 @@ describe('dossierStore', () => {
     store.$patch({ dossier: { ...dossierResponse, DemarcheEvenement: [], DepartementTagRecherche: [] } })
     mocks.fetch.mockResolvedValueOnce({ statusCode: 400, data: null })
 
-    await expect(store.createEvent(event)).rejects.toThrow('Erreur lors de la création de l\'événement')
+    await expect(store.createEvent('o123456789', event)).rejects.toThrow('Erreur lors de la création de l\'événement')
   })
 
   it('updates an event and refreshes contacts', async () => {
@@ -180,7 +180,7 @@ describe('dossierStore', () => {
       .mockResolvedValueOnce({ statusCode: 200, data: updatedEvent })
       .mockResolvedValueOnce({ statusCode: 200, data: [contact] })
 
-    await store.updateEvent(updatedEvent)
+    await store.updateEvent('o123456789', updatedEvent)
 
     expect(mocks.fetch).toHaveBeenNthCalledWith(1, '/api/students/o123456789/dossier/42/evenements/9', {
       method: 'PUT',
@@ -195,10 +195,10 @@ describe('dossierStore', () => {
     store.$patch({ dossier: { ...dossierResponse, DemarcheEvenement: [], DepartementTagRecherche: [] } })
     mocks.fetch.mockResolvedValueOnce({ statusCode: 200, data: event })
 
-    await expect(store.updateEvent(event)).rejects.toThrow('Événement introuvable dans le store')
+    await expect(store.updateEvent('o123456789', event)).rejects.toThrow('Événement introuvable dans le store')
 
     mocks.fetch.mockResolvedValueOnce({ statusCode: 500, data: null })
-    await expect(store.updateEvent(event)).rejects.toThrow('Erreur lors de la mise à jour de l\'événement')
+    await expect(store.updateEvent('o123456789', event)).rejects.toThrow('Erreur lors de la mise à jour de l\'événement')
   })
 
   it('deletes an event and refreshes contacts', async () => {
@@ -212,7 +212,7 @@ describe('dossierStore', () => {
       .mockResolvedValueOnce({ statusCode: 204 })
       .mockResolvedValueOnce({ statusCode: 200, data: [] })
 
-    await store.deleteEvent(event)
+    await store.deleteEvent('o123456789', event)
 
     expect(mocks.fetch).toHaveBeenNthCalledWith(1, '/api/students/o123456789/dossier/42/evenements/0', { method: 'DELETE' })
     expect(store.events).toEqual([])
@@ -224,7 +224,7 @@ describe('dossierStore', () => {
     store.$patch({ dossier: { ...dossierResponse, DemarcheEvenement: [], DepartementTagRecherche: [] } })
     mocks.fetch.mockResolvedValueOnce({ statusCode: 500, message: 'Not deleted' })
 
-    await expect(store.deleteEvent(event)).rejects.toThrow('Not deleted')
+    await expect(store.deleteEvent('o123456789', event)).rejects.toThrow('Not deleted')
   })
 
   it('updates and deletes contacts across the store and events', () => {
@@ -261,7 +261,7 @@ describe('dossierStore', () => {
     })
     mocks.fetch.mockResolvedValueOnce({ statusCode: 200 })
 
-    await expect(store.fetchContacts()).resolves.toEqual([])
+    await expect(store.fetchContacts('o123456789')).resolves.toEqual([])
     store.orderEvents()
     expect(store.events.map(item => item.idDemarche)).toEqual([2, 1])
   })
@@ -274,14 +274,14 @@ describe('dossierStore', () => {
       .mockResolvedValueOnce({ statusCode: 200 })
       .mockResolvedValueOnce({ statusCode: 200 })
 
-    await store.addTag(tag)
+    await store.addTag('o123456789', tag)
     expect(store.dossierTags).toContainEqual(tag)
     expect(mocks.fetch).toHaveBeenNthCalledWith(1, '/api/students/o123456789/dossier/42/tags', {
       method: 'POST',
       body: { tag: 2 }
     })
 
-    await store.deleteTag(tag)
+    await store.deleteTag('o123456789', tag)
     expect(store.dossierTags).not.toContainEqual(tag)
     expect(mocks.fetch).toHaveBeenNthCalledWith(2, '/api/students/o123456789/dossier/42/tags/2', {
       method: 'DELETE'
@@ -296,8 +296,8 @@ describe('dossierStore', () => {
       .mockResolvedValueOnce({ statusCode: 500 })
       .mockResolvedValueOnce({ statusCode: 500 })
 
-    await expect(store.addTag(tag)).rejects.toThrow('Failed to add tag')
-    await expect(store.deleteTag(tag)).rejects.toThrow('Failed to add tag')
+    await expect(store.addTag('o123456789', tag)).rejects.toThrow('Failed to add tag')
+    await expect(store.deleteTag('o123456789', tag)).rejects.toThrow('Failed to add tag')
   })
 
   it('uploads and deletes files while updating the event', async () => {
@@ -310,11 +310,11 @@ describe('dossierStore', () => {
       .mockResolvedValueOnce({ statusCode: 200, data: [{ id: '3', name: 'test.txt', size: 4, type: 'text/plain' }] })
       .mockResolvedValueOnce({ statusCode: 204 })
 
-    await store.uploadFiles([file], 9, 42)
+    await store.uploadFiles([file], 'o123456789', 9, 42)
     expect(mocks.fetch.mock.calls[0]?.[0]).toBe('/api/students/o123456789/dossier/42/evenements/9/files/upload')
     expect(store.events[0]?.files).toEqual([{ id: '3', name: 'test.txt', size: 4, type: 'text/plain' }])
 
-    await store.deleteFile({ id: '3', name: 'test.txt', size: 4, type: 'text/plain' }, 9, 42)
+    await store.deleteFile({ id: '3', name: 'test.txt', size: 4, type: 'text/plain' }, 'o123456789', 9, 42)
     expect(store.events[0]?.files).toEqual([])
   })
 
@@ -323,7 +323,7 @@ describe('dossierStore', () => {
     const blob = new Blob(['test'], { type: 'text/plain' })
     mocks.fetch.mockResolvedValueOnce(blob)
 
-    await expect(store.downloadFile({ id: '3', name: 'test.txt' }, 9, 42)).resolves.toBe(blob)
+    await expect(store.downloadFile({ id: '3', name: 'test.txt' }, 'o123456789', 9, 42)).resolves.toBe(blob)
     expect(mocks.fetch).toHaveBeenCalledWith(
       '/api/students/o123456789/dossier/42/evenements/9/files/3/download',
       { method: 'GET', responseType: 'blob' }

@@ -103,7 +103,7 @@ export const useConnectedPersonnelStore = defineStore('connectedPersonnel', {
 
       try {
         const headers = import.meta.server ? useRequestHeaders(['cookie']) : undefined
-        const response = await $fetch('/api/me/personnel', { headers })
+        const response = await $fetch<APIConnectedPersonnel[]>('/api/me/personnel', { headers })
         this.departments = response
         this.loaded = true
       } catch (error) {

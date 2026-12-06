@@ -219,7 +219,16 @@ async function downloadFile(file: EventFile) {
   }
 
   try {
-    const blob = await dossierStore.downloadFile(file, props.event.idDemarche, props.dossierId)
+    const session = useUserSession()
+
+    if (!session.user.value?.numId) {
+      throw createError({
+        statusCode: 401,
+        statusMessage: 'User not authenticated to download file'
+      })
+    }
+
+    const blob = await dossierStore.downloadFile(file, session.user.value?.numId, props.event.idDemarche, props.dossierId)
 
     const url = URL.createObjectURL(blob)
 
@@ -242,7 +251,14 @@ async function deleteFile(file: EventFile) {
   }
 
   try {
-    await dossierStore.deleteFile(file, props.event.idDemarche, props.dossierId)
+    const session = useUserSession()
+    if (!session.user.value?.numId) {
+      throw createError({
+        statusCode: 401,
+        statusMessage: 'User not authenticated to delete file'
+      })
+    }
+    await dossierStore.deleteFile(file, session.user.value?.numId, props.event.idDemarche, props.dossierId)
     toast.add({ title: 'Succès', description: 'Fichier supprimé avec succès', color: 'success' })
   } catch (error) {
     console.error('Error deleting file:', error)
@@ -254,7 +270,16 @@ async function deleteFile(file: EventFile) {
 onMounted(async () => {
   loading.value = true
   try {
-    contactsOptions.value = await dossierStore.fetchContacts()
+    const session = useUserSession()
+
+    if (!session.user.value?.numId) {
+      throw createError({
+        statusCode: 401,
+        statusMessage: 'User not authenticated to fetch contacts'
+      })
+    }
+
+    contactsOptions.value = await dossierStore.fetchContacts(session.user.value?.numId)
   } catch (error) {
     console.error('Error fetching contacts:', error)
     toast.add({ title: 'Erreur', description: 'Erreur lors de la récupération des contacts', color: 'error' })
@@ -373,6 +398,7 @@ onMounted(async () => {
                 dismissible
               >
                 <UButton
+                  :disabled="readOnly"
                   color="neutral"
                   variant="link"
                   size="sm"
@@ -494,6 +520,9 @@ onMounted(async () => {
           label="Insérez vos fichiers"
           description="Accepté : .pdf, .jpg, .png ..."
           :accept="Array.from(AllowedMIMEFile).join(',')"
+          :ui="{
+            base: readOnly ? 'hidden' : undefined
+          }"
           layout="list"
           multiple
           :disabled="readOnly"

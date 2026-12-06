@@ -15,7 +15,8 @@ const mocks = vi.hoisted(() => ({
     annee: '2026-2027',
     formation: {
       nom: 'BUT2 Informatique',
-      departement: 'Informatique'
+      departement: 'Informatique',
+      idDepartement: 7
     }
   }))
 }))
@@ -55,6 +56,12 @@ async function fillForm(wrapper: Wrapper) {
 describe('CreateSearchModal', () => {
   beforeEach(() => {
     resetNuxtMocks(mocks)
+    mocks.fetch.mockImplementation((url: string) => {
+      if (url.startsWith('/api/departments/')) {
+        return Promise.resolve({ statusCode: 200, data: [] })
+      }
+      return Promise.resolve(createdSearch)
+    })
     mockUserSession(mocks.userSession, {
       numId: 'o123456789',
       role: UserRole.Student,
@@ -93,7 +100,6 @@ describe('CreateSearchModal', () => {
   })
 
   it('check body request', async () => {
-    mocks.fetch.mockResolvedValueOnce(createdSearch)
     const { wrapper } = await mountAndOpen()
 
     await fillForm(wrapper)
@@ -116,9 +122,14 @@ describe('CreateSearchModal', () => {
 
   it('check loading state', async () => {
     let resolveRequest!: (value: unknown) => void
-    mocks.fetch.mockReturnValueOnce(new Promise((resolve) => {
-      resolveRequest = resolve
-    }))
+    mocks.fetch.mockImplementation((url: string) => {
+      if (url.startsWith('/api/departments/')) {
+        return Promise.resolve({ statusCode: 200, data: [] })
+      }
+      return new Promise((resolve) => {
+        resolveRequest = resolve
+      })
+    })
     const { wrapper, modal } = await mountAndOpen()
 
     const getCreateButton = () => modal.findAllComponents(UButton).find(b => b.text() === 'Créer')!
@@ -141,7 +152,6 @@ describe('CreateSearchModal', () => {
   })
 
   it('show toast on success', async () => {
-    mocks.fetch.mockResolvedValueOnce(createdSearch)
     const { wrapper, modal } = await mountAndOpen()
 
     await fillForm(wrapper)
@@ -174,7 +184,12 @@ describe('CreateSearchModal', () => {
   })
 
   it('show error toast on failure', async () => {
-    mocks.fetch.mockRejectedValueOnce(new Error('Network error'))
+    mocks.fetch.mockImplementation((url: string) => {
+      if (url.startsWith('/api/departments/')) {
+        return Promise.resolve({ statusCode: 200, data: [] })
+      }
+      return Promise.reject(new Error('Network error'))
+    })
 
     const { wrapper, modal } = await mountAndOpen()
 

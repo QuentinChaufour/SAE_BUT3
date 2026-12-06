@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { RechercheStageWithEntreprise } from '~~/shared/types/recherchesStage'
 import CreateSearchModal from '~/components/student/search/CreateSearchModal.vue'
 import StudentSearchTable from '~/components/student/search/StudentSearchTable.vue'
 import type { RechercheStage } from '~~/generated/prisma/client'
@@ -14,6 +15,10 @@ definePageMeta({
 
 function onCreateSearch(search: RechercheStage) {
   navigateTo(`/student/dossier/${search.idRecherche}`)
+}
+
+function searchSelected(row: RechercheStageWithEntreprise) {
+  navigateTo(`/student/dossier/${row.idRecherche}`)
 }
 </script>
 
@@ -36,6 +41,7 @@ function onCreateSearch(search: RechercheStage) {
         :num-etu="session.user.value!.numId"
         :id-inscription="store.getSelectedPromotion!.idInscription"
         :read-only="store.isreadOnlyYear"
+        @selected="searchSelected"
       />
     </template>
   </UDashboardPanel>

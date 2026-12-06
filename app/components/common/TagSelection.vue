@@ -16,7 +16,7 @@ watch(
   { immediate: true, deep: true }
 )
 
-const loading = computed(() => !(props.optionTags.length > 0))
+const loading = computed(() => !(props.optionTags.length > 0) && !props.disabled)
 
 const emits = defineEmits<{
   updatedTags: [tags: string[]]

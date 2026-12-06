@@ -55,6 +55,7 @@ const getEventFiles = computed(() => {
   return files
 })
 
+const session = useUserSession()
 const departementId = studentStore.getSelectedPromotion?.formation.idDepartement || null
 const openedEventCreation = ref<boolean>(false)
 const idDossier = Number(useRoute().params.idDossier)
@@ -92,8 +93,15 @@ function contactDeleted(idContact: number) {
 
 async function createEvent(event: EventInfo, files: File[]) {
   try {
-    const createdEvent = await dossierStore.createEvent(event)
-    await dossierStore.uploadFiles(files, createdEvent.idDemarche, idDossier)
+    if (!session.user.value?.numId) {
+      throw createError({
+        statusCode: 401,
+        statusMessage: 'User not authenticated to create event'
+      })
+    }
+
+    const createdEvent = await dossierStore.createEvent(session.user.value?.numId, event)
+    await dossierStore.uploadFiles(files, session.user.value?.numId, createdEvent.idDemarche, idDossier)
 
     openedEventCreation.value = false
     toast.add({ title: 'Succès', description: 'Événement créé avec succès', color: 'success' })
@@ -105,8 +113,15 @@ async function createEvent(event: EventInfo, files: File[]) {
 
 async function updateEvent(event: EventInfo, files: File[]) {
   try {
-    await dossierStore.updateEvent(event)
-    await dossierStore.uploadFiles(files, event.idDemarche, idDossier)
+    if (!session.user.value?.numId) {
+      throw createError({
+        statusCode: 401,
+        statusMessage: 'User not authenticated to update event'
+      })
+    }
+
+    await dossierStore.updateEvent(session.user.value?.numId, event)
+    await dossierStore.uploadFiles(files, session.user.value?.numId, event.idDemarche, idDossier)
 
     toast.add({ title: 'Succès', description: 'Événement mis à jour avec succès', color: 'success' })
   } catch (error) {
@@ -117,7 +132,13 @@ async function updateEvent(event: EventInfo, files: File[]) {
 
 async function deleteEvent(event: EventInfo) {
   try {
-    await dossierStore.deleteEvent(event)
+    if (!session.user.value?.numId) {
+      throw createError({
+        statusCode: 401,
+        statusMessage: 'User not authenticated to delete event'
+      })
+    }
+    await dossierStore.deleteEvent(session.user.value?.numId, event)
     toast.add({ title: 'Succès', description: 'Événement supprimé avec succès', color: 'success' })
     openedEventCreation.value = false
   } catch (error) {
@@ -146,8 +167,15 @@ async function updateDossier() {
     return
   }
 
+  if (!session.user.value?.numId) {
+    throw createError({
+      statusCode: 401,
+      statusMessage: 'User not authenticated to update dossier'
+    })
+  }
+
   try {
-    await dossierStore.updateDossier({
+    await dossierStore.updateDossier(session.user.value?.numId, {
       description: state.description,
       titre: state.titre,
       alternance: state.alternance
@@ -171,7 +199,14 @@ async function downloadFile(file: EventFile) {
       })
     }
 
-    const blob = await dossierStore.downloadFile(file, eventId, dossierStore.getDossierId!)
+    if (!session.user.value?.numId) {
+      throw createError({
+        statusCode: 401,
+        statusMessage: 'User not authenticated to download file'
+      })
+    }
+
+    const blob = await dossierStore.downloadFile(file, session.user.value?.numId, eventId, dossierStore.getDossierId!)
 
     const url = URL.createObjectURL(blob)
 
@@ -189,10 +224,14 @@ async function downloadFile(file: EventFile) {
 
 onMounted(async () => {
   try {
-    await dossierStore.initState(idDossier)
-    await studentStore.fetchPromotions()
+    if (!session.user.value?.numId) {
+      throw createError({
+        statusCode: 401,
+        statusMessage: 'User not authenticated to load dossier'
+      })
+    }
 
-    console.log('Dossier loaded:', dossierStore.dossierTags)
+    await dossierStore.initState(session.user.value?.numId, idDossier)
 
     if (dossierStore.dossier) {
       state.titre = dossierStore.dossier.titre
