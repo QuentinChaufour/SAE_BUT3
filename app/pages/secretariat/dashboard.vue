@@ -2,6 +2,12 @@
 import ClassCard from '~/components/soutenance/ClassCard.vue'
 import SoutenanceCard from '~/components/soutenance/SoutenanceCard.vue'
 import TableSoutenances from '~/components/soutenance/TableSoutenances.vue'
+import UserRole from '~~/shared/types/role'
+
+definePageMeta({
+  middleware: ['auth', 'role'],
+  role: UserRole.Secretary
+})
 
 const idDepartement: number = 1
 

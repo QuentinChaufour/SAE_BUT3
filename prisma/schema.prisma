@@ -283,8 +283,8 @@ model Salle {
 /// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
 model Soutenance {
   idSoutenance         Int                    @id @default(autoincrement())
-  dateDebut            DateTime?              @db.Date
-  dateFin              DateTime?              @db.Date
+  dateDebut            DateTime?              @db.Timestamp(3)
+  dateFin              DateTime?              @db.Timestamp(3)
   idSalle              Int
   annee                String                 @db.VarChar
   EnseignantSoutenance EnseignantSoutenance[]
