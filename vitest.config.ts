@@ -17,6 +17,7 @@ export default defineConfig({
         test: {
           name: 'unit',
           include: ['test/unit/**/*.{test,spec}.ts'],
+          exclude: ['test/unit/app/pages/soutenances/generate.test.ts'],
           environment: 'node'
         }
       },
@@ -30,7 +31,10 @@ export default defineConfig({
       await defineVitestProject({
         test: {
           name: 'nuxt',
-          include: ['test/nuxt/**/*.{test,spec}.ts'],
+          include: [
+            'test/nuxt/**/*.{test,spec}.ts',
+            'test/unit/app/pages/soutenances/generate.test.ts'
+          ],
           environment: 'nuxt'
         }
       })
