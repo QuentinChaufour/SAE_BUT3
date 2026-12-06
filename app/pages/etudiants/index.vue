@@ -65,15 +65,15 @@ await load(page.value)
         class="pt-5 p-3"
       >
         <EtuList
-          :num-etu="item?.Etudiant.numEtu"
-          :annee="item?.annee"
+          :num-etu="item.Inscription.Etudiant.numEtu"
+          :annee="item.Inscription.annee"
           :tuteur="{
             nom: item?.Enseignant?.nom ?? '',
             prenom: item?.Enseignant?.prenom?.[0] ?? ''
           }"
           :etu="{
-            nom: item?.Etudiant?.nom ?? '',
-            prenom: item?.Etudiant?.prenom?.[0] ?? ''
+            nom: item?.Inscription?.Etudiant?.nom ?? '',
+            prenom: item?.Inscription?.Etudiant?.prenom?.[0] ?? ''
           }"
           :entreprise="item?.TuteurEntreprise.Entreprise.nom ?? ''"
           :item="item"

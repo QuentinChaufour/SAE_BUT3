@@ -16,8 +16,11 @@ export default defineEventHandler(async (event) => {
         }
       },
       Enseignant: true,
-      AnneeUniversitaire: true,
-      Etudiant: true
+      Inscription: {
+        include: {
+          Etudiant: true
+        }
+      }
     }
 
   })

@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Stage } from '~/../shared/types/index'
+import type { EtudiantStage } from '~/../shared/types/index'
 import EtudiantDetails from '~/pages/etudiants/[id].vue'
 
 const mocks = vi.hoisted(() => ({
@@ -20,13 +20,14 @@ vi.mock('vue-router', async (importOriginal) => {
   }
 })
 
-function createStage(overrides: Partial<Stage> = {}): Stage {
+function createStage(overrides: Partial<EtudiantStage> = {}): EtudiantStage {
   return {
     idStage: 1,
+    idInscription: 1,
     annee: '2026',
     confidentielle: false,
-    dateDebut: '2026-01-01',
-    dateFin: '2026-01-15',
+    dateDebut: new Date('2026-01-01'),
+    dateFin: new Date('2026-01-15'),
     description: 'Description du stage',
     idTuteurEntreprise: 1,
     numEnseignant: 'ENS001',
@@ -48,13 +49,13 @@ function createStage(overrides: Partial<Stage> = {}): Stage {
       nom: 'Dupont',
       Entreprise: {
         idEntreprise: 1,
+        nomEtab: null,
         siret: '12345678900011',
-        telephone: '0102030405',
-        email: 'entreprise@example.test',
         ville: 'Bordeaux',
         codePostal: '33000',
         adresse: '10 rue Test',
-        nom: 'Acme'
+        nom: 'Acme',
+        pays: 'France'
       }
     },
     Enseignant: {

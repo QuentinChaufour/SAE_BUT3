@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // ---------- Routage ----------//
 
+import type { EtudiantStage } from '../../../shared/types/index'
 import { useRoute } from 'vue-router'
 
 // ---------- Tabs change ----------//
@@ -21,62 +22,14 @@ const desc = ref('Default')
 const duree = ref('Default')
 const mStage = ref('Default')
 
-// ---------- Interfaces ----------//
-
-// ---------- Interfaces ----------//
-
-interface Stage {
-  TuteurEntreprise: {
-    Entreprise: {
-      idEntreprise: number
-      siret: string | null
-      telephone: string | null
-      email: string | null
-      ville: string | null
-      codePostal: string | null
-      adresse: string | null
-      nom: string
-    }
-    idEntreprise: number
-    idTuteurEntreprise: number
-    email: string | null
-    telephone: string | null
-    prenom: string | null
-    nom: string | null
-  }
-  Enseignant: {
-    email: string | null
-    prenom: string | null
-    nom: string | null
-    numEnseignant: string
-  }
-  Etudiant: {
-    numEtu: string
-    nom: string | null
-    prenom: string | null
-    email: string | null
-  }
-  idStage: number
-  annee: string
-  confidentielle: boolean
-  dateDebut: string | null
-  dateFin: string | null
-  description: string | null
-  idTuteurEntreprise: number
-  numEnseignant: string | null
-  numEtu: string
-  titre: string | null
-  type: string | null
-}
-
 // ---------- Data & fetch ----------//  stage en fonction d'un etu et d'une année
 
-const leStage = ref<{ leStage: Stage[] }>({ leStage: [] })
-const stage = ref<Stage[]>([])
+const leStage = ref<{ leStage: EtudiantStage[] }>({ leStage: [] })
+const stage = ref<EtudiantStage[]>([])
 
 async function load() {
   try {
-    const data = await $fetch<{ leStage: Stage[] }>(`/api/etu/stage`, {
+    const data = await $fetch<{ leStage: EtudiantStage[] }>(`/api/etu/stage`, {
       query: { elem: etuid }
     })
 
