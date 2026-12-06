@@ -12,7 +12,6 @@ const page = ref(1)
 const itemsPerPage = ref(20)
 const total = ref(0)
 
-
 // ---------- Data & fetch ----------//
 
 const lesStages = ref<{ listStage: Stage[] }>({ listStage: [] })
@@ -27,8 +26,7 @@ async function load(pageVal: number) {
     lesStages.value = data
     stages.value = lesStages.value.listStage
 
-    total.value = data.total;
-
+    total.value = data.total
   } catch (err) {
     console.error(err)
   }

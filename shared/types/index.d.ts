@@ -16,7 +16,6 @@ declare module '#app' {
 
 export {}
 
-
 // ---------- Interfaces ----------//
 
 export interface Stage {
