@@ -49,7 +49,16 @@ describe('GET /api/soutenance/generation', () => {
       { idStage: 12 }
     ])
     mocks.tx.soutenance.create.mockImplementation(
-      async (args: { data: unknown }) => args.data
+      async (args: { data: Record<string, unknown> }) => ({
+        ...args.data,
+        SoutenanceStage: [{
+          Stage: {
+            Inscription: {
+              Etudiant: {}
+            }
+          }
+        }]
+      })
     )
     mocks.transaction.mockImplementation(
       async (callback: (tx: typeof mocks.tx) => Promise<unknown>) =>

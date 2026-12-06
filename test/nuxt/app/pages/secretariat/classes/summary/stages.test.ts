@@ -40,10 +40,10 @@ describe('GET /api/classes/summary/stages', () => {
       }
     ])
     mocks.findManyStage.mockResolvedValue([
-      { idStage: 10, numEtu: 'E1' },
-      { idStage: 10, numEtu: 'E1' },
-      { idStage: 11, numEtu: 'E2' },
-      { idStage: 12, numEtu: 'OTHER' }
+      { idStage: 10, Inscription: { numEtu: 'E1' } },
+      { idStage: 10, Inscription: { numEtu: 'E1' } },
+      { idStage: 11, Inscription: { numEtu: 'E2' } },
+      { idStage: 12, Inscription: { numEtu: 'OTHER' } }
     ])
     mocks.transaction.mockImplementation((queries: Promise<unknown>[]) => Promise.all(queries))
   })
@@ -83,7 +83,11 @@ describe('GET /api/classes/summary/stages', () => {
       where: { idDepartement: 7 }
     }))
     expect(mocks.findManyStage).toHaveBeenCalledWith(expect.objectContaining({
-      where: expect.objectContaining({ annee: '2026-2027' })
+      where: expect.objectContaining({
+        Inscription: {
+          is: expect.objectContaining({ annee: '2026-2027' })
+        }
+      })
     }))
   })
 })
