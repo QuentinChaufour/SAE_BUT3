@@ -48,15 +48,15 @@ describe('GET /api/teachers/list-quotas', () => {
         Stage: [
           {
             idStage: 10,
-            Etudiant: { Inscription: [{ idFormation: 1 }] }
+            Inscription: { idFormation: 1 }
           },
           {
             idStage: 11,
-            Etudiant: { Inscription: [{ idFormation: 1 }, { idFormation: 2 }] }
+            Inscription: { idFormation: 1 }
           },
           {
             idStage: 12,
-            Etudiant: { Inscription: [{ idFormation: 99 }] }
+            Inscription: { idFormation: 2 }
           }
         ]
       },

@@ -96,18 +96,15 @@ export default defineEventHandler(async (event) => {
 
     const stages = await transaction.stage.findMany({
       where: {
-        annee: currentYear,
-        Etudiant: {
-          Inscription: {
-            some: {
-              annee: currentYear,
-              Formation: {
-                is: {
-                  nomFormation: formation,
-                  Departement: {
-                    is: {
-                      nom: departement
-                    }
+        Inscription: {
+          is: {
+            annee: currentYear,
+            Formation: {
+              is: {
+                nomFormation: formation,
+                Departement: {
+                  is: {
+                    nom: departement
                   }
                 }
               }
@@ -152,7 +149,7 @@ export default defineEventHandler(async (event) => {
         dateDebut.getTime() + dureeSoutenance * 60 * 1000
       )
 
-      soutenances.push(await transaction.soutenance.create({
+      const soutenance = await transaction.soutenance.create({
         data: {
           dateDebut,
           dateFin,
@@ -169,14 +166,29 @@ export default defineEventHandler(async (event) => {
             include: {
               Stage: {
                 include: {
-                  Etudiant: true
+                  Inscription: {
+                    include: {
+                      Etudiant: true
+                    }
+                  }
                 }
               }
             }
           },
           Salle: true
         }
-      }))
+      })
+
+      soutenances.push({
+        ...soutenance,
+        SoutenanceStage: soutenance.SoutenanceStage.map(({ Stage, ...link }) => ({
+          ...link,
+          Stage: {
+            ...Stage,
+            Etudiant: Stage.Inscription.Etudiant
+          }
+        }))
+      })
     }
 
     return {

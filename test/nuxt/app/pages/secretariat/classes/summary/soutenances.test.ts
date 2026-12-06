@@ -42,9 +42,9 @@ describe('GET /api/classes/summary/soutenances', () => {
       }
     ])
     mocks.findManyStage.mockResolvedValue([
-      { idStage: 10, numEtu: 'E1' },
-      { idStage: 11, numEtu: 'E2' },
-      { idStage: 12, numEtu: 'E3' }
+      { idStage: 10, Inscription: { numEtu: 'E1' } },
+      { idStage: 11, Inscription: { numEtu: 'E2' } },
+      { idStage: 12, Inscription: { numEtu: 'E3' } }
     ])
     mocks.findManySoutenance.mockResolvedValue([
       {

@@ -33,12 +33,11 @@ export default defineEventHandler(async (event) => {
     }),
     prisma.stage.findMany({
       where: {
-        annee: currentYear,
-        Etudiant: {
-          Inscription: {
-            some: {
-              annee: currentYear,
-              Formation: {
+        Inscription: {
+          is: {
+            annee: currentYear,
+            Formation: {
+              is: {
                 idDepartement
               }
             }
@@ -47,17 +46,19 @@ export default defineEventHandler(async (event) => {
       },
       select: {
         idStage: true,
-        numEtu: true
+        Inscription: {
+          select: {
+            numEtu: true
+          }
+        }
       }
     })
   ])
 
   return formations.map(({ nomFormation, alternance, Inscription }) => {
     const formationStages = stages.filter(
-      ({ numEtu }) =>
-        Inscription.some(
-          inscription => inscription.numEtu === numEtu
-        )
+      ({ Inscription: stageInscription }) =>
+        Inscription.some(inscription => inscription.numEtu === stageInscription.numEtu)
     )
     const stageIds = new Set(
       formationStages.map(({ idStage }) => idStage)

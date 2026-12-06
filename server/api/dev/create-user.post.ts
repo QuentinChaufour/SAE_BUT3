@@ -1,5 +1,3 @@
-import { email } from "zod/v4";
-
 export default defineEventHandler(async () => {
   // Sécurité : jamais en production
   if (!import.meta.dev) {
@@ -11,7 +9,7 @@ export default defineEventHandler(async () => {
   //   },
   // });
 
-  const enseignantBD = await prisma.enseignant.create({
+  await prisma.enseignant.create({
     data: {
       email: "jaques@prof.com",
       prenom: "Jaques",
@@ -20,20 +18,19 @@ export default defineEventHandler(async () => {
     },
   });
 
-  const entrepriseBD = await prisma.entreprise.create({
+  await prisma.entreprise.create({
     data: {
       idEntreprise: 3,
       siret: "562 130 568 02005",
-      telephone: "07 21 34 98 97",
-      email: "atos@orleans.com",
       ville: "Orleans",
       codePostal: "45000",
       adresse: "15 rue François Mitterant",
       nom: "Atos",
+      pays: "France",
     },
   });
 
-  const tuteurBD = await prisma.tuteurEntreprise.create({
+  await prisma.tuteurEntreprise.create({
     data: {
       idEntreprise: 3,
       idTuteurEntreprise: 3,
@@ -60,21 +57,41 @@ export default defineEventHandler(async () => {
     include: { Auth: true },
   });
 
-  const stageBD = await prisma.stage.create({
+  const [anneeUniversitaire, formation] = await Promise.all([
+    prisma.anneeUniversitaire.findFirst({ orderBy: { annee: 'desc' } }),
+    prisma.formation.findFirst()
+  ])
+
+  if (!anneeUniversitaire || !formation) {
+    throw createError({
+      statusCode: 500,
+      statusMessage: 'Une année universitaire et une formation sont requises pour créer le stage.'
+    })
+  }
+
+  const inscription = await prisma.inscription.create({
+    data: {
+      numEtu: user.numEtu,
+      idFormation: formation.idFormation,
+      annee: anneeUniversitaire.annee,
+      dateInscription: new Date()
+    }
+  })
+
+  const stage = await prisma.stage.create({
     data: {
       confidentielle: false,
       idTuteurEntreprise: 3, //
       idStage: 3,
       description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
       numEnseignant: null, //
-      annee: "2026", //
-      numEtu: "o22403492", //
+      idInscription: inscription.idInscription,
       titre: "Stage Développeur Full-Stack (Java / React)",
       dateFin: new Date("2026-06-20"),
       dateDebut: new Date("2026-04-06"),
-      type: "stage",
+      type: false,
     },
   });
 
-  return stageBD;
+  return stage;
 });

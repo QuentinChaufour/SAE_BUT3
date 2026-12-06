@@ -18,10 +18,14 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const stage = await prisma.stage.findMany({
+  const stages = await prisma.stage.findMany({
     where: {
-      numEtu: etu,
-      annee: latestYear.annee
+      Inscription: {
+        is: {
+          numEtu: etu,
+          annee: latestYear.annee
+        }
+      }
     },
 
     include: {
@@ -31,17 +35,30 @@ export default defineEventHandler(async (event) => {
         }
       },
       Enseignant: true,
-      AnneeUniversitaire: true,
-      Etudiant: true
+      Inscription: {
+        include: {
+          AnneeUniversitaire: true,
+          Etudiant: true
+        }
+      }
     }
   })
 
-  if (!stage) {
+  if (stages.length === 0) {
     throw createError({
       statusCode: 404,
       statusMessage: 'Stage not found'
     })
   }
 
-  return { leStage: stage }
+  return {
+    leStage: stages.map(({ Inscription, ...stage }) => ({
+      ...stage,
+      annee: Inscription.annee,
+      numEtu: Inscription.numEtu,
+      type: stage.type ? 'Alternance' : 'Stage',
+      AnneeUniversitaire: Inscription.AnneeUniversitaire,
+      Etudiant: Inscription.Etudiant
+    }))
+  }
 })

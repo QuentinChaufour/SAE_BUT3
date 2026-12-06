@@ -47,20 +47,17 @@ export default defineEventHandler(async (event) => {
       },
       Stage: {
         where: {
-          annee: currentYear
+          Inscription: {
+            is: {
+              annee: currentYear
+            }
+          }
         },
         select: {
           idStage: true,
-          Etudiant: {
+          Inscription: {
             select: {
-              Inscription: {
-                where: {
-                  annee: currentYear
-                },
-                select: {
-                  idFormation: true
-                }
-              }
+              idFormation: true
             }
           }
         }
@@ -75,11 +72,8 @@ export default defineEventHandler(async (event) => {
         AnneeEnseignant.flatMap(({ QuotaEnseignant }) =>
           QuotaEnseignant.map(
             ({ idFormation, Formation, quotaTuteurs }) => {
-              const stageCount = Stage.filter(({ Etudiant }) =>
-                Etudiant.Inscription.some(
-                  inscription =>
-                    inscription.idFormation === idFormation
-                )
+              const stageCount = Stage.filter(({ Inscription }) =>
+                Inscription.idFormation === idFormation
               ).length
 
               return [
