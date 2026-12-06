@@ -26,9 +26,7 @@ model AnneeUniversitaire {
   Departement         Departement[]
   EnseignantEtuFavori EnseignantEtuFavori[]
   Inscription         Inscription[]
-  RechercheStage      RechercheStage[]
   Soutenance          Soutenance[]
-  Stage               Stage[]
 }
 
 /// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
@@ -61,18 +59,21 @@ model DemarcheContact {
   fonction                 String?                    @db.VarChar
   email                    String?                    @db.VarChar
   telephone                String?                    @db.VarChar
+  idRecherche              Int?
+  RechercheStage           RechercheStage?            @relation(fields: [idRecherche], references: [idRecherche], onDelete: NoAction, onUpdate: NoAction)
   DemarcheRechercheContact DemarcheRechercheContact[]
 }
 
 /// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
 model DemarcheEvenement {
   idDemarche               Int                        @id @default(autoincrement())
+  titre                    String?
   description              String?
-  date                     DateTime                   @db.Date
-  status                   Recherche_Stage_Status?
+  date                     DateTime                   @default(now()) @db.Date
+  status                   Recherche_Stage_Status
   source                   Demarche_Source
   idRecherche              Int
-  RechercheStage           RechercheStage             @relation(fields: [idRecherche], references: [idRecherche], onDelete: NoAction, onUpdate: NoAction)
+  RechercheStage           RechercheStage             @relation(fields: [idRecherche], references: [idRecherche], onDelete: Cascade, onUpdate: NoAction)
   DemarcheRechercheContact DemarcheRechercheContact[]
   LienPj                   LienPj[]
 }
@@ -82,7 +83,7 @@ model DemarcheRechercheContact {
   idDemarche        Int
   idContact         Int
   DemarcheContact   DemarcheContact   @relation(fields: [idContact], references: [idContact], onDelete: NoAction, onUpdate: NoAction)
-  DemarcheEvenement DemarcheEvenement @relation(fields: [idDemarche], references: [idDemarche], onDelete: NoAction, onUpdate: NoAction)
+  DemarcheEvenement DemarcheEvenement @relation(fields: [idDemarche], references: [idDemarche], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([idDemarche, idContact])
 }
@@ -90,7 +91,7 @@ model DemarcheRechercheContact {
 /// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
 model Departement {
   idDepartement      Int                @id @default(autoincrement())
-  nom                String             @db.VarChar
+  nom                String             @unique @db.VarChar
   anneeActuelle      String             @db.VarChar
   AnneeEnseignant    AnneeEnseignant[]
   Appartenir         Appartenir[]
@@ -114,7 +115,7 @@ model DepartementTag {
 model DepartementTagRecherche {
   idRecherche    Int
   idTag          Int
-  RechercheStage RechercheStage @relation(fields: [idRecherche], references: [idRecherche], onDelete: NoAction, onUpdate: NoAction)
+  RechercheStage RechercheStage @relation(fields: [idRecherche], references: [idRecherche], onDelete: Cascade, onUpdate: NoAction)
   DepartementTag DepartementTag @relation(fields: [idTag], references: [idTag], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([idRecherche, idTag])
@@ -122,8 +123,8 @@ model DepartementTagRecherche {
 
 model Enseignant {
   numEnseignant         String                  @id @db.VarChar
-  nom                   String?                 @db.VarChar
-  prenom                String?                 @db.VarChar
+  nom                   String                  @db.VarChar
+  prenom                String                  @db.VarChar
   email                 String?                 @db.VarChar
   AnneeEnseignant       AnneeEnseignant[]
   Auth                  Auth?
@@ -158,32 +159,30 @@ model EnseignantSoutenance {
 model Entreprise {
   idEntreprise     Int                @id @default(autoincrement())
   nom              String             @db.VarChar
-  adresse          String?            @db.VarChar
+  nomEtab          String?            @db.VarChar
+  adresse          String             @db.VarChar
   codePostal       String?            @db.VarChar
-  ville            String?            @db.VarChar
-  email            String?            @db.VarChar
-  telephone        String?            @db.VarChar
+  ville            String             @db.VarChar
   siret            String?            @db.VarChar
+  pays             String             @db.VarChar
   RechercheStage   RechercheStage[]
   TuteurEntreprise TuteurEntreprise[]
 }
 
 model Etudiant {
   numEtu              String                @id @db.VarChar
-  nom                 String?               @db.VarChar
-  prenom              String?               @db.VarChar
+  nom                 String                @db.VarChar
+  prenom              String                @db.VarChar
   email               String?               @db.VarChar
   Auth                Auth?
   EnseignantEtuFavori EnseignantEtuFavori[]
   Inscription         Inscription[]
-  RechercheStage      RechercheStage[]
-  Stage               Stage[]
 }
 
 /// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
 model Formation {
   idFormation     Int               @id @default(autoincrement())
-  nomFormation    String?           @db.VarChar
+  nomFormation    String            @db.VarChar
   alternance      Boolean
   idDepartement   Int
   Departement     Departement       @relation(fields: [idDepartement], references: [idDepartement], onDelete: NoAction, onUpdate: NoAction)
@@ -193,6 +192,7 @@ model Formation {
 
 /// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
 model Inscription {
+  idInscription      Int                @id @default(autoincrement())
   numEtu             String             @db.VarChar
   idFormation        Int
   annee              String             @db.VarChar
@@ -201,15 +201,19 @@ model Inscription {
   AnneeUniversitaire AnneeUniversitaire @relation(fields: [annee], references: [annee], onDelete: NoAction, onUpdate: NoAction)
   Formation          Formation          @relation(fields: [idFormation], references: [idFormation], onDelete: NoAction, onUpdate: NoAction)
   Etudiant           Etudiant           @relation(fields: [numEtu], references: [numEtu], onDelete: NoAction, onUpdate: NoAction)
+  RechercheStage     RechercheStage[]
+  Stage              Stage[]
 
-  @@id([numEtu, idFormation, annee])
+  @@unique([numEtu, idFormation, annee])
 }
 
 /// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
 model LienPj {
   idPieceJointe     Int
   idDemarche        Int
-  DemarcheEvenement DemarcheEvenement @relation(fields: [idDemarche], references: [idDemarche], onDelete: NoAction, onUpdate: NoAction)
+  idRecherche       Int
+  RechercheStage    RechercheStage    @relation(fields: [idRecherche], references: [idRecherche], onDelete: Cascade, onUpdate: NoAction)
+  DemarcheEvenement DemarcheEvenement @relation(fields: [idDemarche], references: [idDemarche], onDelete: Cascade, onUpdate: NoAction)
   PieceJointe       PieceJointe       @relation(fields: [idPieceJointe], references: [idPieceJointe], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([idPieceJointe, idDemarche])
@@ -217,18 +221,20 @@ model LienPj {
 
 model Personnel {
   numPersonnel String          @id @db.VarChar
-  nom          String?         @db.VarChar
-  prenom       String?         @db.VarChar
+  nom          String          @db.VarChar
+  prenom       String          @db.VarChar
   email        String?         @db.VarChar
-  role         Personnel_Role?
+  role         Personnel_Role
   Appartenir   Appartenir[]
   Auth         Auth?
 }
 
 model PieceJointe {
   idPieceJointe Int      @id @default(autoincrement())
-  nom           String?  @db.VarChar
-  chemin        String?  @db.VarChar
+  nom           String  @db.VarChar
+  chemin        String  @db.VarChar
+  type          String?  @db.VarChar
+  taille        Int?
   LienPj        LienPj[]
 }
 
@@ -259,18 +265,21 @@ model QuotaEnseignant {
 
 /// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
 model RechercheStage {
-  idRecherche             Int                       @id
-  titre                   String                    @db.VarChar
-  description             String?
-  alternance              Boolean
-  idEntreprise            Int
-  numEtu                  String                    @db.VarChar
-  annee                   String                    @db.VarChar
-  DemarcheEvenement       DemarcheEvenement[]
-  DepartementTagRecherche DepartementTagRecherche[]
-  AnneeUniversitaire      AnneeUniversitaire        @relation(fields: [annee], references: [annee], onDelete: NoAction, onUpdate: NoAction)
-  Entreprise              Entreprise                @relation(fields: [idEntreprise], references: [idEntreprise], onDelete: NoAction, onUpdate: NoAction)
-  Etudiant                Etudiant                  @relation(fields: [numEtu], references: [numEtu], onDelete: NoAction, onUpdate: NoAction)
+  idRecherche              Int                       @id @default(autoincrement())
+  titre                    String                    @db.VarChar
+  description              String?
+  alternance               Boolean
+  idEntreprise             Int
+  dateCreation             DateTime                  @default(now()) @db.Date
+  dateDerniereModification DateTime                  @updatedAt
+  idInscription            Int
+  status                   Recherche_Stage_Status    @default(AttenteEnvoi)
+  DemarcheContact          DemarcheContact[]
+  DemarcheEvenement        DemarcheEvenement[]
+  DepartementTagRecherche  DepartementTagRecherche[]
+  LienPj                   LienPj[]
+  Entreprise               Entreprise                @relation(fields: [idEntreprise], references: [idEntreprise], onDelete: Cascade, onUpdate: NoAction)
+  Inscription              Inscription               @relation(fields: [idInscription], references: [idInscription], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model Salle {
@@ -310,18 +319,16 @@ model Stage {
   dateFin               DateTime?               @db.Date
   titre                 String?                 @db.VarChar
   description           String?
-  type                  Stage_Type?
+  type                  Boolean                 @default(false)
   confidentielle        Boolean                 @default(false)
-  numEtu                String                  @db.VarChar
   idTuteurEntreprise    Int
-  annee                 String                  @db.VarChar
   numEnseignant         String?                 @db.VarChar
+  idInscription         Int
   PropositionTuteurUniv PropositionTuteurUniv[]
   SoutenanceStage       SoutenanceStage[]
-  AnneeUniversitaire    AnneeUniversitaire      @relation(fields: [annee], references: [annee], onDelete: NoAction, onUpdate: NoAction)
   TuteurEntreprise      TuteurEntreprise        @relation(fields: [idTuteurEntreprise], references: [idTuteurEntreprise], onDelete: NoAction, onUpdate: NoAction)
   Enseignant            Enseignant?             @relation(fields: [numEnseignant], references: [numEnseignant], onDelete: NoAction, onUpdate: NoAction)
-  Etudiant              Etudiant                @relation(fields: [numEtu], references: [numEtu], onDelete: NoAction, onUpdate: NoAction)
+  Inscription           Inscription             @relation(fields: [idInscription], references: [idInscription], onDelete: NoAction, onUpdate: NoAction)
 }
 
 /// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
@@ -333,7 +340,7 @@ model TuteurEntreprise {
   email              String?    @db.VarChar
   idEntreprise       Int
   Stage              Stage[]
-  Entreprise         Entreprise @relation(fields: [idEntreprise], references: [idEntreprise], onDelete: NoAction, onUpdate: NoAction)
+  Entreprise         Entreprise @relation(fields: [idEntreprise], references: [idEntreprise], onDelete: Cascade, onUpdate: NoAction)
 }
 
 enum Demarche_Source {
@@ -341,6 +348,7 @@ enum Demarche_Source {
   Telephone
   Presentiel
   Visio
+  Autre
 }
 
 enum Personnel_Role {
@@ -361,9 +369,4 @@ enum Recherche_Stage_Status {
   Entretien
   AttenteReponse
   AttenteEnvoi
-}
-
-enum Stage_Type {
-  stage
-  alternance
 }

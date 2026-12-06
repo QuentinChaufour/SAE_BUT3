@@ -3,14 +3,20 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/eslint',
     '@nuxt/ui',
-    'nuxt-auth-utils'
+    'nuxt-auth-utils',
+    '@nuxt/test-utils/module',
+    '@pinia/nuxt'
   ],
 
   devtools: {
-    enabled: false
+    enabled: true
   },
 
   css: ['~/assets/css/main.css'],
+
+  runtimeConfig: {
+    uploadDir: process.env.UPLOAD_DIR || '/tmp/uploads'
+  },
 
   routeRules: {
     '/': { prerender: true }
@@ -18,6 +24,11 @@ export default defineNuxtConfig({
 
   compatibilityDate: '2026-06-30',
 
+  nitro: {
+    experimental: {
+      openAPI: true
+    }
+  },
   vite: {
     server: {
       watch: {
@@ -27,7 +38,7 @@ export default defineNuxtConfig({
     },
     optimizeDeps: {
       include: [
-        'zod'
+        'zod/v4'
       ]
     }
   },

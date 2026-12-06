@@ -4,7 +4,57 @@ import UserRole from '~~/shared/types/role'
 
 const loginSchema = z.object({
   login: z.string().trim().min(1, 'Le login doit faire au minimum 1 caratère'),
-  password: z.string().trim().min(8, 'Le mot de passe doit faire au minimum 8 caratère')
+  password: z.string().trim().min(1, 'Le mot de passe doit faire au minimum 1 caratère')
+})
+
+defineRouteMeta({
+  openAPI: {
+    tags: ['auth'],
+    description: 'Authentifier un utilisateur et ouvrir sa session.',
+    requestBody: {
+      required: true,
+      content: {
+        'application/json': {
+          schema: {
+            type: 'object',
+            required: ['login', 'password'],
+            properties: {
+              login: {
+                type: 'string',
+                description: 'Identifiant de connexion.'
+              },
+              password: {
+                type: 'string',
+                format: 'password',
+                description: 'Mot de passe de l\'utilisateur.'
+              }
+            }
+          }
+        }
+      }
+    },
+    responses: {
+      200: {
+        description: 'Connexion réussie.',
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                success: { type: 'boolean', example: true }
+              }
+            }
+          }
+        }
+      },
+      400: {
+        description: 'Les identifiants fournis sont invalides.'
+      },
+      401: {
+        description: 'Identifiant ou mot de passe incorrect.'
+      }
+    }
+  }
 })
 
 export default defineEventHandler(async (event) => {
@@ -24,7 +74,7 @@ export default defineEventHandler(async (event) => {
   if (!user) {
     throw createError({
       statusCode: 401,
-      statusMessage: 'Unauthorised'
+      message: 'Unauthorised'
     })
   }
 
@@ -32,13 +82,13 @@ export default defineEventHandler(async (event) => {
   if (!result) {
     throw createError({
       statusCode: 401,
-      statusMessage: 'Unauthorised'
+      message: 'Unauthorised'
     })
   }
 
   const userSession = {
     numId: user.login,
-    role: '',
+    role: UserRole.Student,
     nom: '',
     prenom: ''
   }
@@ -66,8 +116,6 @@ export default defineEventHandler(async (event) => {
   await setUserSession(event, {
     user: userSession
   })
-
-  // TODO redirect on server side instead of client side ?
 
   return { success: true }
 })
