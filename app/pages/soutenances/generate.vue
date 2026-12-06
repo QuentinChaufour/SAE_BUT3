@@ -19,12 +19,10 @@ const selectedDay = ref('')
 const slotDuration = ref(30)
 const presentationDuration = ref(20)
 
-
 definePageMeta({
   middleware: ['auth', 'role'],
   role: UserRole.Secretary
 })
-
 </script>
 
 <template>
