@@ -88,7 +88,7 @@ console.log(props.tuteur)
           <USeparator label="Stage" class="mb-3 mt-3" />
 
           <div class="">
-            <p>{{ item?.titre }}</p>
+            <p><b>{{ item?.titre }}</b></p>
             <p>{{ item?.description }}</p>
             <USeparator class="my-2" :ui="{ border: 'border-transparent' }" />
             <p> Du <i>{{ item?.dateDebut ? new Date(item.dateDebut).toISOString().slice(0, 10) : '' }}</i> au <i>{{ item?.dateFin ? new Date(item.dateFin).toISOString().slice(0, 10) : '' }}</i> ({{ nombreSemaines(item?.dateDebut, item?.dateFin) }} semaines)</p>

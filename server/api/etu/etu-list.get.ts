@@ -20,10 +20,6 @@ export default defineEventHandler(async (event) => {
       Etudiant: true
     }
 
-    // Comditions a rajouter plus tard avec les filtres
-    // where: {
-    //   login: body.login
-    // },
   })
 
   if (!stages) {
@@ -33,5 +29,7 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  return { listStage: stages }
+  const total = await prisma.stage.count()
+
+  return { listStage: stages, total }
 })

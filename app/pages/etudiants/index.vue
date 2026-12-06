@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import EtuList from '~/components/common/EtuList.vue'
+import EtuList from '~/components/soutenance/EtuList.vue'
 import type { Stage } from '../../../shared/types/index'
 
 definePageMeta({
@@ -10,7 +10,7 @@ definePageMeta({
 
 const page = ref(1)
 const itemsPerPage = ref(20)
-const total = ref(500) // Valeur par défault
+const total = ref(0)
 
 
 // ---------- Data & fetch ----------//
@@ -20,15 +20,15 @@ const stages = ref<Stage[]>([])
 
 async function load(pageVal: number) {
   try {
-    const data = await $fetch<{ listStage: Stage[] }>(`/api/etu/etu-list`, {
+    const data = await $fetch<{ listStage: Stage[], total: number }>(`/api/etu/etu-list`, {
       query: { page: pageVal }
     })
 
     lesStages.value = data
     stages.value = lesStages.value.listStage
 
-    total.value = Math.round(stages.value.length / 20) + 1 // Maj de la taille de la pagination
-    // console.log(stages.value)
+    total.value = data.total;
+
   } catch (err) {
     console.error(err)
   }
