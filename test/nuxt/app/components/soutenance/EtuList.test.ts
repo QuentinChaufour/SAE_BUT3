@@ -11,22 +11,15 @@ mockNuxtImport('navigateTo', () => navigateToMock)
 function createStage(overrides: Partial<Stage> = {}): Stage {
   return {
     idStage: 1,
-    annee: '2026',
+    idInscription: 1,
     confidentielle: false,
-    dateDebut: '2026-01-01',
-    dateFin: '2026-01-15',
+    dateDebut: new Date('2026-01-01'),
+    dateFin: new Date('2026-01-15'),
     description: 'Developpement d’une application',
     idTuteurEntreprise: 1,
     numEnseignant: 'ENS001',
-    numEtu: 'E001',
     titre: 'Stage developpeur',
-    type: 'Stage',
-    Etudiant: {
-      numEtu: 'E001',
-      nom: 'Martin',
-      prenom: 'Alice',
-      email: 'alice.martin@example.test'
-    },
+    type: false,
     TuteurEntreprise: {
       idEntreprise: 1,
       idTuteurEntreprise: 1,
@@ -43,6 +36,20 @@ function createStage(overrides: Partial<Stage> = {}): Stage {
         codePostal: '33000',
         adresse: '10 rue Test',
         nom: 'Acme'
+      }
+    },
+    Inscription: {
+      idInscription: 1,
+      numEtu: 'E001',
+      idFormation: 1,
+      annee: '2026',
+      dateInscription: new Date('2026-01-01'),
+      dateDepart: null,
+      Etudiant: {
+        numEtu: 'E001',
+        nom: 'Martin',
+        prenom: 'Alice',
+        email: 'alice.martin@example.test'
       }
     },
     Enseignant: {
@@ -141,8 +148,8 @@ describe('EtuList.vue', () => {
     const wrapper = mountEtuList({
       numEtu: 'E001',
       item: createStage({
-        dateDebut: '2026-01-01',
-        dateFin: '2026-01-15'
+        dateDebut: new Date('2026-01-01'),
+        dateFin: new Date('2026-01-15')
       })
     })
 

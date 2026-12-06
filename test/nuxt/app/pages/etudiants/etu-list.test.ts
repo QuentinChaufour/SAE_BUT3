@@ -53,8 +53,9 @@ describe('GET /api/etu/etu-list', () => {
           include: { Entreprise: true }
         },
         Enseignant: true,
-        AnneeUniversitaire: true,
-        Etudiant: true
+        Inscription: {
+          include: { Etudiant: true }
+        }
       }
     }))
     expect(mocks.countStage).toHaveBeenCalledOnce()

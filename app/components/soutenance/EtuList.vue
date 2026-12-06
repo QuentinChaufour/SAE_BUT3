@@ -57,7 +57,7 @@ console.log(props.tuteur)
 
       <template #body>
         <Placeholder class="h-48 m-4" />
-        <p>Vous retrouverez ci-dessous les informations relatives au stage de {{ item?.Etudiant.prenom }} {{ item?.Etudiant.nom }} <i class="text-mist-500/80">({{ item?.Etudiant.numEtu }})</i></p>
+        <p>Vous retrouverez ci-dessous les informations relatives au stage de {{ item?.Inscription.Etudiant.prenom }} {{ item?.Inscription.Etudiant.nom }} <i class="text-mist-500/80">({{ item?.Inscription.Etudiant.numEtu }})</i></p>
 
         <USeparator
           label="Entreprise"

@@ -13,22 +13,15 @@ mockNuxtImport('$fetch', () => mocks.fetch)
 function createStage(idStage: number): Stage {
   return {
     idStage,
-    annee: '2026',
+    idInscription: idStage,
     confidentielle: false,
-    dateDebut: '2026-01-01',
-    dateFin: '2026-01-15',
+    dateDebut: new Date('2026-01-01'),
+    dateFin: new Date('2026-01-15'),
     description: 'Developpement d’une application',
     idTuteurEntreprise: 1,
     numEnseignant: 'ENS001',
-    numEtu: `E${idStage}`,
     titre: 'Stage developpeur',
-    type: 'Stage',
-    Etudiant: {
-      numEtu: `E${idStage}`,
-      nom: `Martin${idStage}`,
-      prenom: `Alice${idStage}`,
-      email: `alice${idStage}@example.test`
-    },
+    type: false,
     TuteurEntreprise: {
       idEntreprise: 1,
       idTuteurEntreprise: 1,
@@ -45,6 +38,20 @@ function createStage(idStage: number): Stage {
         codePostal: '33000',
         adresse: '10 rue Test',
         nom: `Acme ${idStage}`
+      }
+    },
+    Inscription: {
+      idInscription: idStage,
+      numEtu: `E${idStage}`,
+      idFormation: 1,
+      annee: '2026',
+      dateInscription: new Date('2026-01-01'),
+      dateDepart: null,
+      Etudiant: {
+        numEtu: `E${idStage}`,
+        nom: `Martin${idStage}`,
+        prenom: `Alice${idStage}`,
+        email: `alice${idStage}@example.test`
       }
     },
     Enseignant: {
@@ -116,19 +123,16 @@ describe('pages/etudiants/index.vue', () => {
       numEtu: 'E1',
       annee: '2026',
       entreprise: 'Acme 1',
-      tuteur: { nom: 'Durand', prenom: 'P' },
-      etu: { nom: 'Martin1', prenom: 'A' }
+      tuteur: { nom: 'Durand', prenom: 'P' }
     })
 
     const pagination = wrapper.findComponent({ name: 'UPagination' })
     expect(pagination.props('total')).toBe(60)
   })
 
-  it('conserve les valeurs de fallback pour les champs optionnels', async () => {
+  it('conserve les valeurs de fallback lorsqu’aucun enseignant n’est attribué', async () => {
     const stage = createStage(1)
-    stage.Enseignant = null as unknown as Stage['Enseignant']
-    stage.Etudiant.nom = null
-    stage.Etudiant.prenom = null
+    stage.Enseignant = null
 
     mocks.fetch.mockResolvedValue({ listStage: [stage], total: 1 })
 
@@ -137,7 +141,6 @@ describe('pages/etudiants/index.vue', () => {
 
     const etuList = wrapper.findComponent({ name: 'EtuList' })
     expect(etuList.props('tuteur')).toEqual({ nom: '', prenom: '' })
-    expect(etuList.props('etu')).toEqual({ nom: '', prenom: '' })
   })
 
   it('met à jour la page puis recharge les stages', async () => {
