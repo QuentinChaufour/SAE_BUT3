@@ -67,8 +67,8 @@ console.log(props.tuteur)
         <div class="">
           <p><b>Entreprise :</b> {{ item?.TuteurEntreprise.Entreprise.nom }} <i class="text-mist-500/80">({{ item?.TuteurEntreprise.Entreprise.siret }})</i></p>
           <p><b>Adresse :</b> {{ item?.TuteurEntreprise.Entreprise.adresse }}, {{ item?.TuteurEntreprise.Entreprise.codePostal }} {{ item?.TuteurEntreprise.Entreprise.ville }}</p>
-          <p><b>Contact :</b> {{ item?.TuteurEntreprise.Entreprise.telephone }}</p>
-          <p><b>Email :</b> {{ item?.TuteurEntreprise.Entreprise.email }}</p>
+          <p><b>Contact :</b> {{ item?.TuteurEntreprise.telephone }}</p>
+          <p><b>Email :</b> {{ item?.TuteurEntreprise.email }}</p>
         </div>
 
         <USeparator

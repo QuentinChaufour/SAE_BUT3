@@ -34,3 +34,13 @@ export type Stage = Prisma.StageGetPayload<{
     }
   }
 }>
+
+export type EtudiantStage = Omit<Stage, 'Inscription' | 'type'> & {
+  annee: string
+  numEtu: string
+  type: 'Alternance' | 'Stage'
+  Etudiant: Omit<Stage['Inscription']['Etudiant'], 'nom' | 'prenom'> & {
+    nom: string | null
+    prenom: string | null
+  }
+}

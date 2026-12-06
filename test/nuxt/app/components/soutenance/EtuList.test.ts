@@ -29,13 +29,13 @@ function createStage(overrides: Partial<Stage> = {}): Stage {
       nom: 'Dupont',
       Entreprise: {
         idEntreprise: 1,
+        nomEtab: null,
         siret: '12345678900011',
-        telephone: '0102030405',
-        email: 'entreprise@example.test',
         ville: 'Bordeaux',
         codePostal: '33000',
         adresse: '10 rue Test',
-        nom: 'Acme'
+        nom: 'Acme',
+        pays: 'France'
       }
     },
     Inscription: {
