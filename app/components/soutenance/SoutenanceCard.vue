@@ -33,7 +33,7 @@ const progress = computed(() => props.stages === 0 ? 0 : props.soutenances / pro
     </p>
 
     <UProgress
-      v-model="progress"
+      :model-value="progress"
       :max="1"
       class="h-0.5 my-1"
     />

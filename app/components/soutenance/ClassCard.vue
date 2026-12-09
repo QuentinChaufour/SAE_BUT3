@@ -21,7 +21,7 @@ const progress = computed(() => props.nbEtudiants === 0 ? 0 : props.nbStages / p
     <p>{{ nbEtudiants }} étudiants</p>
     <p>{{ nbStages }} {{ alternance ? 'alternances' : 'stages' }}</p>
     <UProgress
-      v-model="progress"
+      :model-value="progress"
       :max="1"
       class="h-0.5 my-1"
     />

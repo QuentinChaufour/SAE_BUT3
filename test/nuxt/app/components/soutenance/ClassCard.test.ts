@@ -1,6 +1,5 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { nextTick } from 'vue'
 import ClassCard from '~/components/soutenance/ClassCard.vue'
 
 describe('ClassCard.vue', () => {
@@ -54,7 +53,7 @@ describe('ClassCard.vue', () => {
     expect(wrapper.text()).toContain('15 stages')
   })
 
-  it('sets the progress to the proportion of stages', () => {
+  it('calculates and updates the progress', async () => {
     const wrapper = mountClassCard({
       className: 'BUT Informatique',
       alternance: false,
@@ -65,20 +64,11 @@ describe('ClassCard.vue', () => {
 
     expect(progress.props('modelValue')).toBe(0.25)
     expect(progress.props('max')).toBe(1)
-  })
 
-  it('updates the progress when the progressbar v-model changes', async () => {
-    const wrapper = mountClassCard({
-      className: 'BUT Informatique',
-      alternance: false,
-      nbEtudiants: 24,
-      nbStages: 6
-    })
-    const progress = wrapper.findComponent({ name: 'UProgress' })
-
-    progress.vm.$emit('update:modelValue', 0.5)
-    await nextTick()
-
+    await wrapper.setProps({ nbStages: 12 })
     expect(progress.props('modelValue')).toBe(0.5)
+
+    await wrapper.setProps({ nbEtudiants: 0, nbStages: 0 })
+    expect(progress.props('modelValue')).toBe(0)
   })
 })

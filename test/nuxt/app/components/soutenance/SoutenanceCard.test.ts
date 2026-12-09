@@ -1,6 +1,5 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { nextTick } from 'vue'
 import SoutenanceCard from '~/components/soutenance/SoutenanceCard.vue'
 
 describe('SoutenanceCard.vue', () => {
@@ -27,7 +26,7 @@ describe('SoutenanceCard.vue', () => {
     })
   }
 
-  it('displays the class details for a standard class', () => {
+  it('displays the class details and singular or plural soutenance labels', async () => {
     const wrapper = mountSoutenanceCard({
       className: 'BUT Informatique',
       alternance: false,
@@ -39,6 +38,9 @@ describe('SoutenanceCard.vue', () => {
     expect(wrapper.text()).toContain('24 stagiaires')
     expect(wrapper.text()).toContain('12 soutenances planifiées')
     expect(wrapper.text()).not.toContain('alternance')
+
+    await wrapper.setProps({ soutenances: 1 })
+    expect(wrapper.text()).toContain('1 soutenance planifiée')
   })
 
   it('displays alternants and the alternance label', () => {
@@ -66,9 +68,10 @@ describe('SoutenanceCard.vue', () => {
     expect(progress.props('modelValue')).toBe(0.25)
     expect(progress.props('max')).toBe(1)
 
-    progress.vm.$emit('update:modelValue', 0.5)
-    await nextTick()
-
+    await wrapper.setProps({ soutenances: 12 })
     expect(progress.props('modelValue')).toBe(0.5)
+
+    await wrapper.setProps({ stages: 0, soutenances: 0 })
+    expect(progress.props('modelValue')).toBe(0)
   })
 })
