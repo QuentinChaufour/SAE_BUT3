@@ -36,6 +36,7 @@ function onCreateSearch(search: RechercheStage) {
         :num-etu="session.user.value!.numId"
         :id-inscription="store.getSelectedPromotion!.idInscription"
         :read-only="store.isreadOnlyYear"
+        @edit="(search) => navigateTo(`/student/dossier/${search.idRecherche}`)"
       />
     </template>
   </UDashboardPanel>
