@@ -7,9 +7,11 @@ import { useRoute } from 'vue-router'
 // ---------- Tabs change ----------//
 
 import type { TabsItem } from '@nuxt/ui'
+import UserRole from '~~/shared/types/role'
 
 definePageMeta({
-  middleware: ['auth']
+  middleware: ['auth', 'role'],
+  role: [UserRole.Secretary, UserRole.Teacher]
 })
 const route = useRoute()
 
@@ -27,10 +29,15 @@ const mStage = ref('Default')
 const leStage = ref<{ leStage: EtudiantStage[] }>({ leStage: [] })
 const stage = ref<EtudiantStage[]>([])
 
+const store = useConnectedPersonnelStore()
+
 async function load() {
   try {
-    const data = await $fetch<{ leStage: EtudiantStage[] }>(`/api/etu/stage`, {
-      query: { elem: etuid }
+    const data = await $fetch<{ leStage: EtudiantStage[] }>(`/api/students/${etuid}/stage`, {
+      query: {
+        idDepartement: store.getSelectedDepartment!.departement.id,
+        currentYear: store.getCurrentYear!
+      }
     })
 
     leStage.value = data

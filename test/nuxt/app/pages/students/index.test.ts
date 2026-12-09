@@ -99,7 +99,7 @@ function mountPage() {
   })
 }
 
-describe('pages/etudiants/index.vue', () => {
+describe('pages/students/index.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })

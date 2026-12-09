@@ -5,11 +5,13 @@ import type { EtudiantStage } from '~/../shared/types/index'
 import EtudiantDetails from '~/pages/students/[id].vue'
 
 const mocks = vi.hoisted(() => ({
-  fetch: vi.fn()
+  fetch: vi.fn(),
+  useConnectedPersonnelStore: vi.fn()
 }))
 
 mockNuxtImport('$fetch', () => mocks.fetch)
 mockNuxtImport('definePageMeta', () => vi.fn())
+mockNuxtImport('useConnectedPersonnelStore', () => mocks.useConnectedPersonnelStore)
 
 vi.mock('vue-router', async (importOriginal) => {
   const original = await importOriginal<typeof import('vue-router')>()
@@ -100,9 +102,13 @@ function mountPage() {
   })
 }
 
-describe('pages/etudiants/[id].vue', () => {
+describe('pages/students/[id].vue', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.useConnectedPersonnelStore.mockReturnValue({
+      getSelectedDepartment: { departement: { id: 1 } },
+      getCurrentYear: '2025-2026'
+    })
   })
 
   it('charge le stage demandé avec l’identifiant de la route', async () => {
@@ -111,8 +117,8 @@ describe('pages/etudiants/[id].vue', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    expect(mocks.fetch).toHaveBeenCalledWith('/api/etu/stage', {
-      query: { elem: 'E001' }
+    expect(mocks.fetch).toHaveBeenCalledWith('/api/students/E001/stage', {
+      query: { idDepartement: 1, currentYear: '2025-2026' }
     })
     expect(wrapper.text()).toContain('Alice MARTIN')
   })

@@ -11,7 +11,7 @@ const props = defineProps<{
 }>()
 
 async function navigateProfile() {
-  await navigateTo(`/etudiants/${encodeURIComponent(props.numEtu)}`) // faire une redirection d'erreur
+  await navigateTo(`/students/${encodeURIComponent(props.numEtu)}`)
 }
 
 function nombreSemaines(
