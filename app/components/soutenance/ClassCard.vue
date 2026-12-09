@@ -6,7 +6,7 @@ const props = defineProps<{
   nbStages: number
 }>()
 
-const progress = ref(props.nbEtudiants === 0 ? 0 : props.nbStages / props.nbEtudiants)
+const progress = computed(() => props.nbEtudiants === 0 ? 0 : props.nbStages / props.nbEtudiants)
 </script>
 
 <template>
