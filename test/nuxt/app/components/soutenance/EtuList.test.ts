@@ -153,8 +153,8 @@ describe('EtuList.vue', () => {
       })
     })
 
-    expect(wrapper.text()).toContain('2026-01-01')
-    expect(wrapper.text()).toContain('2026-01-15')
+    expect(wrapper.text()).toContain('01/01/2026')
+    expect(wrapper.text()).toContain('15/01/2026')
     expect(wrapper.text()).toContain('(2 semaines)')
   })
 

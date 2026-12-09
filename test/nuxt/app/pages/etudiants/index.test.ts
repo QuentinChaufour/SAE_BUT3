@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Stage } from '~/../shared/types/index'
-import EtudiantsIndex from '~/pages/etudiants/index.vue'
+import EtudiantsIndex from '~/pages/students/index.vue'
 
 const mocks = vi.hoisted(() => ({
   fetch: vi.fn()

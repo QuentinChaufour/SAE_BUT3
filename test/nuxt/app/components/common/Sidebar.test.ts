@@ -44,9 +44,9 @@ describe('Sidebar', () => {
     const navLinks = wrapper.findAll('a')
     const hrefs = navLinks.map(link => link.attributes('href'))
 
-    expect(hrefs).toContain('/')
+    expect(hrefs).toContain('/dashboard/')
     expect(hrefs).toContain('/students/')
-    expect(hrefs).toContain('/soutenances/')
+    expect(hrefs).toContain('/soutenances/generate/')
     expect(hrefs).not.toContain('/student/search/')
   })
 
@@ -65,9 +65,9 @@ describe('Sidebar', () => {
     const navLinks = wrapper.findAll('a')
     const hrefs = navLinks.map(link => link.attributes('href'))
 
-    expect(hrefs).toContain('/')
+    expect(hrefs).toContain('/dashboard/')
     expect(hrefs).toContain('/students/')
-    expect(hrefs).toContain('/soutenances/')
+    expect(hrefs).toContain('/soutenances/generate/')
     expect(hrefs).toContain('/teachers/')
     expect(hrefs).not.toContain('/student/search/')
   })

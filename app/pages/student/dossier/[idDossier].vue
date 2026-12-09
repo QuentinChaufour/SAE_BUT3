@@ -192,8 +192,6 @@ onMounted(async () => {
     await dossierStore.initState(idDossier)
     await studentStore.fetchPromotions()
 
-    console.log('Dossier loaded:', dossierStore.dossierTags)
-
     if (dossierStore.dossier) {
       state.titre = dossierStore.dossier.titre
       state.description = dossierStore.dossier.description || ''

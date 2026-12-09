@@ -216,7 +216,6 @@ export const useDossierStore = defineStore('dossier', {
     },
     async updateEvent(event: EventInfo) {
       const dossierId = this.getDossierId
-      console.log('Updating event:', event, 'for dossier ID:', dossierId)
       try {
         const session = useUserSession()
         const response = await $fetch<APIResponse<EventInfo>>(`/api/students/${session.user.value?.numId}/dossier/${dossierId}/evenements/${event.idDemarche}`, {
@@ -341,7 +340,6 @@ export const useDossierStore = defineStore('dossier', {
           body: formData
         }
       )
-      console.log('Upload response:', response)
 
       if (!response.statusCode || response.statusCode !== 200) {
         throw createError({

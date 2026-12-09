@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import Dashboard from '~/pages/secretariat/dashboard.vue'
+import Dashboard from '~/pages/dashboard.vue'
 
 const mocks = vi.hoisted(() => ({
   fetch: vi.fn()
