@@ -1,29 +1,32 @@
+import z from 'zod'
 import { prisma } from '~~/server/utils/prisma'
+import { departementIdSchema } from '~~/shared/schemas/departement'
+import { studentIdSchema } from '~~/shared/schemas/student'
+import { yearSchema } from '~~/shared/schemas/year'
+import UserRole from '~~/shared/types/role'
+
+const paramsSchema = z.object({
+  numEtu: studentIdSchema
+})
+
+const querySchema = z.object({
+  idDepartement: departementIdSchema,
+  currentYear: yearSchema
+})
 
 export default defineEventHandler(async (event) => {
-  const query = getQuery(event)
-  const etu = String(query.elem)
-  // const currentYear = String(query.year);
+  await checkAuth(event, [UserRole.Secretary, UserRole.Teacher])
 
-  const latestYear = await prisma.anneeUniversitaire.findFirst({
-    orderBy: {
-      annee: 'desc'
-    }
-  })
-
-  if (!latestYear) {
-    throw createError({
-      statusCode: 404,
-      statusMessage: 'Year not found'
-    })
-  }
+  const params = await getValidatedRouterParams(event, paramsSchema.parse)
+  const query = await getValidatedQuery(event, querySchema.parse)
 
   const stages = await prisma.stage.findMany({
     where: {
       Inscription: {
-        is: {
-          numEtu: etu,
-          annee: latestYear.annee
+        numEtu: params.numEtu,
+        annee: query.currentYear,
+        Formation: {
+          idDepartement: query.idDepartement
         }
       }
     },

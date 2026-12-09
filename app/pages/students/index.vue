@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import EtuList from '~/components/soutenance/EtuList.vue'
 import type { Stage } from '../../../shared/types/index'
+import UserRole from '~~/shared/types/role'
 
 definePageMeta({
-  middleware: ['auth']
+  middleware: ['auth', 'role'],
+  role: [UserRole.Secretary, UserRole.Teacher]
 })
 
 // ---------- Const de pagination ----------//
@@ -17,10 +19,16 @@ const total = ref(0)
 const lesStages = ref<{ listStage: Stage[] }>({ listStage: [] })
 const stages = ref<Stage[]>([])
 
+const personnelStore = useConnectedPersonnelStore()
+
 async function load(pageVal: number) {
   try {
-    const data = await $fetch<{ listStage: Stage[], total: number }>(`/api/etu/etu-list`, {
-      query: { page: pageVal }
+    const data = await $fetch<{ listStage: Stage[], total: number }>(`/api/students/`, {
+      query: {
+        page: pageVal,
+        year: personnelStore.getCurrentYear,
+        idDepartement: personnelStore.getSelectedDepartment?.departement.id
+      }
     })
 
     lesStages.value = data

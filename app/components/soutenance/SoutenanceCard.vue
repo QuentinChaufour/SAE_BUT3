@@ -5,7 +5,8 @@ const props = defineProps<{
   stages: number
   soutenances: number
 }>()
-const progress = ref(+props.soutenances / +props.stages)
+
+const progress = computed(() => props.stages === 0 ? 0 : props.soutenances / props.stages)
 </script>
 
 <template>
@@ -15,7 +16,7 @@ const progress = ref(+props.soutenances / +props.stages)
     :ui="{ body: 'sm:p-2' }"
   >
     <p class="text-lg text-gray-400 dark:text-gray-300 mb-1">
-      {{ className }}{{ alternance ? ' alternance' : '' }}
+      {{ className }}
     </p>
     <p v-if="!alternance">
       {{ stages }} stagiaires
@@ -23,9 +24,16 @@ const progress = ref(+props.soutenances / +props.stages)
     <p v-else>
       {{ stages }} alternants
     </p>
-    <p>{{ soutenances }} soutenances planifiées</p>
+
+    <p v-if="soutenances === 1">
+      1 soutenance planifiée
+    </p>
+    <p v-else>
+      {{ soutenances }} soutenances planifiées
+    </p>
+
     <UProgress
-      v-model="progress"
+      :model-value="progress"
       :max="1"
       class="h-0.5 my-1"
     />

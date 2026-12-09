@@ -17,7 +17,7 @@ function createStage(overrides: Partial<Stage> = {}): Stage {
     dateFin: new Date('2026-01-15'),
     description: 'Developpement d’une application',
     idTuteurEntreprise: 1,
-    numEnseignant: 'ENS001',
+    numEnseignant: 'p0001',
     titre: 'Stage developpeur',
     type: false,
     TuteurEntreprise: {
@@ -97,7 +97,7 @@ function mountEtuList(props: {
 describe('EtuList.vue', () => {
   it('affiche les informations principales de l’étudiant', () => {
     const wrapper = mountEtuList({
-      numEtu: 'E001',
+      numEtu: 'o0000001',
       annee: '3ème année',
       entreprise: 'Acme',
       etu: { prenom: 'Alice', nom: 'Martin' },
@@ -113,7 +113,7 @@ describe('EtuList.vue', () => {
 
   it('affiche Libre lorsqu’aucun tuteur n’est renseigné', () => {
     const wrapper = mountEtuList({
-      numEtu: 'E001',
+      numEtu: 'o0000001',
       tuteur: { prenom: '', nom: '' },
       item: createStage()
     })
@@ -123,7 +123,7 @@ describe('EtuList.vue', () => {
 
   it('affiche les informations du tuteur de stage', () => {
     const wrapper = mountEtuList({
-      numEtu: 'E001',
+      numEtu: 'o0000001',
       item: createStage()
     })
 
@@ -134,7 +134,7 @@ describe('EtuList.vue', () => {
 
   it('affiche un message lorsqu’aucun enseignant n’est attribué', () => {
     const wrapper = mountEtuList({
-      numEtu: 'E001',
+      numEtu: 'o0000001',
       item: {
         ...createStage(),
         Enseignant: null
@@ -146,7 +146,7 @@ describe('EtuList.vue', () => {
 
   it('calcule et affiche deux semaines entre les dates', () => {
     const wrapper = mountEtuList({
-      numEtu: 'E001',
+      numEtu: 'o0000001',
       item: createStage({
         dateDebut: new Date('2026-01-01'),
         dateFin: new Date('2026-01-15')
@@ -160,7 +160,7 @@ describe('EtuList.vue', () => {
 
   it('affiche zéro semaine si une date est absente', () => {
     const wrapper = mountEtuList({
-      numEtu: 'E001',
+      numEtu: 'o0000001',
       item: createStage({ dateDebut: null, dateFin: null })
     })
 
@@ -169,7 +169,7 @@ describe('EtuList.vue', () => {
 
   it('affiche l’état de confidentialité du stage', () => {
     const wrapper = mountEtuList({
-      numEtu: 'E001',
+      numEtu: 'o0000001',
       item: createStage({ confidentielle: true })
     })
 
@@ -178,13 +178,13 @@ describe('EtuList.vue', () => {
 
   it('redirige vers le profil étudiant au clic sur la flèche', async () => {
     const wrapper = mountEtuList({
-      numEtu: 'E 001',
+      numEtu: 'o0000001',
       item: createStage()
     })
 
     const icons = wrapper.findAllComponents({ name: 'UIcon' })
     await icons[icons.length - 1]?.trigger('click')
 
-    expect(navigateToMock).toHaveBeenCalledWith('/etudiants/E%20001')
+    expect(navigateToMock).toHaveBeenCalledWith('/students/o0000001')
   })
 })
