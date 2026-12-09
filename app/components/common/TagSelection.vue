@@ -26,7 +26,6 @@ const emits = defineEmits<{
 <template>
   <UInputMenu
     v-model="dossierTags"
-    :autocomplete="'on'"
     multiple
     :loading="loading"
     :disabled="props.disabled || loading"
