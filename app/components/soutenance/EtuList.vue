@@ -24,8 +24,6 @@ function nombreSemaines(
 
   return Math.max(0, Math.ceil(duree / (7 * 24 * 60 * 60 * 1000)))
 }
-
-console.log(props.tuteur)
 </script>
 
 <template>
@@ -56,8 +54,7 @@ console.log(props.tuteur)
       />
 
       <template #body>
-        <Placeholder class="h-48 m-4" />
-        <p>Vous retrouverez ci-dessous les informations relatives au stage de {{ item?.Inscription.Etudiant.prenom }} {{ item?.Inscription.Etudiant.nom }} <i class="text-mist-500/80">({{ item?.Inscription.Etudiant.numEtu }})</i></p>
+        <p>Vous retrouverez ci-dessous les informations relatives au stage de {{ item?.Inscription.Etudiant.prenom }} {{ item?.Inscription.Etudiant.nom }} <i class="text-mist-500/80">({{ item?.Inscription.Etudiant.numEtu }})</i>.</p>
 
         <USeparator
           label="Entreprise"
@@ -65,7 +62,12 @@ console.log(props.tuteur)
         />
 
         <div class="">
-          <p><b>Entreprise :</b> {{ item?.TuteurEntreprise.Entreprise.nom }} <i class="text-mist-500/80">({{ item?.TuteurEntreprise.Entreprise.siret }})</i></p>
+          <p>
+            <b>Entreprise :</b> {{ item?.TuteurEntreprise.Entreprise.nom }} <i
+              v-if="item?.TuteurEntreprise.Entreprise.siret"
+              class="text-mist-500/80"
+            >({{ item?.TuteurEntreprise.Entreprise.siret }})</i>
+          </p>
           <p><b>Adresse :</b> {{ item?.TuteurEntreprise.Entreprise.adresse }}, {{ item?.TuteurEntreprise.Entreprise.codePostal }} {{ item?.TuteurEntreprise.Entreprise.ville }}</p>
           <p><b>Contact :</b> {{ item?.TuteurEntreprise.telephone }}</p>
           <p><b>Email :</b> {{ item?.TuteurEntreprise.email }}</p>
@@ -114,9 +116,9 @@ console.log(props.tuteur)
             class="my-2"
             :ui="{ border: 'border-transparent' }"
           />
-          <p> Du <i>{{ item?.dateDebut ? new Date(item.dateDebut).toISOString().slice(0, 10) : '' }}</i> au <i>{{ item?.dateFin ? new Date(item.dateFin).toISOString().slice(0, 10) : '' }}</i> ({{ nombreSemaines(item?.dateDebut, item?.dateFin) }} semaines)</p>
+          <p> Du <i>{{ item?.dateDebut ? new Date(item.dateDebut).toLocaleDateString("fr-FR") : '' }}</i> au <i>{{ item?.dateFin ? new Date(item.dateFin).toLocaleDateString("fr-FR") : '' }}</i> ({{ nombreSemaines(item?.dateDebut, item?.dateFin) }} semaines)</p>
           <p class="text-red-500/80">
-            <i>{{ (item?.confidentielle) ? "Ce stage est confidentiel" : "Ce stage n'est pas confidentiel" }}</i>
+            <i>{{ (item?.confidentielle) ? "Ce stage est confidentiel" : "Ce stage n'est pas confidentiel" }}.</i>
           </p>
         </div>
       </template>
