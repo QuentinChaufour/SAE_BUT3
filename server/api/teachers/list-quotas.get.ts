@@ -1,24 +1,28 @@
+import { z } from 'zod'
 import { prisma } from '~~/server/utils/prisma'
+import { checkAuth } from '~~/server/utils/middleware'
+import { yearSchema } from '~~/shared/schemas/year'
+import UserRole from '~~/shared/types/role'
+
+const querySchema = z.object({
+  idDepartement: z.coerce.number().int().positive(),
+  year: yearSchema
+})
 
 export default defineEventHandler(async (event) => {
-  const query = getQuery(event)
+  await checkAuth(event, [UserRole.Secretary, UserRole.Teacher])
+
+  const query = await getValidatedQuery(event, querySchema.parse)
+
   const idDepartement = Number(query.idDepartement)
-
-  if (!Number.isInteger(idDepartement)) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'idDepartement doit être un entier'
-    })
-  }
-
-  const currentYear: string = '2026-2027' // TODO: attribution dynamique de l'année en cours
+  const annee = query.year
 
   const teachersWithQuotas = await prisma.enseignant.findMany({
     where: {
       AnneeEnseignant: {
         some: {
           idDepartement,
-          annee: currentYear
+          annee
         }
       }
     },
@@ -28,7 +32,7 @@ export default defineEventHandler(async (event) => {
       AnneeEnseignant: {
         where: {
           idDepartement,
-          annee: currentYear
+          annee
         },
         select: {
           QuotaEnseignant: {
@@ -48,9 +52,7 @@ export default defineEventHandler(async (event) => {
       Stage: {
         where: {
           Inscription: {
-            is: {
-              annee: currentYear
-            }
+            is: { annee }
           }
         },
         select: {

@@ -12,13 +12,14 @@ vi.mock('#app/composables/fetch', () => ({
 
 describe('TableSoutenances.vue', () => {
   beforeEach(() => {
+    useFetchMock.mockClear()
     useFetchMock.mockReturnValue({ data: { value: undefined } })
   })
 
   it('loads quotas for the department and passes them to the table', async () => {
     const wrapper = mount({
       components: { TableSoutenances },
-      template: '<Suspense><TableSoutenances departementId="42" /></Suspense>'
+      template: '<Suspense><TableSoutenances :departement-id="42" current-year="2025-2026" /></Suspense>'
     }, {
       global: {
         stubs: {
@@ -34,6 +35,10 @@ describe('TableSoutenances.vue', () => {
     const table = wrapper.findComponent({ name: 'SoutenanceDataTable' })
 
     expect(table.exists()).toBe(true)
+    expect(useFetchMock.mock.calls[0]?.[0]).toBe('/api/teachers/list-quotas')
+    expect(useFetchMock.mock.calls[0]?.[1]).toMatchObject({
+      query: { idDepartement: 42, year: '2025-2026' }
+    })
     expect(table.props('searchPlaceholder')).toBe('Rechercher un enseignant')
     expect(table.props('pageSize')).toBe(5)
     expect(table.props('sortable')).toBe('')
@@ -44,7 +49,7 @@ describe('TableSoutenances.vue', () => {
   it('starts with no dynamic columns before quotas are available', async () => {
     const wrapper = mount({
       components: { TableSoutenances },
-      template: '<Suspense><TableSoutenances departementId="1" /></Suspense>'
+      template: '<Suspense><TableSoutenances :departement-id="1" current-year="2025-2026" /></Suspense>'
     }, {
       global: {
         stubs: {
@@ -97,7 +102,7 @@ describe('TableSoutenances.vue', () => {
 
     const wrapper = mount({
       components: { TableSoutenances },
-      template: '<Suspense><TableSoutenances departementId="1" /></Suspense>'
+      template: '<Suspense><TableSoutenances :departement-id="1" current-year="2025-2026" /></Suspense>'
     }, {
       global: {
         stubs: {
@@ -152,7 +157,7 @@ describe('TableSoutenances.vue', () => {
 
     const wrapper = mount({
       components: { TableSoutenances },
-      template: '<Suspense><TableSoutenances departementId="1" /></Suspense>'
+      template: '<Suspense><TableSoutenances :departement-id="1" current-year="2025-2026" /></Suspense>'
     }, {
       global: {
         stubs: {

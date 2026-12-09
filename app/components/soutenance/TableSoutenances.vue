@@ -5,12 +5,13 @@ import SoutenanceDataTable from '~/components/soutenance/SoutenanceDataTable.vue
 type QuotaRow = Record<string, string>
 
 const props = defineProps<{
-  departementId: string
+  departementId: number
+  currentYear: string
   readOnly?: boolean
 }>()
 
 const { data: quotas } = await useFetch<QuotaRow[]>('/api/teachers/list-quotas', {
-  query: { idDepartement: props.departementId }
+  query: { idDepartement: props.departementId, year: props.currentYear }
 })
 
 const ratioPattern = /^[0-9]+\/[0-9]+$/

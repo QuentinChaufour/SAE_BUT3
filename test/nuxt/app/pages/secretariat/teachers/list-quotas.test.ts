@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
-  findMany: vi.fn(),
-  getQuery: vi.fn()
+  findMany: vi.fn()
 }))
 
 vi.mock('~~/server/utils/prisma', () => ({
@@ -14,17 +13,21 @@ vi.mock('~~/server/utils/prisma', () => ({
 }))
 
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
-vi.stubGlobal('getQuery', mocks.getQuery)
 vi.stubGlobal(
-  'createError',
-  (error: { statusCode: number, statusMessage: string }) =>
-    Object.assign(new Error(error.statusMessage), error)
+  'getValidatedQuery',
+  async (
+    event: { context: { query: unknown } },
+    validate: (query: unknown) => unknown
+  ) => validate(event.context.query)
 )
+
+vi.mock('~~/server/utils/middleware', () => ({
+  checkAuth: vi.fn()
+}))
 
 describe('GET /api/teachers/list-quotas', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mocks.getQuery.mockReturnValue({ idDepartement: '7' })
     mocks.findMany.mockResolvedValue([
       {
         nom: 'Durand',
@@ -70,20 +73,30 @@ describe('GET /api/teachers/list-quotas', () => {
   })
 
   it('rejects a non-integer department id', async () => {
-    mocks.getQuery.mockReturnValue({ idDepartement: 'invalid' })
     const handler = (await import('~~/server/api/teachers/list-quotas.get')).default
-    const event = {} as unknown as Parameters<typeof handler>[0]
+    const event = {
+      context: { query: { idDepartement: 'invalid', year: '2025-2026' } }
+    } as unknown as Parameters<typeof handler>[0]
 
-    await expect(handler(event)).rejects.toMatchObject({
-      statusCode: 400,
-      statusMessage: 'idDepartement doit être un entier'
-    })
+    await expect(handler(event)).rejects.toThrow()
     expect(mocks.findMany).not.toHaveBeenCalled()
   })
 
-  it('returns teacher names and stage counts by formation quota', async () => {
+  it('rejects a missing year', async () => {
     const handler = (await import('~~/server/api/teachers/list-quotas.get')).default
-    const event = {} as unknown as Parameters<typeof handler>[0]
+    const event = {
+      context: { query: { idDepartement: '7' } }
+    } as unknown as Parameters<typeof handler>[0]
+
+    await expect(handler(event)).rejects.toThrow()
+    expect(mocks.findMany).not.toHaveBeenCalled()
+  })
+
+  it('returns teacher names and stage counts by formation quota for the requested year', async () => {
+    const handler = (await import('~~/server/api/teachers/list-quotas.get')).default
+    const event = {
+      context: { query: { idDepartement: '7', year: '2025-2026' } }
+    } as unknown as Parameters<typeof handler>[0]
 
     await expect(handler(event)).resolves.toEqual([
       {
@@ -101,10 +114,29 @@ describe('GET /api/teachers/list-quotas', () => {
         AnneeEnseignant: {
           some: {
             idDepartement: 7,
-            annee: '2026-2027'
+            annee: '2025-2026'
           }
         }
-      }
+      },
+      select: expect.objectContaining({
+        AnneeEnseignant: {
+          where: {
+            idDepartement: 7,
+            annee: '2025-2026'
+          },
+          select: expect.any(Object)
+        },
+        Stage: {
+          where: {
+            Inscription: {
+              is: {
+                annee: '2025-2026'
+              }
+            }
+          },
+          select: expect.any(Object)
+        }
+      })
     }))
   })
 })
