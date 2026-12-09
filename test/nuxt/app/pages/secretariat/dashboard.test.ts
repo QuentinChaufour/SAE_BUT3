@@ -5,10 +5,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import Dashboard from '~/pages/dashboard.vue'
 
 const mocks = vi.hoisted(() => ({
-  fetch: vi.fn()
+  fetch: vi.fn(),
+  store: {
+    getSelectedDepartment: { departement: { id: 1 } },
+    getCurrentYear: '2025-2026'
+  }
 }))
 
 mockNuxtImport('$fetch', () => mocks.fetch)
+mockNuxtImport('useConnectedPersonnelStore', () => () => mocks.store)
 
 const ClassCardStub = {
   name: 'ClassCard',
@@ -24,7 +29,7 @@ const SoutenanceCardStub = {
 
 const TableSoutenancesStub = {
   name: 'TableSoutenances',
-  props: ['departementId'],
+  props: ['departementId', 'currentYear'],
   template: '<div />'
 }
 
@@ -114,7 +119,8 @@ describe('secretariat/dashboard.vue', () => {
     expect(soutenanceCards[1]?.props('className')).toBe('Formation sans nom')
 
     const table = wrapper.findComponent({ name: 'TableSoutenances' })
-    expect(table.props('departementId')).toBe('1')
+    expect(table.props('departementId')).toBe(1)
+    expect(table.props('currentYear')).toBe('2025-2026')
   })
 
   it('uses fallback labels when rendered data contains null names', async () => {

@@ -9,8 +9,6 @@ definePageMeta({
   role: UserRole.Secretary
 })
 
-const idDepartement: number = 1
-
 type ApiClassData = {
   name: string | null
   etudiants: number
@@ -52,7 +50,11 @@ async function load(departement: number) {
   }))
 }
 
-await load(idDepartement)
+const store = useConnectedPersonnelStore()
+const departementId = store.getSelectedDepartment!.departement.id
+const currentYear = store.getCurrentYear!
+
+await load(departementId)
 </script>
 
 <template>
@@ -108,7 +110,10 @@ await load(idDepartement)
         :ui="{ body: 'sm:pt-1 sm:pb-1' }"
       >
         <!-- <UTable sticky :data="enseignants" :columns="columns" class="max-h-100 overflow-auto whitespace-pre-line" /> -->
-        <TableSoutenances :departement-id="'1'" />
+        <TableSoutenances
+          :departement-id="departementId"
+          :current-year="currentYear"
+        />
       </UCard>
     </template>
   </UDashboardPanel>
