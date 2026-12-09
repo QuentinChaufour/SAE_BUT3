@@ -5,7 +5,8 @@ const props = defineProps<{
   nbEtudiants: number
   nbStages: number
 }>()
-const progress = ref(+props.nbStages / +props.nbEtudiants)
+
+const progress = ref(props.nbEtudiants === 0 ? 0 : props.nbStages / props.nbEtudiants)
 </script>
 
 <template>
@@ -15,7 +16,7 @@ const progress = ref(+props.nbStages / +props.nbEtudiants)
     :ui="{ body: 'sm:p-2' }"
   >
     <p class="text-lg text-gray-400 dark:text-gray-300 mb-1">
-      {{ className }}{{ alternance ? ' alternance' : '' }}
+      {{ className }}
     </p>
     <p>{{ nbEtudiants }} étudiants</p>
     <p>{{ nbStages }} {{ alternance ? 'alternances' : 'stages' }}</p>

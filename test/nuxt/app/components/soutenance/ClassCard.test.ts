@@ -29,27 +29,27 @@ describe('ClassCard.vue', () => {
 
   it('displays the class details and alternance labels', () => {
     const wrapper = mountClassCard({
-      className: 'BUT Informatique',
+      className: 'BUT Informatique 1 - Alternance',
       alternance: true,
       nbEtudiants: 24,
       nbStages: 12
     })
 
-    expect(wrapper.text()).toContain('BUT Informatique alternance')
+    expect(wrapper.text()).toContain('BUT Informatique 1 - Alternance')
     expect(wrapper.text()).toContain('24 étudiants')
     expect(wrapper.text()).toContain('12 alternances')
   })
 
   it('displays stages for a non-alternance class', () => {
     const wrapper = mountClassCard({
-      className: 'BUT Réseaux',
+      className: 'BUT Réseaux - Initiaux',
       alternance: false,
       nbEtudiants: 30,
       nbStages: 15
     })
 
-    expect(wrapper.text()).toContain('BUT Réseaux')
-    expect(wrapper.text()).not.toContain('BUT Réseaux alternance')
+    expect(wrapper.text()).toContain('BUT Réseaux - Initiaux')
+    expect(wrapper.text()).not.toContain('BUT Réseaux - Alternance')
     expect(wrapper.text()).toContain('30 étudiants')
     expect(wrapper.text()).toContain('15 stages')
   })

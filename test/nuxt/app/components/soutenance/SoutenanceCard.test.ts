@@ -49,7 +49,7 @@ describe('SoutenanceCard.vue', () => {
       soutenances: 5
     })
 
-    expect(wrapper.text()).toContain('BUT Réseaux alternance')
+    expect(wrapper.text()).toContain('BUT Réseaux')
     expect(wrapper.text()).toContain('20 alternants')
     expect(wrapper.text()).not.toContain('20 stagiaires')
   })
