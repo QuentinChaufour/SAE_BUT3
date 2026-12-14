@@ -1,4 +1,5 @@
 import type UserRole from './role'
+import type { Prisma } from '../../generated/prisma/client'
 
 declare module '#app' {
 
@@ -15,3 +16,31 @@ declare module '#app' {
 }
 
 export {}
+
+// ---------- Interfaces ----------//
+
+export type Stage = Prisma.StageGetPayload<{
+  include: {
+    TuteurEntreprise: {
+      include: {
+        Entreprise: true
+      }
+    }
+    Enseignant: true
+    Inscription: {
+      include: {
+        Etudiant: true
+      }
+    }
+  }
+}>
+
+export type EtudiantStage = Omit<Stage, 'Inscription' | 'type'> & {
+  annee: string
+  numEtu: string
+  type: 'Alternance' | 'Stage'
+  Etudiant: Omit<Stage['Inscription']['Etudiant'], 'nom' | 'prenom'> & {
+    nom: string | null
+    prenom: string | null
+  }
+}

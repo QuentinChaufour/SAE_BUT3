@@ -64,21 +64,27 @@ cp .env.example .env
 - `NUXT_SESSION_SECRET` : Clé secrète pour la gestion des sessions dans l'application Nuxt. Doit faire au moins 32 caractères.
 </details>
 
-4. Lancez l'application avec Docker Compose :
+4. Compilez l'application :
+
+```bash
+pnpm run dev:build
+```
+
+5. Lancez l'application avec Docker Compose :
 
 ```bash
 pnpm run dev
 ```
 
-5. Lancez les migrations de la base de données :
+6. Lancez les migrations de la base de données :
 
 ```bash
-pnpm run migrate:dev
+pnpm run dev:migrate
 ```
 
-6. Accédez à l'application via votre navigateur à l'adresse [http://localhost:3000](http://localhost:3000).
+7. Accédez à l'application via votre navigateur à l'adresse [http://localhost:3000](http://localhost:3000).
 
-7. Pour arrêter l'application, utilisez `CTRL+C` ou la commande suivante :
+8. Pour arrêter l'application, utilisez `CTRL+C` ou la commande suivante :
 
 ```bash
 pnpm run dev:down

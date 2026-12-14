@@ -88,7 +88,8 @@ export const useConnectedPersonnelStore = defineStore('connectedPersonnel', {
      * @param year L'année à définir comme année à afficher dans l'interface
      */
     setCurrentYear(year: string) {
-      if (this.selectedDepartment && this.selectedDepartment.annees.includes(year)) {
+      const selectedDepartment = this.getSelectedDepartment
+      if (selectedDepartment && selectedDepartment.annees.includes(year)) {
         this.currentYear = year
 
         const cookie = useCookie('currentYear')

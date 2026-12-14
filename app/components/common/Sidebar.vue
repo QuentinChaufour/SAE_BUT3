@@ -34,7 +34,7 @@ function getLinksByRole(role: UserRole | undefined): NavigationMenuItem[] {
         {
           label: 'Tableau de bord',
           icon: 'i-lucide-layout-dashboard',
-          to: '/'
+          to: '/dashboard/'
         }, {
           label: 'Étudiants',
           icon: 'i-lucide-users',
@@ -43,7 +43,7 @@ function getLinksByRole(role: UserRole | undefined): NavigationMenuItem[] {
         {
           label: 'Soutenances',
           icon: 'i-lucide-calendar',
-          to: '/soutenances/'
+          to: '/soutenances/generate/' // TODO: A remplacer par /soutenances/ une fois que la page sera faite
         },
         {
           label: 'Entreprises',

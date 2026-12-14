@@ -16,7 +16,7 @@ const items = computed<DropdownMenuItem[][]>(() => {
     type: 'checkbox' as const,
     onSelect() {
       store.setSelectedPromotion(promotion)
-      reloadNuxtApp()
+      reloadNuxtApp({ force: true })
     }
   }))
 

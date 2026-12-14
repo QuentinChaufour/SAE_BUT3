@@ -13,13 +13,6 @@ definePageMeta({
   role: UserRole.Student
 })
 
-function onCreateSearch(search: RechercheStage) {
-  navigateTo(`/student/dossier/${search.idRecherche}`)
-}
-
-function searchSelected(row: RechercheStageWithEntreprise) {
-  navigateTo(`/student/dossier/${row.idRecherche}`)
-}
 </script>
 
 <template>
@@ -31,7 +24,7 @@ function searchSelected(row: RechercheStageWithEntreprise) {
         </template>
 
         <template #right>
-          <CreateSearchModal @created="onCreateSearch" />
+          <CreateSearchModal @created="(search) => navigateTo(`/student/dossier/${search.idRecherche}`)" />
         </template>
       </UDashboardNavbar>
     </template>
@@ -41,7 +34,7 @@ function searchSelected(row: RechercheStageWithEntreprise) {
         :num-etu="session.user.value!.numId"
         :id-inscription="store.getSelectedPromotion!.idInscription"
         :read-only="store.isreadOnlyYear"
-        @selected="searchSelected"
+        @edit="(search) => navigateTo(`/student/dossier/${search.idRecherche}`)"
       />
     </template>
   </UDashboardPanel>

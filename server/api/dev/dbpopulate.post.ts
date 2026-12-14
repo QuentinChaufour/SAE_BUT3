@@ -18,6 +18,25 @@ import {
 
 const ANNEE = '2026-2027'
 const ANNEES = ['2024-2025', '2025-2026', ANNEE] as const
+const ETUDIANTS_BUT_INFO = [
+  { numEtu: 'o20000001', nom: 'NomETU', prenom: 'BUT1 2024-2025 01', formation: 'BUT1', annee: '2024-2025' },
+  { numEtu: 'o20000002', nom: 'NomETU', prenom: 'BUT1 2024-2025 02', formation: 'BUT1', annee: '2024-2025' },
+  { numEtu: 'o20000003', nom: 'NomETU', prenom: 'BUT2 2024-2025 01', formation: 'BUT2', annee: '2024-2025' },
+
+  { numEtu: 'o20000004', nom: 'NomETU', prenom: 'BUT1 2025-2026 01', formation: 'BUT1', annee: '2025-2026' },
+  { numEtu: 'o20000005', nom: 'NomETU', prenom: 'BUT1 2025-2026 02', formation: 'BUT1', annee: '2025-2026' },
+  { numEtu: 'o20000006', nom: 'NomETU', prenom: 'BUT1 2025-2026 03', formation: 'BUT1', annee: '2025-2026' },
+  { numEtu: 'o20000007', nom: 'NomETU', prenom: 'BUT2 2025-2026 01', formation: 'BUT2', annee: '2025-2026' },
+  { numEtu: 'o20000008', nom: 'NomETU', prenom: 'BUT2 2025-2026 02', formation: 'BUT2', annee: '2025-2026' },
+
+  { numEtu: 'o20000009', nom: 'NomETU', prenom: 'BUT1 2026-2027 01', formation: 'BUT1', annee: '2026-2027' },
+  { numEtu: 'o20000010', nom: 'NomETU', prenom: 'BUT1 2026-2027 02', formation: 'BUT1', annee: '2026-2027' },
+  { numEtu: 'o20000011', nom: 'NomETU', prenom: 'BUT1 2026-2027 03', formation: 'BUT1', annee: '2026-2027' },
+  { numEtu: 'o20000012', nom: 'NomETU', prenom: 'BUT1 2026-2027 04', formation: 'BUT1', annee: '2026-2027' },
+  { numEtu: 'o20000013', nom: 'NomETU', prenom: 'BUT2 2026-2027 01', formation: 'BUT2', annee: '2026-2027' },
+  { numEtu: 'o20000014', nom: 'NomETU', prenom: 'BUT2 2026-2027 02', formation: 'BUT2', annee: '2026-2027' },
+  { numEtu: 'o20000015', nom: 'NomETU', prenom: 'BUT2 2026-2027 03', formation: 'BUT2', annee: '2026-2027' }
+] as const
 const DATE_DEBUT = new Date('2026-09-01T00:00:00.000Z')
 
 defineRouteMeta({
@@ -75,6 +94,7 @@ export default defineEventHandler(async (event) => {
     createQuotas(departementGestion.idDepartement, formationGestion.idFormation, enseignants.slice(5, 6))
   ])
   const inscriptions = await createInscriptions(formations, etudiants)
+  await createStudentBUTInfo(formations)
   await createFavoris(enseignants, etudiants)
 
   const tags = await createTags(departement.idDepartement)
@@ -309,6 +329,34 @@ async function createInscriptions(formations: Formation[], etudiants: Etudiant[]
     }
   }
   return result
+}
+
+async function createStudentBUTInfo(formations: Formation[]) {
+  const [but1, but2] = formations
+  const formationsLevels = { BUT1: but1, BUT2: but2 }
+
+  for (const { formation: level, annee, ...studentData } of ETUDIANTS_BUT_INFO) {
+    const formation = formationsLevels[level]
+
+    await prisma.etudiant.upsert({
+      where: { numEtu: studentData.numEtu },
+      create: { ...studentData },
+      update: { nom: studentData.nom, prenom: studentData.prenom }
+    })
+
+    const data = {
+      numEtu: studentData.numEtu,
+      idFormation: formation!.idFormation,
+      annee
+    }
+    const dateInscription = new Date(`${annee.slice(0, 4)}-09-01T00:00:00.000Z`)
+
+    await prisma.inscription.upsert({
+      where: { numEtu_idFormation_annee: data },
+      create: { ...data, dateInscription },
+      update: { dateInscription }
+    })
+  }
 }
 
 async function createFavoris(enseignants: Enseignant[], etudiants: Etudiant[]) {

@@ -15,7 +15,7 @@ const departmentsItems = computed<DropdownMenuItem[][]>(() => {
     type: 'checkbox' as const,
     onSelect() {
       store.setSelectedDepartment(department)
-      reloadNuxtApp()
+      reloadNuxtApp({ force: true })
     }
   }))
 
@@ -36,7 +36,7 @@ const yearsItems = computed<DropdownMenuItem[][]>(() => {
     type: 'checkbox' as const,
     onSelect() {
       store.setCurrentYear(year)
-      reloadNuxtApp()
+      reloadNuxtApp({ force: true })
     }
   })) ?? []
 

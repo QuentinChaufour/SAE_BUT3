@@ -211,7 +211,6 @@ export const useDossierStore = defineStore('dossier', {
     },
     async updateEvent(numEtu: string, event: EventInfo) {
       const dossierId = this.getDossierId
-      console.log('Updating event:', event, 'for dossier ID:', dossierId)
       try {
         const response = await $fetch<APIResponse<EventInfo>>(`/api/students/${numEtu}/dossier/${dossierId}/evenements/${event.idDemarche}`, {
           method: 'PUT',
@@ -332,7 +331,6 @@ export const useDossierStore = defineStore('dossier', {
           body: formData
         }
       )
-      console.log('Upload response:', response)
 
       if (!response.statusCode || response.statusCode !== 200) {
         throw createError({
