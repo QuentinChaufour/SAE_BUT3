@@ -4,7 +4,8 @@ WORKDIR /src
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME/bin:$PATH"
-RUN wget -qO- https://get.pnpm.io | env PNPM_VERSION=12.29.0 sh -
+ENV PNPM_VERSION=12.14.0
+RUN wget -qO- https://get.pnpm.io | env ENV="$HOME/.shrc" SHELL="$(which sh)" sh -
 
 COPY package*.json pnpm*.yaml ./
 RUN pnpm install --frozen-lockfile
@@ -20,12 +21,6 @@ RUN mkdir -p /data/uploads && chown -R node:node /data/uploads
 ENV NUXT_UPLOAD_DIR=/data/uploads
 
 RUN pnpm exec prisma generate
-
-# Migrations (production)
-
-FROM base AS migrate
-
-CMD ["pnpm", "exec", "prisma", "migrate", "deploy"]
 
 # Développement
 
