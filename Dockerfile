@@ -4,9 +4,7 @@ WORKDIR /src
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME/bin:$PATH"
-ENV PNPM_VERSION=12.16.1
-
-RUN wget -qO- https://get.pnpm.io | env ENV="$HOME/.shrc" SHELL="$(which sh)" sh -
+RUN wget -qO- https://get.pnpm.io | env PNPM_VERSION=12.29.0 sh -
 
 COPY package*.json pnpm*.yaml ./
 RUN pnpm install --frozen-lockfile
