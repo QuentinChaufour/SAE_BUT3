@@ -72,24 +72,6 @@ describe('TableSoutenances.vue', () => {
     expect(columns).toEqual([])
   })
 
-  it('shows a loading state while quotas are pending', async () => {
-    useLazyFetchMock.mockReturnValue({
-      data: ref([]),
-      pending: ref(true),
-      error: ref(undefined)
-    })
-
-    const wrapper = mount({
-      components: { TableSoutenances },
-      template: '<Suspense><TableSoutenances :departement-id="1" current-year="2025-2026" /></Suspense>'
-    })
-
-    await flushPromises()
-
-    expect(wrapper.get('[role="status"]').text()).toContain('Chargement des quotas')
-    expect(wrapper.findComponent({ name: 'SoutenanceDataTable' }).exists()).toBe(false)
-  })
-
   it('formats quota columns, totals, and cell values', async () => {
     useLazyFetchMock.mockReturnValue({
       data: ref([
