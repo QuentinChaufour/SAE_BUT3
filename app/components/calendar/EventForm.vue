@@ -174,7 +174,21 @@ onBeforeUnmount(flush)
 // There is nothing to submit: an edit lands on the event as it is made, and a
 // draft walks its ghost to where it would end up
 watch(
-  () => [state.title, state.calendarId, state.description, state.allDay, state.startDate, state.startTime, state.endDate, state.endTime],
+  () => [
+    state.title,
+    state.calendarId,
+    state.description,
+    state.allDay,
+    state.startDate,
+    state.startTime,
+    state.endDate,
+    state.endTime,
+    state.salle,
+    state.etu,
+    state.tuteur,
+    state.candideUn,
+    state.candideDeux,
+  ],
   () => {
     const period = range(state)
 
@@ -197,7 +211,14 @@ watch(
         description: state.description || undefined,
         start: toLocalISO(start),
         end: toLocalISO(end),
-        allDay: state.allDay || undefined
+        allDay: state.allDay || undefined,
+
+        // Mine
+        salle: state.salle,
+        etu: state.etu,
+        tuteur: state.tuteur,
+        candideUn: state.candideUn || undefined,
+        candideDeux: state.candideDeux || undefined,
       })
 
       return
@@ -209,7 +230,14 @@ watch(
       description: state.description,
       allDay: state.allDay,
       start,
-      end
+      end,
+
+      // Mine
+      salle: state.salle,
+      etu: state.etu,
+      tuteur: state.tuteur,
+      candideUn: state.candideUn,
+      candideDeux: state.candideDeux,
     })
   }
 )
@@ -380,7 +408,7 @@ watch(
 
 
     <div class="px-3 py-2 rounded-md bg-(--control-bg)">
-      <UFormField name="etudiant" class="mb-1">
+      <UFormField name="etu" class="mb-1">
         <UInput
           v-model="state.etu"
           placeholder="Etudiant"

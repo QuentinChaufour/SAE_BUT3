@@ -9,15 +9,17 @@ export default defineEventHandler(async (event): Promise<CalendarEvent> => {
   console.log('Body reçu :', rawBody)
 
   const body = await readValidatedBody(event, eventSchema) // Valide les données
+  console.log('Date D:', body.start, ' ;  Date F:', body.end)
 
-  const data = await $fetch<{ soutenance: Soutenance, soutenanceStage: SoutenanceStage, soutenanceProf: SoutenanceProf }>(`../etu/calendar-event`, {
+  const data = await $fetch<{ soutenance: Soutenance, soutenanceStage: SoutenanceStage, soutenanceProf: SoutenanceProf }>(`/api/etu/calendar-event`, {
+    method: 'POST',
     query: {
-      q_idSalle: "0",
-      q_annee: 0,
-      q_dateFin: 0,
-      q_dateDebut: 0,
-      q_idStage: "0",
-      q_numEnseignant: 0,
+      idSalle: body.salle, // Passer l'id de la salle
+      annee: "2026", // TEmps
+      dateFin: body.end, // Check
+      dateDebut: body.start, // Check
+      idStage: 2, // Chnage
+      numEnseignant: body.tuteur, // Check
     }
   });
 
