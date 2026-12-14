@@ -5,33 +5,31 @@ export default defineEventHandler(async () => {
   if (!import.meta.dev) {
     throw createError({ statusCode: 404 });
   }
-  // const anneeBD = await prisma.anneeUniversitaire.create({
-  //   data: {
-  //     annee: "2026",
-  //   },
-  // });
 
-  // const enseignantBD = await prisma.enseignant.create({
-  //   data: {
-  //     email: "jaques@prof.com",
-  //     prenom: "Jaques",
-  //     nom: "Chabin",
-  //     numEnseignant: "p594217",
-  //   },
-  // });
+  const soutenanceBD = await prisma.soutenance.create({
+    data: {
+      idSalle: 1,
+      annee: "2026",
+      dateFin: new Date("2026-12-16T11:30:00+01:00"),
+      dateDebut: new Date("2026-12-16T11:00:00+01:00"),
+    },
+  });
 
-  // const entrepriseBD = await prisma.entreprise.create({
-  //   data: {
-  //     idEntreprise: 3,
-  //     siret: "562 130 568 02005",
-  //     telephone: "07 21 34 98 97",
-  //     email: "atos@orleans.com",
-  //     ville: "Orleans",
-  //     codePostal: "45000",
-  //     adresse: "15 rue François Mitterant",
-  //     nom: "Atos",
-  //   },
-  // });
+  const soutenanceStageBD = await prisma.soutenanceStage.create({
+    data: {
+      idSoutenance: soutenanceBD.idSoutenance,
+      idStage: 1,
+    },
+  });
+
+  const enseignantSoutenanceBD = await prisma.enseignantSoutenance.create({
+    data: {
+      idSoutenance: soutenanceBD.idSoutenance,
+      numEnseignant: "p562378",
+    },
+  });
+
+
 
   // const tuteurBD = await prisma.tuteurEntreprise.create({
   //   data: {
@@ -76,12 +74,23 @@ export default defineEventHandler(async () => {
   //   },
   // });
 
-  const salleBD = await prisma.salle.create({
-    data: {
-      batiment: "informatique",
-      nomSalle: "I-007",
-    },
+  // return { soutenanceBD, soutenanceStageBD, enseignantSoutenanceBD };
+
+  const soutenanceSupprimee = await prisma.$transaction(async (tx) => {
+  await tx.soutenanceStage.deleteMany({
+    where: { idSoutenance: 10 },
   });
 
-  return salleBD;
+  await tx.enseignantSoutenance.deleteMany({
+    where: { idSoutenance: 10 },
+  });
+
+  return tx.soutenance.delete({
+    where: { idSoutenance: 10
+     },
+  });
+});
+
+return soutenanceSupprimee;
+
 });

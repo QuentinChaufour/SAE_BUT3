@@ -48,6 +48,8 @@ export interface CalendarEvent {
   calendarId: string
 
   // Event data
+  title: string
+  description?: string
   allDay?: boolean
   start: string
   end: string
@@ -71,4 +73,3 @@ export interface SoutenanceStage {
 export interface SoutenanceProf {
 
 }
-

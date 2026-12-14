@@ -14,6 +14,8 @@ export const eventSchema = z.object({ // Schema des données souhaitées
   calendarId: z.string().min(1, 'Calendar is required'),
 
   // Event data
+  title: z.string().min(1, 'Title is required').max(100),
+  description: z.string().max(1000).optional(),
   allDay: z.boolean().optional(),
   start: localDatetime,
   end: localDatetime,
