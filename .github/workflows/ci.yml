@@ -57,6 +57,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           target: migrate
+          platform: linux/amd64,linux/arm64
           push: true
           tags: |
             ${{ vars.DOCKERHUB_USERNAME }}/ostages-migrate:${{ github.sha }}
@@ -66,6 +67,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           target: prod
+          platform: linux/amd64,linux/arm64
           push: true
           tags: |
             ${{ vars.DOCKERHUB_USERNAME }}/ostages-web:${{ github.sha }}
