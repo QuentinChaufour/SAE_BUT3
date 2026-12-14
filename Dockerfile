@@ -23,6 +23,12 @@ ENV NUXT_UPLOAD_DIR=/data/uploads
 
 RUN pnpm exec prisma generate
 
+# Migrations (production)
+
+FROM base AS migrate
+
+CMD ["pnpm", "exec", "prisma", "migrate", "deploy"]
+
 # Développement
 
 FROM base AS dev
