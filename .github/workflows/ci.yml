@@ -65,7 +65,7 @@ jobs:
       - name: Build and push Web
         uses: docker/build-push-action@v7
         with:
-          target: web
+          target: prod
           push: true
           tags: |
             ${{ vars.DOCKERHUB_USERNAME }}/ostages-web:${{ github.sha }}
