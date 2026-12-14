@@ -1,18 +1,33 @@
-import { flushPromises, mount } from '@vue/test-utils'
-import { mockNuxtImport } from '@nuxt/test-utils/runtime'
+import { ref } from 'vue'
+import { flushPromises } from '@vue/test-utils'
+import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import Dashboard from '~/pages/dashboard.vue'
 
+type ApiClassData = {
+  name: string | null
+  etudiants: number
+  stages: number
+  alternance: boolean
+}
+
+type ApiSoutenanceData = {
+  name: string | null
+  alternance: boolean
+  stages: number
+  soutenances: number
+}
+
 const mocks = vi.hoisted(() => ({
-  fetch: vi.fn(),
+  lazyFetch: vi.fn(),
   store: {
     getSelectedDepartment: { departement: { id: 1 } },
     getCurrentYear: '2025-2026'
   }
 }))
 
-mockNuxtImport('$fetch', () => mocks.fetch)
+mockNuxtImport('useLazyFetch', () => mocks.lazyFetch)
 mockNuxtImport('useConnectedPersonnelStore', () => () => mocks.store)
 
 const ClassCardStub = {
@@ -33,69 +48,78 @@ const TableSoutenancesStub = {
   template: '<div />'
 }
 
+const stubs = {
+  ClassCard: ClassCardStub,
+  SoutenanceCard: SoutenanceCardStub,
+  TableSoutenances: TableSoutenancesStub,
+  UDashboardPanel: { template: '<div><slot name="body" /><slot name="header" /></div>' },
+  UDashboardNavbar: { template: '<div><slot name="leading" /></div>' },
+  UDashboardSidebarCollapse: { template: '<button />' },
+  UCard: { template: '<div><slot /></div>' }
+}
+
+function mountDashboard() {
+  return mountSuspended(Dashboard, {
+    global: { stubs }
+  })
+}
+
 describe('secretariat/dashboard.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mocks.fetch.mockImplementation((url: string) => {
+    mocks.lazyFetch.mockImplementation((url: string) => {
       if (url === '/api/classes/summary/stages') {
-        return Promise.resolve([
+        return {
+          data: ref([
+            {
+              name: 'Informatique',
+              etudiants: 24,
+              stages: 18,
+              alternance: false
+            },
+            {
+              name: null,
+              etudiants: 12,
+              stages: 10,
+              alternance: true
+            }
+          ]),
+          pending: ref(false),
+          error: ref(undefined)
+        }
+      }
+
+      return {
+        data: ref([
           {
             name: 'Informatique',
-            etudiants: 24,
+            alternance: false,
             stages: 18,
-            alternance: false
+            soutenances: 15
           },
           {
             name: null,
-            etudiants: 12,
+            alternance: true,
             stages: 10,
-            alternance: true
+            soutenances: 8
           }
-        ])
+        ]),
+        pending: ref(false),
+        error: ref(undefined)
       }
-
-      return Promise.resolve([
-        {
-          name: 'Informatique',
-          alternance: false,
-          stages: 18,
-          soutenances: 15
-        },
-        {
-          name: null,
-          alternance: true,
-          stages: 10,
-          soutenances: 8
-        }
-      ])
     })
   })
 
   it('loads dashboard data for department 1 and renders the cards', async () => {
-    const wrapper = mount({
-      components: { Dashboard },
-      template: '<Suspense><Dashboard /></Suspense>'
-    }, {
-      global: {
-        stubs: {
-          ClassCard: ClassCardStub,
-          SoutenanceCard: SoutenanceCardStub,
-          TableSoutenances: TableSoutenancesStub,
-          UDashboardPanel: { template: '<div><slot name="body" /><slot name="header" /></div>' },
-          UDashboardNavbar: { template: '<div><slot name="leading" /></div>' },
-          UDashboardSidebarCollapse: { template: '<button />' },
-          UCard: { template: '<div><slot /></div>' }
-        }
-      }
-    })
+    const wrapper = await mountDashboard()
 
-    await flushPromises()
-
-    expect(mocks.fetch).toHaveBeenNthCalledWith(1, '/api/classes/summary/stages', {
-      query: { idDepartement: 1 }
+    expect(mocks.lazyFetch.mock.calls[0]?.[0]).toBe('/api/classes/summary/stages')
+    expect(mocks.lazyFetch.mock.calls[0]?.[1]).toMatchObject({
+      query: { idDepartement: 1, currentYear: '2025-2026' }
     })
-    expect(mocks.fetch).toHaveBeenNthCalledWith(2, '/api/classes/summary/soutenances', {
-      query: { idDepartement: 1 }
+    expect(mocks.lazyFetch.mock.calls[1]?.[0]).toBe('/api/classes/summary/soutenances')
+    expect(mocks.lazyFetch.mock.calls[1]?.[1]).toMatchObject({
+      query: { idDepartement: 1, currentYear: '2025-2026' }
     })
 
     const classCards = wrapper.findAllComponents({ name: 'ClassCard' })
@@ -123,40 +147,35 @@ describe('secretariat/dashboard.vue', () => {
     expect(table.props('currentYear')).toBe('2025-2026')
   })
 
-  it('uses fallback labels when rendered data contains null names', async () => {
-    const wrapper = mount({
-      components: { Dashboard },
-      template: '<Suspense><Dashboard /></Suspense>'
-    }, {
-      global: {
-        stubs: {
-          ClassCard: ClassCardStub,
-          SoutenanceCard: SoutenanceCardStub,
-          TableSoutenances: TableSoutenancesStub,
-          UDashboardPanel: { template: '<div><slot name="body" /><slot name="header" /></div>' },
-          UDashboardNavbar: { template: '<div><slot name="leading" /></div>' },
-          UDashboardSidebarCollapse: { template: '<button />' },
-          UCard: { template: '<div><slot /></div>' }
-        }
-      }
-    })
+  it('shows loading while requests are pending and uses fallback labels for null names', async () => {
+    const pending = ref(true)
+    const classesData = ref<ApiClassData[]>([])
+    const soutenancesData = ref<ApiSoutenanceData[]>([])
+    mocks.lazyFetch.mockImplementation((url: string) => ({
+      data: url === '/api/classes/summary/stages' ? classesData : soutenancesData,
+      pending,
+      error: ref(undefined)
+    }))
 
-    await flushPromises()
+    const wrapper = await mountDashboard()
 
-    const dashboard = wrapper.findComponent(Dashboard)
-    Reflect.set(dashboard.vm, 'classes', [{
+    expect(mocks.lazyFetch).toHaveBeenCalledTimes(2)
+    expect(wrapper.get('[role="status"]').text()).toContain('Chargement du tableau de bord')
+
+    classesData.value = [{
       name: null,
       etudiants: 1,
       stages: 1,
       alternance: false
-    }])
-    Reflect.set(dashboard.vm, 'soutenances', [{
+    }]
+    soutenancesData.value = [{
       name: null,
       alternance: false,
       stages: 1,
       soutenances: 1
-    }])
-    await dashboard.vm.$nextTick()
+    }]
+    pending.value = false
+    await flushPromises()
 
     expect(wrapper.findComponent({ name: 'ClassCard' }).props('className')).toBe('Formation sans nom')
     expect(wrapper.findComponent({ name: 'SoutenanceCard' }).props('className')).toBe('Formation sans nom')

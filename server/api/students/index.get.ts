@@ -11,6 +11,72 @@ const querySchema = z.object({
   idDepartement: departementIdSchema
 })
 
+defineRouteMeta({
+  openAPI: {
+    tags: ['students'],
+    description: 'Lister les stages d’un département pour une année universitaire, avec pagination.',
+    parameters: [
+      {
+        name: 'page',
+        in: 'query',
+        description: 'Numéro de page (20 stages par page). Par défaut : 1.',
+        required: false,
+        schema: { type: 'integer', minimum: 1, default: 1 }
+      },
+      {
+        name: 'year',
+        in: 'query',
+        description: 'Année universitaire au format YYYY-YYYY, avec deux années consécutives.',
+        required: true,
+        schema: { type: 'string', example: '2026-2027' }
+      },
+      {
+        name: 'idDepartement',
+        in: 'query',
+        description: 'Identifiant du département.',
+        required: true,
+        schema: { type: 'integer', minimum: 0 }
+      }
+    ],
+    responses: {
+      200: {
+        description: 'La page de stages et le nombre total de stages correspondant aux filtres.',
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                listStage: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    description: 'Stage avec son tuteur d’entreprise, son enseignant et son inscription (incluant l’étudiant).',
+                    properties: {
+                      idStage: { type: 'integer' },
+                      dateDebut: { type: 'string', format: 'date', nullable: true },
+                      dateFin: { type: 'string', format: 'date', nullable: true },
+                      titre: { type: 'string', nullable: true },
+                      description: { type: 'string', nullable: true },
+                      type: { type: 'boolean' },
+                      confidentielle: { type: 'boolean' },
+                      TuteurEntreprise: { type: 'object', description: 'Tuteur incluant son entreprise.' },
+                      Enseignant: { type: 'object', nullable: true },
+                      Inscription: { type: 'object', description: 'Inscription incluant les informations de l’étudiant.' }
+                    }
+                  }
+                },
+                total: { type: 'integer' }
+              }
+            }
+          }
+        }
+      },
+      400: { description: 'Numéro de page, année universitaire ou identifiant du département invalide.' },
+      403: { description: 'Forbidden' }
+    }
+  }
+})
+
 export default defineEventHandler(async (event) => {
   await checkAuth(event, [UserRole.Secretary, UserRole.Teacher])
 

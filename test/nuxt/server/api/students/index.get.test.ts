@@ -16,6 +16,7 @@ vi.mock('~~/server/utils/prisma', () => ({
 }))
 
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
+vi.stubGlobal('defineRouteMeta', () => {})
 vi.stubGlobal(
   'createError',
   (error: { statusCode: number, statusMessage: string }) =>

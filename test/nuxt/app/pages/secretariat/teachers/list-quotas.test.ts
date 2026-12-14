@@ -12,6 +12,7 @@ vi.mock('~~/server/utils/prisma', () => ({
   }
 }))
 
+vi.stubGlobal('defineRouteMeta', () => {})
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
 vi.stubGlobal(
   'getValidatedQuery',
