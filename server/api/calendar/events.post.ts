@@ -5,11 +5,11 @@ import { Soutenance, SoutenanceStage, SoutenanceProf, CalendarEvent} from '../..
 
 export default defineEventHandler(async (event): Promise<CalendarEvent> => {
 
-  const rawBody = await readBody(event)
-  console.log('Body reçu :', rawBody)
+  // const rawBody = await readBody(event)
+  // console.log('Body reçu :', rawBody)
 
   const body = await readValidatedBody(event, eventSchema) // Valide les données
-  console.log('Date D:', body.start, ' ;  Date F:', body.end)
+  // console.log('Date D:', body.start, ' ;  Date F:', body.end)
 
   const data = await $fetch<{ soutenance: Soutenance, soutenanceStage: SoutenanceStage, soutenanceProf: SoutenanceProf }>(`/api/etu/calendar-event`, {
     method: 'POST',

@@ -249,7 +249,7 @@ const _useCalendarEvents = () => {
     const { [id]: _created, ...created } = overlay.value.created
     const { [id]: _updated, ...updated } = overlay.value.updated
 
-    overlay.value = { created, updated, deleted: overlay.value.deleted.filter(deletedId => deletedId !== id) }
+    overlay.value = { created, updated, deleted: overlay.value.deleted.filter((deletedId: string) => deletedId !== id) }
   }
 
   watch(online, async (isOnline) => {
@@ -312,7 +312,7 @@ const _useCalendarEvents = () => {
       // so a snapshot that had it can keep the array as is
       const deleted = snapshot.deleted
         ? overlay.value.deleted
-        : overlay.value.deleted.filter(deletedId => deletedId !== id)
+        : overlay.value.deleted.filter((deletedId: string) => deletedId !== id)
 
       overlay.value = { created, updated, deleted }
       toast.add({ title: message, color: 'error' })
@@ -324,7 +324,7 @@ const _useCalendarEvents = () => {
 // ===============================================================================================================
   // Crud event (Ajouter, modifier, delete) pour un evenement
 
-  function addEvent(event: CalendarEvent) {
+  function addEvent(event: CalendarEvent) { // Check
     mutate(event.id, () => {
       overlay.value.created[event.id] = event
     }, () => send({ method: 'POST', path: '/api/calendar/events', body: event }), 'Failed to create event')

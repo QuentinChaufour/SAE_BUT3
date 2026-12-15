@@ -75,7 +75,8 @@ export default defineEventHandler(async (event): Promise<CalendarEvent[]> => {
       etu: students.map(student => student.numEtu).join(', '),
       tuteur: stages.map(stage => stage.numEnseignant).filter(Boolean).join(', '),
       candideUn: teachers[0]?.numEnseignant,
-      candideDeux: teachers[1]?.numEnseignant
+      candideDeux: teachers[1]?.numEnseignant,
+      idSalle: soutenance.Salle.idSalle,
     }]
   })
 })

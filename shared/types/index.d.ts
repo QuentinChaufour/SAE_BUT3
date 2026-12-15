@@ -60,6 +60,9 @@ export interface CalendarEvent {
   tuteur: string
   candideUn?: string
   candideDeux?: string
+
+  // Ids
+  idSalle: number
 }
 
 export interface Soutenance {

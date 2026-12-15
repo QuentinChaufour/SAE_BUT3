@@ -3,6 +3,12 @@ import { z } from 'zod'
 import { addDays, subMilliseconds } from 'date-fns'
 import { CalendarDate, Time } from '@internationalized/date'
 import { toLocalISO } from '~~/shared/utils/time'
+import type { CalendarEvent } from '~~/shared/types';
+import { DEFAULT_TITLE, type EventDraft } from '~/composables/useEventDraft';
+import { useCalendarEvents } from '~/composables/useCalendarEvents';
+import { useEventEditor } from '~/composables/useEventEditor';
+import { toCalendarDate, toDate, toDateTime, toTime } from '~/utils/dates';
+import { calendarDotClasses } from '~/utils/calendars';
 
 // One request per pause rather than one per keystroke. The popover unmounts
 // the form when it closes, which flushes whatever is still waiting

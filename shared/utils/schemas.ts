@@ -22,6 +22,7 @@ export const eventSchema = z.object({ // Schema des données souhaitées
 
   // Details data
   salle: z.string().min(1, 'Room is required'),
+  idSalle: z.number().int().positive(),
   etu: z.string().min(1, 'Student number is required'),
   tuteur: z.string().min(1, 'Supervisor teacher number is required'),
   candideUn: z.string().optional(),
