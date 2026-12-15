@@ -38,6 +38,7 @@ export default defineNuxtConfig({
     },
     optimizeDeps: {
       include: [
+        'read-excel-file/browser',
         'zod/v4'
       ]
     }
