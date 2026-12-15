@@ -62,7 +62,7 @@ export interface CalendarEvent {
   candideDeux?: string
 
   // Ids
-  idSalle: number
+  idSalle?: number
 }
 
 export interface Soutenance {

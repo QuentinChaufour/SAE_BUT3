@@ -6,7 +6,8 @@ export default defineEventHandler(async (event) => {
   const q_dateFin = String(query.dateFin ?? "");
   const q_dateDebut = String(query.dateDebut ?? "");
   const q_idStage = Number(query.idStage ?? 1);
-  const q_numEnseignant = String(query.numEnseignant ?? "")
+  const q_candideUn = String(query.candideUn ?? "")
+  const q_candideDeux = String(query.candideDeux ?? "")
 
   const newSoutenance = await prisma.soutenance.create({
     data: {
@@ -38,19 +39,44 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const newSoutenanceProf = await prisma.enseignantSoutenance.create({
-    data: {
-      numEnseignant: q_numEnseignant,
-      idSoutenance: newSoutenance.idSoutenance,
-    },
-  });
-
-  if (!newSoutenanceProf) {
-    throw createError({
-      statusCode: 404,
-      statusMessage: 'newSoutenanceProf non créé'
-    })
+  let newSoutenanceProf = null
+  if (q_candideUn && q_candideDeux) {
+    newSoutenanceProf = await prisma.enseignantSoutenance.createMany({
+      data: [
+        {
+          numEnseignant: q_candideUn,
+          idSoutenance: newSoutenance.idSoutenance,
+        },
+        {
+          numEnseignant: q_candideDeux,
+          idSoutenance: newSoutenance.idSoutenance,
+        },
+      ]
+    });
   }
+  else if(q_candideUn) {
+    newSoutenanceProf = await prisma.enseignantSoutenance.create({
+      data:{
+        numEnseignant: q_candideUn,
+        idSoutenance: newSoutenance.idSoutenance,
+      },
+    });
+  }
+  else if(q_candideDeux) {
+    newSoutenanceProf = await prisma.enseignantSoutenance.create({
+      data:{
+        numEnseignant: q_candideDeux,
+        idSoutenance: newSoutenance.idSoutenance,
+      },
+    });
+  }
+
+  // if (!newSoutenanceProf) {
+  //   throw createError({
+  //     statusCode: 404,
+  //     statusMessage: 'newSoutenanceProf non créé'
+  //   })
+  // }
 
   return { soutenance: newSoutenance, soutenanceStage: newSoutenanceStage, soutenanceProf: newSoutenanceProf };
 });
