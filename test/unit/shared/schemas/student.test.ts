@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { studentIdSchema } from '~~/shared/schemas/student.js'
+import { studentIdSchema, studentSchema, studentWithFormationSchema } from '~~/shared/schemas/student'
 
 describe('student', () => {
   it('check valid student id', async () => {
@@ -27,5 +27,28 @@ describe('student', () => {
 
     expect(result.error!.issues).toHaveLength(1)
     expect(result.error!.issues[0]?.message).toContain('Le numéro étudiant est requis.')
+  })
+
+  it('accepts an empty optional email', () => {
+    const result = studentSchema.safeParse({
+      numEtu: 'o12345678',
+      nom: 'Nom',
+      prenom: 'Prénom',
+      email: ''
+    })
+
+    expect(result.success).toBe(true)
+    expect(result.data.email).toBeUndefined()
+  })
+
+  it('reports a required formation when it is missing', () => {
+    const result = studentWithFormationSchema.safeParse({
+      numEtu: 'o12345678',
+      nom: 'Nom',
+      prenom: 'Prénom'
+    })
+
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0]?.message).toBe('La formation est requise.')
   })
 })
