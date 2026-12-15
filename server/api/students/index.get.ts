@@ -1,121 +1,93 @@
-import { z } from 'zod'
 import { prisma } from '~~/server/utils/prisma'
-import { checkAuth } from '~~/server/utils/middleware'
-import { departementIdSchema } from '~~/shared/schemas/departement'
-import { yearSchema } from '~~/shared/schemas/year'
 import UserRole from '~~/shared/types/role'
+import { checkAuth } from '~~/server/utils/middleware'
+import { z } from 'zod/v4'
+import type { EtudiantWhereInput } from '~~/generated/prisma/models'
+import { idDepartementSchema } from '~~/shared/schemas/department'
 
 const querySchema = z.object({
-  page: z.coerce.number().int().positive().default(1),
-  year: yearSchema,
-  idDepartement: departementIdSchema
+  department_id: idDepartementSchema,
+  search: z.string().max(100, { message: 'La recherche ne peut pas dépasser 100 caractères.' }).optional()
 })
 
 defineRouteMeta({
   openAPI: {
     tags: ['students'],
-    description: 'Lister les stages d’un département pour une année universitaire, avec pagination.',
+    description: 'Obtenir la liste des étudiants.',
     parameters: [
       {
-        name: 'page',
+        name: 'department_id',
         in: 'query',
-        description: 'Numéro de page (20 stages par page). Par défaut : 1.',
+        description: 'Filtrer les étudiants rattachés à un département spécifique.',
         required: false,
-        schema: { type: 'integer', minimum: 1, default: 1 }
+        schema: { type: 'number' }
       },
       {
-        name: 'year',
+        name: 'search',
         in: 'query',
-        description: 'Année universitaire au format YYYY-YYYY, avec deux années consécutives.',
-        required: true,
-        schema: { type: 'string', example: '2026-2027' }
-      },
-      {
-        name: 'idDepartement',
-        in: 'query',
-        description: 'Identifiant du département.',
-        required: true,
-        schema: { type: 'integer', minimum: 0 }
+        description: 'Filtrer les étudiants par nom, prénom ou numéro étudiant.',
+        required: false,
+        schema: { type: 'string' }
       }
     ],
     responses: {
       200: {
-        description: 'La page de stages et le nombre total de stages correspondant aux filtres.',
+        description: 'La liste des étudiants.',
         content: {
           'application/json': {
             schema: {
-              type: 'object',
-              properties: {
-                listStage: {
-                  type: 'array',
-                  items: {
-                    type: 'object',
-                    description: 'Stage avec son tuteur d’entreprise, son enseignant et son inscription (incluant l’étudiant).',
-                    properties: {
-                      idStage: { type: 'integer' },
-                      dateDebut: { type: 'string', format: 'date', nullable: true },
-                      dateFin: { type: 'string', format: 'date', nullable: true },
-                      titre: { type: 'string', nullable: true },
-                      description: { type: 'string', nullable: true },
-                      type: { type: 'boolean' },
-                      confidentielle: { type: 'boolean' },
-                      TuteurEntreprise: { type: 'object', description: 'Tuteur incluant son entreprise.' },
-                      Enseignant: { type: 'object', nullable: true },
-                      Inscription: { type: 'object', description: 'Inscription incluant les informations de l’étudiant.' }
-                    }
-                  }
-                },
-                total: { type: 'integer' }
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  numEtu: { type: 'string' },
+                  nom: { type: 'string' },
+                  prenom: { type: 'string' },
+                  email: { type: 'string' }
+                }
               }
             }
           }
         }
       },
-      400: { description: 'Numéro de page, année universitaire ou identifiant du département invalide.' },
       403: { description: 'Forbidden' }
     }
   }
 })
 
 export default defineEventHandler(async (event) => {
-  await checkAuth(event, [UserRole.Secretary, UserRole.Teacher])
+  await checkAuth(event, [UserRole.Secretary])
 
   const query = await getValidatedQuery(event, querySchema.parse)
 
-  const page = Number(query.page)
-  const skpElem = (page - 1) * 20
-
-  const where = {
-    Inscription: {
-      annee: query.year,
-      Formation: {
-        idDepartement: query.idDepartement
+  const where: EtudiantWhereInput = {}
+  if (query.department_id) {
+    where['Inscription'] = {
+      some: {
+        Formation: {
+          idDepartement: query.department_id
+        }
       }
     }
   }
+  if (query.search) {
+    where['OR'] = [
+      { nom: { contains: query.search, mode: 'insensitive' } },
+      { prenom: { contains: query.search, mode: 'insensitive' } },
+      { numEtu: { contains: query.search, mode: 'insensitive' } }
+    ]
+  }
 
-  const stages = await prisma.stage.findMany({
+  const students = await prisma.etudiant.findMany({
     where,
-
-    skip: skpElem,
-    take: 20, // Take the next 20 elements
-
-    include: {
-      TuteurEntreprise: {
-        include: {
-          Entreprise: true
-        }
-      },
-      Enseignant: true,
-      Inscription: {
-        include: {
-          Etudiant: true
-        }
-      }
-    }
-
+    select: {
+      numEtu: true,
+      nom: true,
+      prenom: true,
+      email: true
+    },
+    take: 10,
+    orderBy: { numEtu: 'asc' }
   })
-
-  const total = await prisma.stage.count({ where })
-  return { listStage: stages, total }
+  return students
 })
