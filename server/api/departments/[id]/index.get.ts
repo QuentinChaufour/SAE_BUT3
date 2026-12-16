@@ -45,7 +45,7 @@ defineRouteMeta({
 })
 
 export default defineEventHandler(async (event) => {
-  await checkAuth(event, [UserRole.Admin])
+  await checkAuth(event, [UserRole.Admin, UserRole.Secretary])
 
   const params = await getValidatedRouterParams(event, paramsSchema.parse)
   const department = await prisma.departement.findUnique({
