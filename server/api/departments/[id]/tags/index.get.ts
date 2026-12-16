@@ -6,7 +6,7 @@ import UserRole from '~~/shared/types/role'
 
 defineRouteMeta({
   openAPI: {
-    tags: ['departments'],
+    tags: ['departments-tags'],
     description: 'Récupère les tags d\'un département.',
     parameters: [
       {

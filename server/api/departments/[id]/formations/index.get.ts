@@ -6,7 +6,7 @@ import UserRole from '~~/shared/types/role'
 
 defineRouteMeta({
   openAPI: {
-    tags: ['departments'],
+    tags: ['departments-formations'],
     description: 'Récupérer les formations d\'un département.',
     parameters: [
       {
