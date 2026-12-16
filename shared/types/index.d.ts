@@ -66,7 +66,7 @@ export interface CalendarEvent {
 }
 
 export interface Soutenance {
-
+  idSoutenance: number
 }
 
 export interface SoutenanceStage {

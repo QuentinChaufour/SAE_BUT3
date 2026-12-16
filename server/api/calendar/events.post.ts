@@ -9,7 +9,7 @@ export default defineEventHandler(async (event): Promise<CalendarEvent> => {
   // console.log('Body reçu :', rawBody)
 
   const body = await readValidatedBody(event, eventSchema) // Valide les données
-  console.log('Date D:', body.start, ' ;  Date F:', body.end)
+  // console.log('Date D:', body.start, ' ;  Date F:', body.end)
 
   const data = await $fetch<{ soutenance: Soutenance, soutenanceStage: SoutenanceStage, soutenanceProf: SoutenanceProf }>(`/api/etu/calendar-event`, {
     method: 'POST',
@@ -23,6 +23,8 @@ export default defineEventHandler(async (event): Promise<CalendarEvent> => {
       candideDeux: body.candideDeux,
     }
   });
+
+  body.id=String(data.soutenance.idSoutenance) // redéfinition de l'id de l'event
 
   useEditableStore(event).events.set(body.id, body) // Add en mémoire
 

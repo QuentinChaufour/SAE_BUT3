@@ -1,22 +1,22 @@
 export default defineEventHandler(async (event) => {
 
-  const query = getQuery(event);
+  const query = getQuery(event); // Ajouter le nombre de candide
   const q_idSalle = Number(query.idSalle ?? 1);
   const q_annee = String(query.annee ?? "");
   const q_dateFin = String(query.dateFin ?? "");
   const q_dateDebut = String(query.dateDebut ?? "");
   const q_idStage = Number(query.idStage ?? 1);
-  const q_numEnseignant = String(query.numEnseignant ?? "")
-  const q_numEnseignantOld = String(query.numEnseignantOld ?? "")
-  const q_idSoutenance = Number(query.idSoutenance ?? 0)
+  const q_candideUn = String(query.candideUn ?? "")
+  const q_candideDeux = String(query.candideDeux ?? "")
+  const q_idSoutenance = Number(query.idSoutenance ?? 0) // N'est pas constant
 
   const updateSoutenance = await prisma.soutenance.update({
-    where: { idSoutenance: q_idSoutenance },
+    where: { idSoutenance: q_idSoutenance }, // Non modifiable
     data: {
-      idSalle: q_idSalle,
-      annee: q_annee,
-      dateFin: new Date(q_dateFin),
-      dateDebut: new Date(q_dateDebut),
+      idSalle: q_idSalle, // ok
+      annee: q_annee, // ok
+      dateFin: new Date(q_dateFin), // ok
+      dateDebut: new Date(q_dateDebut), // ok
     },
   });
 
@@ -27,36 +27,51 @@ export default defineEventHandler(async (event) => {
     })
   }
 
+  // Get tout les candides de la soutenance
   const profSoutenance = await prisma.enseignantSoutenance.findMany({
     where: {
       idSoutenance: q_idSoutenance,
     }
   })
+  console.log(profSoutenance.map(prof => prof.numEnseignant))
 
-  console.log(JSON.stringify(profSoutenance, null, 2))
 
   let updateSoutenanceProf = null
-  if(!(profSoutenance.length === 0)) {
-    updateSoutenanceProf = await prisma.enseignantSoutenance.update({
-      where: {
-        idSoutenance_numEnseignant: {
-          idSoutenance: q_idSoutenance,
-          numEnseignant: q_numEnseignantOld,
-        }
+  updateSoutenanceProf = await prisma.enseignantSoutenance.deleteMany({
+    where: {
+      idSoutenance: q_idSoutenance,
+    },
+  })
 
-      },
-      data: {
-        numEnseignant: q_numEnseignant,
+  if (q_candideUn && q_candideDeux) {
+    updateSoutenanceProf = await prisma.enseignantSoutenance.createMany({
+      data: [
+        {
+          numEnseignant: q_candideUn,
+          idSoutenance: updateSoutenance.idSoutenance,
+        },
+        {
+          numEnseignant: q_candideDeux,
+          idSoutenance: updateSoutenance.idSoutenance,
+        },
+      ]
+    });
+  }
+  else if(q_candideUn) {
+    updateSoutenanceProf = await prisma.enseignantSoutenance.create({
+      data:{
+        numEnseignant: q_candideUn,
         idSoutenance: updateSoutenance.idSoutenance,
       },
     });
-
-    if (!updateSoutenanceProf) {
-      throw createError({
-        statusCode: 404,
-        statusMessage: 'updateSoutenanceProf non modifié'
-      })
-    }
+  }
+  else if(q_candideDeux) {
+    updateSoutenanceProf = await prisma.enseignantSoutenance.create({
+      data:{
+        numEnseignant: q_candideDeux,
+        idSoutenance: updateSoutenance.idSoutenance,
+      },
+    });
   }
 
   return { soutenance: updateSoutenance, soutenanceProf: updateSoutenanceProf };

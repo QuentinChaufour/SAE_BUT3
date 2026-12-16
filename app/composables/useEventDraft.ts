@@ -10,6 +10,7 @@ import { useEventListener } from '@vueuse/core'
 import { createAppComposable } from './createAppComposable'
 
 export interface EventDraft { // creation de la stucture du brouillon d'un event
+  id: string
   start: Date
   end: Date
   allDay: boolean
@@ -97,8 +98,9 @@ const _useEventDraft = () => {
     return visible?.id ?? calendars.value[0]?.id ?? 'work'
   }
 
-  function createDraft(input: { start: Date, end: Date, allDay?: boolean, title?: string, scroll?: boolean, salle?: string, etu?: string, tuteur?: string, candideUn?: string, candideDeux?: string }) {
+  function createDraft(input: { id?: string, start: Date, end: Date, allDay?: boolean, title?: string, scroll?: boolean, salle?: string, etu?: string, tuteur?: string, candideUn?: string, candideDeux?: string }) {
     draft.value = {
+      id: input.id ?? crypto.randomUUID(),
       start: input.start,
       end: input.end,
       allDay: input.allDay ?? false,
@@ -154,7 +156,7 @@ const _useEventDraft = () => {
     }
 
     addEvent({
-      id: crypto.randomUUID(),
+      id: draft.value.id,
       calendarId: draft.value.calendarId,
       title: draft.value.title || DEFAULT_TITLE,
       description: draft.value.description || undefined,

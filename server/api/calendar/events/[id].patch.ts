@@ -5,7 +5,7 @@ import { CalendarEvent, Soutenance, SoutenanceProf, SoutenanceStage } from '~~/s
 
 export default defineEventHandler(async (event): Promise<CalendarEvent> => {
   const id = getRouterParam(event, 'id')
-  console.log("Id :", id)
+  // console.log("Id :", id)
 
   if (!id) {
     throw createError({
@@ -14,8 +14,8 @@ export default defineEventHandler(async (event): Promise<CalendarEvent> => {
     })
   }
 
-  const rawBody = await readBody(event)
-  console.log('Body reçu :', rawBody)
+  // const rawBody = await readBody(event)
+  // console.log('Body reçu :', rawBody)
 
   const body = await readValidatedBody(event, eventSchema)
 
@@ -30,13 +30,13 @@ export default defineEventHandler(async (event): Promise<CalendarEvent> => {
     method: 'PATCH',
     query: {
       idSalle: body.idSalle, // Passer l'id de la salle
-      annee: "2026", // TEmps
-      dateFin: body.end, // Check
-      dateDebut: body.start, // Check
-      idStage: 2, // Chnage
-      numEnseignant: body.tuteur, // Check
-      numEnseignantOld: body.tuteur, // Check
-      idSoutenance: id.slice(11)
+      annee: "2026", // temp
+      dateFin: body.end,
+      dateDebut: body.start,
+      idStage: 1, // a adpater une fois le liens avec la page effectué
+      candideUn: body.candideUn,
+      candideDeux: body.candideDeux,
+      idSoutenance: id.slice(11) // l'id de la soutenance
     }
   });
 
