@@ -6,14 +6,13 @@ import type {
   PieceJointe,
   RechercheStage
 } from '~~/generated/prisma/client'
-import { Recherche_Stage_Status } from '~~/generated/prisma/enums'
 import type { APIResponse } from '~~/shared/types/apiResponse'
 import type { EventInfo } from '~~/shared/types/event'
 import type { ContactInfo } from '~~/shared/types/contact'
 
 type DossierFull = Pick<
   RechercheStage,
-  'idRecherche' | 'titre' | 'description' | 'alternance'
+  'idRecherche' | 'titre' | 'description' | 'alternance' | 'status'
 > & {
   Entreprise: Pick<
     Entreprise,
@@ -57,18 +56,11 @@ export const useDossierStore = defineStore('dossier', {
 
   getters: {
     /**
-     * Get the search status of the last event for the current dossier.
-     * @param state the store State
-     * @returns The state of the last event
-     */
-    getStatus: state => state.events[0]?.status ?? Recherche_Stage_Status.AttenteEnvoi,
-
-    /**
      * Get the ID of the current dossier.
      * @param state the store State
      * @returns The ID of the current dossier, or null if no dossier is selected.
      */
-    getDossierId: state => state.dossier?.idRecherche
+    getDossierId: state => state.dossier?.idRecherche,
   },
 
   actions: {
@@ -115,6 +107,21 @@ export const useDossierStore = defineStore('dossier', {
       }
 
       this.contacts = await this.fetchContacts(numEtu)
+    },
+    refreshDossierStatus(){
+      if (!this.dossier || !(this.events.length > 1)) return
+
+      const lastEvent = this.events.reduce((latest, current) => {
+        if (!latest) return current
+
+        const latestDate = new Date(latest.date)
+        const currentDate = new Date(current.date)
+        return currentDate > latestDate ? current : latest
+      }, this.events[0])
+
+      if (lastEvent) {
+        this.dossier.status = lastEvent.status
+      }
     },
     async updateDossier(numEtu: string, state: { description: string, titre: string, alternance: boolean }) {
       if (!this.dossier) throw new Error('No dossier selected')
@@ -202,6 +209,7 @@ export const useDossierStore = defineStore('dossier', {
 
         this.contacts = await this.fetchContacts(numEtu)
         this.orderEvents()
+        this.refreshDossierStatus()
 
         return response.data
       } catch (error) {
@@ -242,6 +250,7 @@ export const useDossierStore = defineStore('dossier', {
 
         this.contacts = await this.fetchContacts(numEtu)
         this.orderEvents()
+        this.refreshDossierStatus()
       } catch (error) {
         console.error('Error updating event:', error)
         throw error
@@ -259,6 +268,8 @@ export const useDossierStore = defineStore('dossier', {
 
         this.events = this.events.filter(e => e.idDemarche !== event.idDemarche)
         this.contacts = await this.fetchContacts(numEtu)
+        this.refreshDossierStatus()
+        
       } catch (error) {
         console.error('Error deleting event:', error)
         throw error

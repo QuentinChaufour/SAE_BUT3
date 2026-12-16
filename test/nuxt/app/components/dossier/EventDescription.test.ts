@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ContactForm from '~/components/forms/ContactForm.vue'
 import ConfirmModal from '~/components/common/ConfirmModal.vue'
 import EventDescription from '~/components/dossier/EventDescription.vue'
+import FileDetails from '~/components/dossier/FileDetails.vue'
 import { mountWithUApp } from '../../../utils/utils'
 import { Demarche_Source, Recherche_Stage_Status } from '~~/generated/prisma/enums'
 import type { DemarcheContact } from '~~/generated/prisma/client'
@@ -11,7 +12,9 @@ import type { DemarcheContact } from '~~/generated/prisma/client'
 const mocks = vi.hoisted(() => ({
   fetch: vi.fn(),
   toast: { add: vi.fn() },
-  fetchContacts: vi.fn()
+  fetchContacts: vi.fn(),
+  downloadFile: vi.fn(),
+  deleteFile: vi.fn()
 }))
 
 mockNuxtImport('$fetch', () => mocks.fetch)
@@ -21,8 +24,8 @@ mockNuxtImport('useUserSession', () => () => ({
 }))
 mockNuxtImport('useDossierStore', () => () => ({
   fetchContacts: mocks.fetchContacts,
-  downloadFile: vi.fn(),
-  deleteFile: vi.fn()
+  downloadFile: mocks.downloadFile,
+  deleteFile: mocks.deleteFile
 }))
 
 const contact: DemarcheContact = {
@@ -57,6 +60,8 @@ describe('EventDescription', () => {
     mocks.fetch.mockReset()
     mocks.toast.add.mockReset()
     mocks.fetchContacts.mockReset()
+    mocks.downloadFile.mockReset()
+    mocks.deleteFile.mockReset()
     mocks.fetch.mockResolvedValue({ data: [contact, secondContact] })
     mocks.fetchContacts.mockResolvedValue([contact, secondContact])
   })
@@ -248,5 +253,66 @@ describe('EventDescription', () => {
       color: 'error'
     }))
     consoleError.mockRestore()
+  })
+
+  it('downloads an existing event file', async () => {
+    const file = { id: '3', name: 'cv.pdf', size: 1234, type: 'application/pdf' }
+    mocks.downloadFile.mockResolvedValue(new Blob(['cv'], { type: 'application/pdf' }))
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:test') })
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() })
+    const wrapper = await mountWithUApp(EventDescription, {
+      creation: false,
+      dossierId: 12,
+      event: { ...event, files: [file] }
+    })
+
+    await wrapper.findComponent(FileDetails).vm.$emit('download', file)
+
+    await vi.waitFor(() => {
+      expect(mocks.downloadFile).toHaveBeenCalledWith(
+        file,
+        'o123456789',
+        event.idDemarche,
+        12
+      )
+    })
+    await vi.waitFor(() => expect(click).toHaveBeenCalled())
+    click.mockRestore()
+  })
+
+  it('marks existing files for deletion and removes them on submit', async () => {
+    const file = { id: '3', name: 'cv.pdf', size: 1234, type: 'application/pdf' }
+    const wrapper = await mountWithUApp(EventDescription, {
+      creation: false,
+      dossierId: 12,
+      event: { ...event, files: [file] }
+    })
+
+    const fileDetails = wrapper.findComponent(FileDetails)
+    const deleteButton = fileDetails.findAllComponents(UButton).at(-1)!
+    await deleteButton.trigger('click')
+    wrapper.findComponent(UForm).vm.$emit('submit', { data: {} })
+
+    await vi.waitFor(() => {
+      expect(mocks.deleteFile).toHaveBeenCalledWith(
+        file,
+        'o123456789',
+        event.idDemarche,
+        12
+      )
+    })
+  })
+
+  it('hides editing actions in read-only mode', async () => {
+    const wrapper = await mountWithUApp(EventDescription, {
+      creation: false,
+      dossierId: 12,
+      event,
+      readOnly: true
+    })
+
+    expect(wrapper.text()).not.toContain('Enregistrer les modifications')
+    expect(wrapper.findAll('button[aria-label="Supprimer le contact"]')).toHaveLength(0)
   })
 })

@@ -43,7 +43,7 @@ function createEvent(query: Record<string, unknown> = baseQuery): H3Event {
   return { context: { query } } as unknown as H3Event
 }
 
-describe('GET /api/students', () => {
+describe('GET /api/students/stages', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.findManyStage.mockResolvedValue([
@@ -54,7 +54,7 @@ describe('GET /api/students', () => {
   })
 
   it('charge la première page avec les relations nécessaires', async () => {
-    const handler = (await import('~~/server/api/students/index.get')).default
+    const handler = (await import('~~/server/api/students/stages/index.get')).default
 
     await expect(handler(createEvent({ ...baseQuery, page: '1' }))).resolves.toEqual({
       listStage: [
@@ -81,7 +81,7 @@ describe('GET /api/students', () => {
   })
 
   it('charge la deuxième page à partir du vingt-et-unième stage', async () => {
-    const handler = (await import('~~/server/api/students/index.get')).default
+    const handler = (await import('~~/server/api/students/stages/index.get')).default
 
     await handler(createEvent({ ...baseQuery, page: '2' }))
 
@@ -92,7 +92,7 @@ describe('GET /api/students', () => {
   })
 
   it('utilise la page 1 lorsque le paramètre page est absent', async () => {
-    const handler = (await import('~~/server/api/students/index.get')).default
+    const handler = (await import('~~/server/api/students/stages/index.get')).default
 
     await handler(createEvent())
 
@@ -106,7 +106,7 @@ describe('GET /api/students', () => {
     mocks.findManyStage.mockResolvedValue([])
     mocks.countStage.mockResolvedValue(0)
 
-    const handler = (await import('~~/server/api/students/index.get')).default
+    const handler = (await import('~~/server/api/students/stages/index.get')).default
 
     await expect(handler(createEvent({ ...baseQuery, page: '1' }))).resolves.toEqual({
       listStage: [],
@@ -118,7 +118,7 @@ describe('GET /api/students', () => {
     mocks.findManyStage.mockResolvedValue([{ idStage: 1, numEtu: 'E001' }])
     mocks.countStage.mockResolvedValue(21)
 
-    const handler = (await import('~~/server/api/students/index.get')).default
+    const handler = (await import('~~/server/api/students/stages/index.get')).default
 
     await expect(handler(createEvent({ ...baseQuery, page: '1' }))).resolves.toEqual({
       listStage: [{ idStage: 1, numEtu: 'E001' }],

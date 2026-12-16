@@ -7,12 +7,16 @@ import { mountWithUApp } from '../../../utils/utils'
 const mocks = vi.hoisted(() => ({
   fetch: vi.fn(),
   addTag: vi.fn(),
-  deleteTag: vi.fn()
+  deleteTag: vi.fn(),
+  toastAdd: vi.fn()
 }))
 
 mockNuxtImport('$fetch', () => mocks.fetch)
 mockNuxtImport('useUserSession', () => () => ({
   user: { value: { numId: 'o123456789' } }
+}))
+mockNuxtImport('useToast', () => () => ({
+  add: mocks.toastAdd
 }))
 mockNuxtImport('useDossierStore', () => () => ({
   addTag: mocks.addTag,
@@ -33,6 +37,7 @@ describe('DossierTagSelection', () => {
     mocks.fetch.mockReset()
     mocks.addTag.mockReset()
     mocks.deleteTag.mockReset()
+    mocks.toastAdd.mockReset()
     mocks.addTag.mockResolvedValue(undefined)
     mocks.deleteTag.mockResolvedValue(undefined)
     mocks.fetch.mockResolvedValue(departementTags)
@@ -152,5 +157,51 @@ describe('DossierTagSelection', () => {
       expect(mocks.addTag).toHaveBeenCalledWith('o123456789', { idTag: 2, nomTag: 'Python' })
     })
     expect(mocks.deleteTag).toHaveBeenCalledWith('o123456789', { idTag: 1, nomTag: 'Java' })
+  })
+
+  it('does not fetch or enable tag selection in read-only mode', async () => {
+    const wrapper = await mountWithUApp(DossierTagSelection, {
+      tags: [{ idTag: 1, nomTag: 'Java' }],
+      idDepartement: 7,
+      idDossier: 42,
+      readOnly: true
+    })
+
+    expect(mocks.fetch).not.toHaveBeenCalled()
+    expect(wrapper.findComponent(TagSelection).props('disabled')).toBe(true)
+  })
+
+  it('updates tags locally when creating a dossier without an id', async () => {
+    const wrapper = await mountWithUApp(DossierTagSelection, {
+      tags: [],
+      idDepartement: 7
+    })
+
+    await wrapper.findComponent(TagSelection).vm.$emit('updatedTags', ['Python'])
+
+    expect(wrapper.findComponent(DossierTagSelection).props('tags')).toEqual([])
+  })
+
+  it('reports failures when updating tags', async () => {
+    mocks.addTag.mockRejectedValueOnce(new Error('Update failed'))
+
+    const wrapper = await mountWithUApp(DossierTagSelection, {
+      tags: [],
+      idDepartement: 7,
+      idDossier: 42
+    })
+
+    await vi.waitFor(() => {
+      expect(wrapper.findComponent(TagSelection).props('optionTags')).toContain('Python')
+    })
+    await wrapper.findComponent(TagSelection).vm.$emit('updatedTags', ['Python'])
+    await vi.waitFor(() => {
+      expect(mocks.addTag).toHaveBeenCalledWith('o123456789', { idTag: 2, nomTag: 'Python' })
+      expect(mocks.toastAdd).toHaveBeenCalledWith(expect.objectContaining({
+        color: 'error',
+        title: 'Erreur',
+        description: 'Impossible de mettre à jour les tags du dossier'
+      }))
+    })
   })
 })

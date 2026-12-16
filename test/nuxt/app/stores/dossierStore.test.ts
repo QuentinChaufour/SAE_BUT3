@@ -72,7 +72,6 @@ describe('dossierStore', () => {
     expect(store.events).toEqual([])
     expect(store.contacts).toEqual([])
     expect(store.dossierTags).toEqual([])
-    expect(store.getStatus).toBe(Recherche_Stage_Status.AttenteEnvoi)
     expect(store.getDossierId).toBeUndefined()
   })
 

@@ -1,28 +1,33 @@
 <script setup lang="ts">
-// ---------- Routage ----------//
-
-import type { EtudiantStage } from '../../../shared/types/index'
-import { useRoute } from 'vue-router'
+import type { EtudiantStage } from '~~/shared/types/index'
 
 // ---------- Tabs change ----------//
 
 import type { TabsItem } from '@nuxt/ui'
 import UserRole from '~~/shared/types/role'
+import StudentSearchTable from '~/components/student/search/StudentSearchTable.vue'
+import type { Etudiant } from '~~/generated/prisma/client'
 
 definePageMeta({
   middleware: ['auth', 'role'],
   role: [UserRole.Secretary, UserRole.Teacher]
 })
+
+type StudentWithInscription = Etudiant & {
+  idInscription: number
+}
+
 const route = useRoute()
 
 // ---------- Const ----------//
 
-const id = route.params.id
-const etuid = id // change
-const title = ref('Default')
-const desc = ref('Default')
-const duree = ref('Default')
-const mStage = ref('Default')
+const numEtu = Array.isArray(route.params.studentId)
+  ? route.params.studentId[0] ?? ''
+  : route.params.studentId ?? ''
+const title = ref<string>('')
+const desc = ref<string>('')
+const duree = ref<string>('')
+const mStage = ref<string>('')
 
 // ---------- Data & fetch ----------//  stage en fonction d'un etu et d'une année
 
@@ -33,7 +38,7 @@ const store = useConnectedPersonnelStore()
 
 async function load() {
   try {
-    const data = await $fetch<{ leStage: EtudiantStage[] }>(`/api/students/${etuid}/stage`, {
+    const data = await $fetch<{ leStage: EtudiantStage[] }>(`/api/students/${numEtu}/stage`, {
       query: {
         idDepartement: store.getSelectedDepartment!.departement.id,
         currentYear: store.getCurrentYear!
@@ -51,8 +56,6 @@ async function load() {
   }
 }
 
-await load()
-
 const items = ref<TabsItem[]>([
   {
     label: 'Recherche de stage',
@@ -65,10 +68,32 @@ const items = ref<TabsItem[]>([
     slot: 'soutenance' as const
   }
 ])
+
+await load()
+
+const studentResponse = await useFetch<StudentWithInscription>(`/api/students/${numEtu}`, {
+  query: {
+    year: store.getCurrentYear!,
+    departementId: store.getSelectedDepartment!.departement.id
+  }
+})
+
+const student = studentResponse.data.value
+
+if(!student) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'Student not found'
+  })
+}
+
 </script>
 
 <template>
-  <UDashboardPanel>
+  <UDashboardPanel
+    class="h-svh"
+    :ui="{ body: 'min-h-0 overflow-hidden' }"
+  >
     <UDashboardNavbar :title="'Etudiants'">
       <template #leading>
         <UDashboardSidebarCollapse />
@@ -95,10 +120,18 @@ const items = ref<TabsItem[]>([
 
     <UTabs
       :items="items"
-      class="p-5"
+      class="min-h-0 flex-1 p-5"
+      :ui="{ content: 'min-h-0 flex-1 overflow-y-auto' }"
     >
       <template #stage>
-        <!-- Ici attendre d'avoir la partie recherche de stage finit pour l'integrer -->
+        <div class="min-h-0">
+          <StudentSearchTable
+            :num-etu="student.numEtu"
+            :id-inscription="student.idInscription"
+            read-only
+            @selected="(row: RechercheStageWithEntreprise) => navigateTo(`/students/${numEtu}/search/${row.idRecherche}`)"
+          />
+        </div>
       </template>
 
       <template #soutenance>

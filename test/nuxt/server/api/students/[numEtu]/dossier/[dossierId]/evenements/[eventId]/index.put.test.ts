@@ -6,13 +6,18 @@ import UserRole from '~~/shared/types/role'
 
 vi.mock('~~/server/utils/prisma', () => ({
   prisma: {
+    $transaction: vi.fn(),
     demarcheEvenement: {
-      update: vi.fn()
+      update: vi.fn(),
+      findMany: vi.fn()
     },
     demarcheRechercheContact: {
       findMany: vi.fn(),
       create: vi.fn(),
       delete: vi.fn()
+    },
+    rechercheStage: {
+      update: vi.fn()
     }
   }
 }))
@@ -70,6 +75,11 @@ const body = {
 describe('PUT /api/students/[numEtu]/dossier/:dossierId/evenements/:eventId', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
+    vi.mocked(prisma.$transaction).mockImplementation(async callback =>
+      callback(prisma as never)
+    )
+    vi.mocked(prisma.demarcheEvenement.findMany).mockResolvedValue([])
+    vi.mocked(prisma.rechercheStage.update).mockResolvedValue({} as never)
     handler = (await import(
       '~~/server/api/students/[numEtu]/dossier/[dossierId]/evenements/[eventId]/index.put'
     )).default
@@ -185,10 +195,7 @@ describe('PUT /api/students/[numEtu]/dossier/:dossierId/evenements/:eventId', ()
       }
     } as unknown as H3Event
 
-    const response = await handler(event)
-
-    expect(response).toMatchObject({ statusCode: 404 })
-    expect((response as unknown as { error: Error }).error.message).toContain('événement')
+    await expect(handler(event)).rejects.toMatchObject({ statusCode: 404 })
     expect(prisma.demarcheRechercheContact.findMany).not.toHaveBeenCalled()
   })
 

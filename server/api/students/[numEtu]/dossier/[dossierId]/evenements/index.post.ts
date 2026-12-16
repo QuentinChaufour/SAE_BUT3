@@ -5,6 +5,7 @@ import { prisma } from '~~/server/utils/prisma'
 import { Demarche_Source, Recherche_Stage_Status } from '~~/generated/prisma/enums'
 import { checkAuthWithOnlySelfStudentData } from '~~/server/utils/middleware'
 import UserRole from '~~/shared/types/role'
+import { getMostRelevantStatus } from '~~/shared/const/statusOrder'
 
 defineRouteMeta({
   openAPI: {
@@ -116,37 +117,63 @@ export default defineEventHandler(async (event) => {
   await checkAuthWithOnlySelfStudentData(event, numEtu, [UserRole.Student])
   const body = await readValidatedBody(event, bodySchema.parse)
 
-  const newEvent = await prisma.demarcheEvenement.create({
-    data: {
-      idRecherche: dossierId,
-      titre: body.titre,
-      description: body.description,
-      date: new Date(`${body.date}T00:00:00.000Z`),
-      source: body.source,
-      status: body.status,
-      DemarcheRechercheContact: {
-        create: body.contacts.map(contactId => ({
-          idContact: contactId
-        }))
+  const [newEvent,newEventContacts] = await prisma.$transaction(async (ctx) => { 
+    const newEvent = await ctx.demarcheEvenement.create({
+      data: {
+        idRecherche: dossierId,
+        titre: body.titre,
+        description: body.description,
+        date: new Date(`${body.date}T00:00:00.000Z`),
+        source: body.source,
+        status: body.status,
+        DemarcheRechercheContact: {
+          create: body.contacts.map(contactId => ({
+            idContact: contactId
+          }))
+        }
       }
+    })
+
+    if (!newEvent) {
+      throw createError({
+        statusCode: 500,
+        message: 'Erreur lors de la création de l\'événement'
+      })
     }
+
+    const newEventContacts = await ctx.demarcheRechercheContact.findMany({
+      where: {
+        idDemarche: newEvent.idDemarche
+      },
+      select: {
+        DemarcheContact: true
+      }
+    }).then(contacts => contacts.map(c => c.DemarcheContact))
+
+    const lastEventStatus = await ctx.demarcheEvenement.findMany({
+      where: {
+        idRecherche: dossierId,
+      },
+      select: {
+        status: true
+      },
+      orderBy: {
+        date: 'desc'
+      },
+      take: 1
+    }).then(events => events?.[0]?.status)
+
+    await ctx.rechercheStage.update({
+      where: {
+        idRecherche: dossierId
+      },
+      data: {
+        status: lastEventStatus,
+        dateDerniereModification: new Date().toISOString()
+      }
+    })
+    return [newEvent, newEventContacts]
   })
-
-  if (!newEvent) {
-    return sendError(event, createError({
-      statusCode: 500,
-      message: 'Erreur lors de la création de l\'événement'
-    }))
-  }
-
-  const newEventContacts = await prisma.demarcheRechercheContact.findMany({
-    where: {
-      idDemarche: newEvent.idDemarche
-    },
-    select: {
-      DemarcheContact: true
-    }
-  }).then(contacts => contacts.map(c => c.DemarcheContact))
 
   return {
     statusCode: 201,

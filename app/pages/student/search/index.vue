@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import type { RechercheStageWithEntreprise } from '~~/shared/types/recherchesStage'
 import CreateSearchModal from '~/components/student/search/CreateSearchModal.vue'
 import StudentSearchTable from '~/components/student/search/StudentSearchTable.vue'
-import type { RechercheStage } from '~~/generated/prisma/client'
 import UserRole from '~~/shared/types/role'
 
 const session = useUserSession()

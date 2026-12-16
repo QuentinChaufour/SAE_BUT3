@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { DropdownMenuItem, TableColumn } from '@nuxt/ui'
 import type { RechercheStageWithEntreprise } from '~~/shared/types/recherchesStage'
-import SearchStatusBadge from './SearchStatusBadge.vue'
+import StatusBadge from '~/components/dossier/StatusBadge.vue'
 import DataTable from '~/components/common/DataTable.vue'
 import ConfirmModal from '~/components/common/ConfirmModal.vue'
 import { getSortableSelectHeader, getSortableMultiSelectHeader } from '~/utils/table'
@@ -63,7 +63,7 @@ const columns: TableColumn<RechercheStageWithEntreprise>[] = [
   {
     accessorKey: 'status',
     header: ({ column }) => getSortableSelectHeader(column, 'Status', rechercheStage.value ?? [], 'status', Object.keys(DetailStatus), value => DetailStatus[value as keyof typeof DetailStatus]?.label),
-    cell: ({ row }) => h(SearchStatusBadge, { status: row.original.status }),
+    cell: ({ row }) => h(StatusBadge, { status: row.original.status }),
     enableSorting: false
   },
   {

@@ -41,6 +41,7 @@ defineRouteMeta({
                     description: { type: 'string' },
                     titre: { type: 'string' },
                     alternance: { type: 'boolean' },
+                    status: { type: 'string' },
                     Entreprise: {
                       type: 'object',
                       properties: {
@@ -130,6 +131,7 @@ export default defineEventHandler(async (event) => {
       description: true,
       titre: true,
       alternance: true,
+      status: true,
       Entreprise: {
         select: {
           nom: true,

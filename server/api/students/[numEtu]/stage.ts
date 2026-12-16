@@ -46,7 +46,7 @@ export default defineEventHandler(async (event) => {
       }
     }
   })
-
+  
   if (stages.length === 0) {
     throw createError({
       statusCode: 404,
