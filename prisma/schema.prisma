@@ -106,7 +106,7 @@ model DepartementTag {
   idTag                   Int                       @id @default(autoincrement())
   nomTag                  String                    @db.VarChar
   idDepartement           Int
-  Departement             Departement               @relation(fields: [idDepartement], references: [idDepartement], onDelete: NoAction, onUpdate: NoAction)
+  Departement             Departement               @relation(fields: [idDepartement], references: [idDepartement], onDelete: Cascade, onUpdate: NoAction)
   DepartementTagRecherche DepartementTagRecherche[]
 
   @@unique([nomTag, idDepartement], map: "DEPARTEMENT_TAG_nomTag_idDepartement_idx")
@@ -117,7 +117,7 @@ model DepartementTagRecherche {
   idRecherche    Int
   idTag          Int
   RechercheStage RechercheStage @relation(fields: [idRecherche], references: [idRecherche], onDelete: Cascade, onUpdate: NoAction)
-  DepartementTag DepartementTag @relation(fields: [idTag], references: [idTag], onDelete: NoAction, onUpdate: NoAction)
+  DepartementTag DepartementTag @relation(fields: [idTag], references: [idTag], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([idRecherche, idTag])
 }
