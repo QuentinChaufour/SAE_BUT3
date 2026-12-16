@@ -20,6 +20,9 @@ definePageMeta({
   const mStage = ref('Default')
 
 //---------- Interfaces ----------//
+async function navigateProfile() {
+  await navigateTo(`/soutenances/`)
+}
 
 //---------- Interfaces ----------//
 
@@ -179,6 +182,10 @@ const items = ref<TabsItem[]>([
             <UButton color="info">Me proposer</UButton> <!-- Ajouter le systeme de notif pour le secreteria apres -->
           </div>
         </div>
+
+        <USeparator class="mb-6 mt-7"/>
+
+        <UButton icon="i-lucide-calendar-check" color="neutral" variant="outline" @click="navigateProfile">Choisir un horaire de soutenance</UButton>
 
       </template>
     </UTabs>
