@@ -9,7 +9,28 @@ definePageMeta({
 })
 
 const personnelStore = useConnectedPersonnelStore()
+const session = useUserSession()
 
+const year = computed(() => {
+  if(!personnelStore.getCurrentYear) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Missing current year'
+    })
+  }
+  return personnelStore.getCurrentYear
+})
+
+const departementId = computed(() => {
+  const selectedDepartment = personnelStore.getSelectedDepartment
+  if(!selectedDepartment || !selectedDepartment.departement.id) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Missing selected department'
+    })
+  }
+  return selectedDepartment.departement.id
+})
 </script>
 
 <template>
@@ -25,8 +46,10 @@ const personnelStore = useConnectedPersonnelStore()
     <template #body>
       <div>
         <StudentSummaryList 
-          :year="personnelStore.getCurrentYear"
-          :departementId="personnelStore.getSelectedDepartment?.departement.id"
+          :year="year"
+          :departementId="departementId"
+          hasFavorites
+          :teacherId="session.user.value?.numId as string"
         />
       </div>
     </template>

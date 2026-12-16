@@ -2,22 +2,21 @@
 import type { TableColumn } from '@nuxt/ui'
 import DataTable from '~/components/common/DataTable.vue'
 import StatusBadge from '~/components/dossier/StatusBadge.vue'
-import type { Recherche_Stage_Status } from '~~/generated/prisma/client'
+import type { Etudiant, Recherche_Stage_Status } from '~~/generated/prisma/client'
 import textToColor from '~/utils/colors'
 
 type baseProp = {
-  year: string | undefined,
-  departementId: number | undefined,
+  year: string,
+  departementId: number,
   hasFavorites?: false
 }
 
-type favoriteProp = {
-  hasFavorites?: true,
-  teacherId: number
+type favoriteProp = Omit<baseProp, 'hasFavorites'> & {
+  hasFavorites: true
+  teacherId: string
 }
 
-
-type Props = baseProp | favoriteProp & baseProp
+type Props = baseProp | favoriteProp
 
 const props = withDefaults(defineProps<Props>(), {
   hasFavorites: false
@@ -33,8 +32,43 @@ const { data: students } = await useFetch<StudentInfo[]>('/api/students/searches
   }
 })
 
+const {data: favorites} = props.hasFavorites ? await useFetch<Etudiant[]>(`/api/teachers/${props.teacherId}/followed`, {
+  method: 'GET',
+  query: {
+    year: props.year
+  }
+}) : { data: undefined}
+
+const pinnedStudents = ref<StudentInfo[]>(favorites?.value?.map(
+    fav => students.value?.find(student => student.numEtu === fav.numEtu)
+  ).filter((student): student is StudentInfo => student !== undefined) ?? [])
+
+const pinnedStudentsIndexes = computed(() => {
+  return pinnedStudents.value.map(student => students.value?.findIndex(s => s.numEtu === student.numEtu)).filter((index): index is number => index !== undefined && index >= 0)
+})
+
 const UBadge = resolveComponent('UBadge')
+const UButton = resolveComponent('UButton')
+const favoriteColumn: TableColumn<StudentInfo>[] = props.hasFavorites ? [{
+  id: 'pin',
+  cell: ({ row }) =>
+    h(UButton, {
+      icon: row.getIsPinned() ? 'i-lucide-bookmark-check' : 'i-lucide-bookmark',
+      color: row.getIsPinned() ? 'primary' : 'neutral',
+      variant: row.getIsPinned() ? 'soft' : 'outline',
+      'aria-label': row.getIsPinned() ? 'Unpin row' : 'Pin row to top',
+      onClick: () => {
+        if (row.getIsPinned()) {
+          row.pin(false)
+        } else {
+          row.pin('top')
+        }
+      }
+    })
+}] : []
+
 const columns: TableColumn<StudentInfo>[] = [
+  ...favoriteColumn,
   {
     id: 'numEtu',
     header: 'Numéro étudiant',
@@ -123,11 +157,33 @@ const searchFields = (student: StudentInfo) => [
   student.nbCandidatures.toString()
 ]
 
+async function addStudentToFavorite(student: StudentInfo) {
+  if(!props.hasFavorites) return
+
+  await $fetch(`/api/teachers/${props.teacherId}/followed/${student.numEtu}`, {
+    method: 'POST',
+    query: { year: props.year }
+  })
+
+  pinnedStudents.value.push(student)
+}
+
+async function deleteStudentFromFavorite(student: StudentInfo) {
+  if(!props.hasFavorites) return
+
+  await $fetch(`/api/teachers/${props.teacherId}/followed/${student.numEtu}`, {
+    method: 'DELETE',
+    query: { year: props.year }
+  })
+
+  pinnedStudents.value = pinnedStudents.value.filter(s => s.numEtu !== student.numEtu)
+}
 </script>
 
 <template>
   <div v-if="students">
     <DataTable
+      v-model:pinned="pinnedStudentsIndexes"
       :data="students"
       :columns="columns"
       :search-fields="searchFields"
@@ -135,6 +191,8 @@ const searchFields = (student: StudentInfo) => [
       :page-size="10"
       selectable
       @selected="(student: StudentInfo) => navigateTo(`/students/${student.numEtu}`) "
+      @pinned="addStudentToFavorite"
+      @unpinned="deleteStudentFromFavorite"
     />
   </div>
   <div v-else class="flex justify-center items-center h-64">
