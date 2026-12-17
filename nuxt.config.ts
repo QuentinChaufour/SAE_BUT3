@@ -5,7 +5,8 @@ export default defineNuxtConfig({
     '@nuxt/ui',
     'nuxt-auth-utils',
     '@nuxt/test-utils/module',
-    '@pinia/nuxt'
+    '@pinia/nuxt',
+    'nuxt-api-shield'
   ],
 
   devtools: {
@@ -25,10 +26,16 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-06-30',
 
   nitro: {
-    experimental: {
-      openAPI: true
+    storage: {
+      shield: { driver: 'fs', base: '.shield' }
+    },
+    experimental: { openAPI: true, tasks: true },
+    scheduledTasks: {
+      '*/15 * * * *': ['shield:cleanBans'],
+      '0 0 * * *': ['shield:cleanIpData']
     }
   },
+
   vite: {
     server: {
       watch: {
@@ -50,6 +57,16 @@ export default defineNuxtConfig({
         commaDangle: 'never',
         braceStyle: '1tbs'
       }
+    }
+  },
+
+  // Si jamais l'application est cachée derrière un reverse proxy, il faudra activer une option :
+  // -> https://nuxt.com/modules/api-shield#behind-a-proxy-or-cdn
+  nuxtApiShield: {
+    limit: {
+      max: 15, // requests allowed ...
+      duration: 20, // ... per this many seconds
+      ban: 10 * 60 // seconds an IP is banned after going over the limit
     }
   }
 })

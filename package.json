@@ -38,6 +38,7 @@
     "dotenv": "^18.0.9",
     "file-type": "^22.3.0",
     "nuxt": "4.6.2",
+    "nuxt-api-shield": "^2.0.0",
     "nuxt-auth-utils": "0.5.32",
     "pg": "^8.23.1",
     "pinia": "^4.1.0",
