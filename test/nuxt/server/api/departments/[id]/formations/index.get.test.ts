@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import UserRole from '~~/shared/types/role'
 
 const mocks = vi.hoisted(() => ({
-  checkAuth: vi.fn(),
+  checkAuthWithDepartmentsCheck: vi.fn(),
   findManyFormations: vi.fn()
 }))
 
@@ -14,7 +14,7 @@ vi.mock('~~/server/utils/prisma', () => ({
 }))
 
 vi.mock('~~/server/utils/middleware', () => ({
-  checkAuth: mocks.checkAuth
+  checkAuthWithDepartmentsCheck: mocks.checkAuthWithDepartmentsCheck
 }))
 
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
@@ -50,7 +50,7 @@ describe('GET /api/departments/[id]/formations', () => {
 
     await expect(handler(event)).resolves.toEqual(formations)
 
-    expect(mocks.checkAuth).toHaveBeenCalledWith(event, [UserRole.Secretary])
+    expect(mocks.checkAuthWithDepartmentsCheck).toHaveBeenCalledWith(event, 12, [UserRole.Secretary])
     expect(mocks.findManyFormations).toHaveBeenCalledWith({
       where: { idDepartement: 12 },
       select: {
@@ -63,17 +63,17 @@ describe('GET /api/departments/[id]/formations', () => {
   it('rejects invalid department IDs before authorization or querying', async () => {
     await expect(handler(createEvent({ id: 'not-a-number' }))).rejects.toThrow()
 
-    expect(mocks.checkAuth).toHaveBeenCalled()
+    expect(mocks.checkAuthWithDepartmentsCheck).not.toHaveBeenCalled()
     expect(mocks.findManyFormations).not.toHaveBeenCalled()
   })
 
   it('does not query formations when authorization fails', async () => {
-    mocks.checkAuth.mockRejectedValueOnce(new Error('Forbidden'))
+    mocks.checkAuthWithDepartmentsCheck.mockRejectedValueOnce(new Error('Forbidden'))
     const event = createEvent()
 
     await expect(handler(event)).rejects.toThrow('Forbidden')
 
-    expect(mocks.checkAuth).toHaveBeenCalledWith(event, [UserRole.Secretary])
+    expect(mocks.checkAuthWithDepartmentsCheck).toHaveBeenCalledWith(event, 12, [UserRole.Secretary])
     expect(mocks.findManyFormations).not.toHaveBeenCalled()
   })
 })

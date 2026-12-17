@@ -2,7 +2,8 @@ import type { H3Event } from 'h3'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
-  findManyStudent: vi.fn()
+  findManyStudent: vi.fn(),
+  checkAuthWithDepartmentsCheck: vi.fn()
 }))
 
 vi.mock('~~/server/utils/prisma', () => ({
@@ -22,7 +23,7 @@ vi.stubGlobal(
 )
 
 vi.mock('~~/server/utils/middleware', () => ({
-  checkAuth: vi.fn()
+  checkAuthWithDepartmentsCheck: mocks.checkAuthWithDepartmentsCheck
 }))
 
 vi.stubGlobal(
@@ -39,7 +40,13 @@ const students = [
 ]
 
 const baseArgs = {
-  where: {},
+  where: {
+    Inscription: {
+      some: {
+        Formation: { idDepartement: 7 }
+      }
+    }
+  },
   select: {
     numEtu: true,
     nom: true,
@@ -50,7 +57,7 @@ const baseArgs = {
   orderBy: { numEtu: 'asc' }
 }
 
-function createEvent(query: Record<string, unknown> = {}): H3Event {
+function createEvent(query: Record<string, unknown> = { department_id: '7' }): H3Event {
   return { context: { query } } as unknown as H3Event
 }
 
@@ -83,10 +90,11 @@ describe('GET /api/students', () => {
   })
 
   it('filters students by name, first name, or student number', async () => {
-    await handler(createEvent({ search: 'Dupont' }))
+    await handler(createEvent({ department_id: '7', search: 'Dupont' }))
     expect(mocks.findManyStudent).toHaveBeenCalledWith({
       ...baseArgs,
       where: {
+        ...baseArgs.where,
         OR: [
           { nom: { contains: 'Dupont', mode: 'insensitive' } },
           { prenom: { contains: 'Dupont', mode: 'insensitive' } },

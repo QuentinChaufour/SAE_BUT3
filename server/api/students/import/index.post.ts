@@ -1,6 +1,6 @@
 import { prisma } from '~~/server/utils/prisma'
 import UserRole from '~~/shared/types/role'
-import { checkAuth } from '~~/server/utils/middleware'
+import { checkAuthWithDepartmentsCheck } from '~~/server/utils/middleware'
 import z from 'zod'
 import { studentSchema } from '~~/shared/schemas/student'
 
@@ -65,9 +65,8 @@ defineRouteMeta({
 })
 
 export default defineEventHandler(async (event) => {
-  await checkAuth(event, [UserRole.Secretary])
-
   const body = await readValidatedBody(event, schema.parse)
+  await checkAuthWithDepartmentsCheck(event, body.idDepartment, [UserRole.Secretary])
 
   const department = await prisma.departement.findUnique({
     where: { idDepartement: body.idDepartment },

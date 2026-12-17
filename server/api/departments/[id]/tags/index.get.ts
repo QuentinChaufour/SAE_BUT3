@@ -2,6 +2,7 @@ import { z } from 'zod/v4'
 import { prisma } from '~~/server/utils/prisma'
 import { departementIdSchema } from '~~/shared/schemas/departement'
 import { checkAuth } from '~~/server/utils/middleware'
+import { checkDepartmentAccess } from '~~/server/utils/department-access'
 import UserRole from '~~/shared/types/role'
 
 defineRouteMeta({
@@ -54,7 +55,8 @@ export default defineEventHandler(async (event) => {
   // Validate the route parameters using the schema, or throw an error if validation fails
   const params = await getValidatedRouterParams(event, paramsSchema.parse)
 
-  await checkAuth(event, [UserRole.Student, UserRole.Teacher, UserRole.Admin, UserRole.Secretary])
+  const session = await checkAuth(event, [UserRole.Student, UserRole.Teacher, UserRole.Admin, UserRole.Secretary])
+  if (session.user.role === UserRole.Secretary) await checkDepartmentAccess(session, params.id)
 
   // Fetch the corresponding department tags
   const departementTags = await prisma.departementTag.findMany({

@@ -3,7 +3,7 @@ import { prisma } from '~~/server/utils/prisma'
 import { departementIdSchema } from '~~/shared/schemas/departement'
 import { yearSchema } from '~~/shared/schemas/year'
 import UserRole from '~~/shared/types/role'
-import { checkAuth } from '~~/server/utils/middleware'
+import { checkAuthWithDepartmentsCheck } from '~~/server/utils/middleware'
 
 const dateSchema = z.string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -139,9 +139,8 @@ defineRouteMeta({
 })
 
 export default defineEventHandler(async (event) => {
-  await checkAuth(event, [UserRole.Secretary])
-
   const query = await getValidatedRouterParams(event, paramsSchema.parse)
+  await checkAuthWithDepartmentsCheck(event, query.departementId, [UserRole.Secretary])
 
   const currentYear = query.currentYear
   const start = new Date(query.start)

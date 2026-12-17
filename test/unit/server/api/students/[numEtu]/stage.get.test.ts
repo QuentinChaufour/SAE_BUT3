@@ -5,7 +5,7 @@ import UserRole from '~~/shared/types/role'
 const mocks = vi.hoisted(() => ({
   params: {} as Record<string, unknown>,
   query: {} as Record<string, unknown>,
-  checkAuth: vi.fn(),
+  checkAuthWithDepartmentsCheck: vi.fn(),
   findMany: vi.fn()
 }))
 
@@ -19,7 +19,9 @@ vi.mock('~~/server/utils/prisma', () => ({
 
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
 vi.stubGlobal('defineRouteMeta', () => {})
-vi.stubGlobal('checkAuth', mocks.checkAuth)
+vi.mock('~~/server/utils/middleware', () => ({
+  checkAuthWithDepartmentsCheck: mocks.checkAuthWithDepartmentsCheck
+}))
 vi.stubGlobal(
   'getValidatedRouterParams',
   async (
@@ -156,9 +158,10 @@ describe('GET /api/students/:numEtu/stage', () => {
 
     await handler(createEvent())
 
-    expect(mocks.checkAuth).toHaveBeenCalledWith(expect.anything(), [
-      UserRole.Secretary,
-      UserRole.Teacher
-    ])
+    expect(mocks.checkAuthWithDepartmentsCheck).toHaveBeenCalledWith(
+      expect.anything(),
+      7,
+      [UserRole.Secretary, UserRole.Teacher]
+    )
   })
 })

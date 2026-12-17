@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import UserRole from '~~/shared/types/role'
 
 const mocks = vi.hoisted(() => ({
-  checkAuth: vi.fn(),
+  checkAuthWithDepartmentsCheck: vi.fn(),
   updateTag: vi.fn()
 }))
 
@@ -13,7 +13,9 @@ vi.mock('~~/server/utils/prisma', () => ({
   }
 }))
 
-vi.mock('~~/server/utils/middleware', () => ({ checkAuth: mocks.checkAuth }))
+vi.mock('~~/server/utils/middleware', () => ({
+  checkAuthWithDepartmentsCheck: mocks.checkAuthWithDepartmentsCheck
+}))
 
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
 vi.stubGlobal('defineRouteMeta', () => {})
@@ -39,7 +41,11 @@ describe('PATCH /api/departments/[id]/tags/[idTag]', () => {
     const event = { context: { params: { id: '12', idTag: '3' }, body: { nomTag: 'Data' } } } as unknown as H3Event
 
     await expect(handler(event)).resolves.toEqual({ idTag: 3, nomTag: 'Data' })
-    expect(mocks.checkAuth).toHaveBeenCalledWith(event, [UserRole.Admin])
+    expect(mocks.checkAuthWithDepartmentsCheck).toHaveBeenCalledWith(
+      event,
+      12,
+      [UserRole.Admin, UserRole.Secretary]
+    )
     expect(mocks.updateTag).toHaveBeenCalledWith({
       where: { idDepartement: 12, idTag: 3 },
       data: { nomTag: 'Data' },
@@ -57,7 +63,7 @@ describe('PATCH /api/departments/[id]/tags/[idTag]', () => {
   })
 
   it('does not update tags when authorization fails', async () => {
-    mocks.checkAuth.mockRejectedValueOnce(new Error('Forbidden'))
+    mocks.checkAuthWithDepartmentsCheck.mockRejectedValueOnce(new Error('Forbidden'))
     const event = { context: { params: { id: '12', idTag: '3' }, body: { nomTag: 'Data' } } } as unknown as H3Event
 
     await expect(handler(event)).rejects.toThrow('Forbidden')
