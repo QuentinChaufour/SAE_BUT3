@@ -9,3 +9,11 @@ export const changePasswordSchema = z.object({
   path: ['newPassword'],
   message: 'Le nouveau et l\'ancien mot de passe doivent être différent.'
 })
+
+export const forceResetPasswordSchema = z.object({
+  password: passwordSchema,
+  password2: passwordSchema
+}).refine(data => data.password === data.password2, {
+  message: 'Les mots de passe ne correspondent pas',
+  path: ['password2']
+})
