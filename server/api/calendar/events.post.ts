@@ -1,15 +1,19 @@
-import { defineEventHandler, readValidatedBody, setResponseStatus } from 'nuxt/server'
+import { defineEventHandler, readValidatedBody, setResponseStatus, getQuery, readBody } from 'nuxt/server'
 import { eventSchema } from '~~/shared/utils/schemas'
 import { useEditableStore } from '../utils/store'
 import { Soutenance, SoutenanceStage, SoutenanceProf, CalendarEvent} from '../../../shared/types/index'
 
 export default defineEventHandler(async (event): Promise<CalendarEvent> => {
 
-  // const rawBody = await readBody(event)
-  // console.log('Body reçu :', rawBody)
+  const rawBody = await readBody(event)
+  console.log('Body reçu :', rawBody)
 
   const body = await readValidatedBody(event, eventSchema) // Valide les données
   // console.log('Date D:', body.start, ' ;  Date F:', body.end)
+
+  const currentIdStage = body.idStage
+
+  console.log("L'id du stage :", currentIdStage)
 
   const data = await $fetch<{ soutenance: Soutenance, soutenanceStage: SoutenanceStage, soutenanceProf: SoutenanceProf }>(`/api/etu/calendar-event`, {
     method: 'POST',
@@ -18,7 +22,7 @@ export default defineEventHandler(async (event): Promise<CalendarEvent> => {
       annee: "2026", // temp
       dateFin: body.end,
       dateDebut: body.start,
-      idStage: 1, // a adpater une fois le liens avec la page effectué
+      idStage: currentIdStage, // a adpater une fois le liens avec la page effectué
       candideUn: body.candideUn,
       candideDeux: body.candideDeux,
     }

@@ -322,7 +322,7 @@ const _useCalendarEvents = () => {
 
 // ===============================================================================================================
 // ===============================================================================================================
-  // Crud event (Ajouter, modifier, delete) pour un evenement
+// Crud event (Ajouter, modifier, delete) pour un evenement
 
   function addEvent(event: CalendarEvent) { // Check
     mutate(event.id, () => {

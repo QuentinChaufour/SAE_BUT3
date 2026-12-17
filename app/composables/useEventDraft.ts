@@ -22,6 +22,7 @@ export interface EventDraft { // creation de la stucture du brouillon d'un event
   tuteur: string
   candideUn: string
   candideDeux: string
+  idStage?: number
 }
 
 // Where a gesture started, and what it should draw there. The month grid has
@@ -50,6 +51,7 @@ const DEFAULT_HOUR = 9
 export const DEFAULT_TITLE = 'New Event'
 
 const _useEventDraft = () => {
+  const route = useRoute()
   const { view, date, pathFor } = useCalendar()
   const { calendars, hiddenCalendars, addEvent } = useCalendarEvents()
 
@@ -98,7 +100,19 @@ const _useEventDraft = () => {
     return visible?.id ?? calendars.value[0]?.id ?? 'work'
   }
 
-  function createDraft(input: { id?: string, start: Date, end: Date, allDay?: boolean, title?: string, scroll?: boolean, salle?: string, etu?: string, tuteur?: string, candideUn?: string, candideDeux?: string }) {
+  function currentStageId(): number | undefined {
+    const value = route.query.currentIdStage
+
+    if (typeof value !== 'string') {
+      return undefined
+    }
+
+    const idStage = Number(value)
+
+    return Number.isSafeInteger(idStage) && idStage > 0 ? idStage : undefined
+  }
+
+  function createDraft(input: { id?: string, start: Date, end: Date, allDay?: boolean, title?: string, scroll?: boolean, salle?: string, etu?: string, tuteur?: string, candideUn?: string, candideDeux?: string, idStage?: number }) {
     draft.value = {
       id: input.id ?? crypto.randomUUID(),
       start: input.start,
@@ -112,6 +126,7 @@ const _useEventDraft = () => {
       tuteur: input.tuteur ?? '',
       candideUn: input.candideUn ?? '',
       candideDeux: input.candideDeux ?? '',
+      idStage: input.idStage ?? currentStageId()
     }
 
     everAnchored = false
@@ -168,6 +183,7 @@ const _useEventDraft = () => {
       tuteur: draft.value.tuteur,
       candideUn: draft.value.candideUn || undefined,
       candideDeux: draft.value.candideDeux || undefined,
+      idStage: draft.value.idStage,
     })
 
     discardDraft(refocus)

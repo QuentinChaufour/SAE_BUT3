@@ -19,57 +19,6 @@ definePageMeta({
   const duree = ref('Default')
   const mStage = ref('Default')
 
-//---------- Interfaces ----------//
-async function navigateProfile() {
-  await navigateTo(`/soutenances/`)
-}
-
-//---------- Interfaces ----------//
-
-interface Stage {
-  TuteurEntreprise: {
-      Entreprise: {
-      idEntreprise: number,
-      siret: string | null,
-      telephone: string | null,
-      email: string | null,
-      ville: string | null,
-      codePostal: string | null,
-      adresse: string | null,
-      nom: string,
-    }
-    idEntreprise: number,
-    idTuteurEntreprise: number,
-    email: string | null,
-    telephone: string | null,
-    prenom: string | null,
-    nom: string | null,
-  }
-  Enseignant: {
-    email: string | null,
-    prenom: string | null,
-    nom: string | null,
-    numEnseignant: string,
-  }
-  Etudiant: {
-    numEtu: string,
-    nom: string | null,
-    prenom: string | null,
-    email: string | null,
-  }
-  idStage: number;
-  annee: string;
-  confidentielle: boolean;
-  dateDebut: string | null,
-  dateFin: string | null,
-  description: string | null,
-  idTuteurEntreprise: number;
-  numEnseignant: string | null,
-  numEtu: string;
-  titre: string | null,
-  type: string | null,
-}
-
 
 //---------- Data & fetch ----------//  stage en fonction d'un etu et d'une année
 
@@ -79,7 +28,7 @@ const stage = ref<Stage[]>([]);
 async function load() {
   try {
     const data = await $fetch<{leStage: Stage[]}>(`/api/etu/stage`, {
-      query: { elem: etuid }
+      query: { etudiant: etuid }
     });
 
     leStage.value = data;
@@ -96,6 +45,12 @@ async function load() {
 }
 
 await load();
+
+
+//---------- Navigation ----------//
+async function navigateProfile() {
+  await navigateTo({path: `/soutenances/`, query: {currentIdStage: stage.value[0]?.idStage}})
+}
 
 
 //---------- Tabs change ----------//
