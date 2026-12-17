@@ -39,9 +39,8 @@ defineRouteMeta({
 })
 
 export default defineEventHandler(async (event) => {
-  // TODO (deploy): Décomenter le checkAuth
-  //await checkAuth(event, [UserRole.Secretary, UserRole.Teacher])
-  
+  await checkAuth(event, [UserRole.Secretary, UserRole.Teacher])
+
   const { departmentId } = await getValidatedQuery(event, querySchema.parse)
   const classes = await prisma.formation.findMany({
     where: { idDepartement: departmentId },

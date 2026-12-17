@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { CalendarDate, parseDate } from '@internationalized/date'
 import type { TableColumn, TabsItem } from '@nuxt/ui'
+import UserRole from '~~/shared/types/role'
+
+definePageMeta({
+  middleware: ['auth', 'role'],
+  role: UserRole.Secretary
+})
 
 type StudentRow = {
   numEtu: string
   nom: string
   prenom: string
   dateFinStage: string | null
+  tuteurStage: string | null
 }
 
 const tabs: TabsItem[] = [
@@ -31,7 +38,7 @@ const today = () => {
 }
 const periodCalendarDate = shallowRef(today())
 const dayCalendarDate = shallowRef(today())
-const slotDuration = ref(30)
+const slotDuration = ref(60)
 const presentationDuration = ref(20)
 const selectedRooms = ref<string[]>([])
 const { data: suggestedRooms, status: roomsStatus, error: roomsError } = await useLazyFetch<string[]>('/api/rooms')
@@ -50,6 +57,11 @@ const studentColumns: TableColumn<StudentRow>[] = [
   { accessorKey: 'numEtu', header: 'N° étudiant' },
   { accessorKey: 'nom', header: 'Nom' },
   { accessorKey: 'prenom', header: 'Prénom' },
+  {
+    accessorKey: 'tuteurStage',
+    header: 'Tuteur de stage',
+    cell: ({ row }) => row.original.tuteurStage ?? 'Aucun tuteur attribué'
+  },
   { id: 'action' }
 ]
 
@@ -225,13 +237,6 @@ function addRoom(room: string) {
     selectedRooms.value.push(room)
   }
 }
-
-/* TODO (deploy): Uncomment the following code
-definePageMeta({
-  middleware: ['auth', 'role'],
-  role: UserRole.Secretary
-})
-*/
 </script>
 
 <template>
