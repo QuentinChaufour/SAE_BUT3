@@ -56,10 +56,10 @@ export interface CalendarEvent {
 
   // Details data
   salle: string
-  etu: string
-  tuteur: string
-  candideUn?: string
-  candideDeux?: string
+  etu?: string // Optionel au remplissage
+  tuteur?: string // Optionel au remplissage
+  candideUn?: string // Optionel en bdd
+  candideDeux?: string // Optionel en bdd
 
   // Ids
   idSalle?: number

@@ -13,8 +13,6 @@ export default defineEventHandler(async (event): Promise<CalendarEvent> => {
 
   const currentIdStage = body.idStage
 
-  console.log("L'id du stage :", currentIdStage)
-
   const data = await $fetch<{ soutenance: Soutenance, soutenanceStage: SoutenanceStage, soutenanceProf: SoutenanceProf }>(`/api/etu/calendar-event`, {
     method: 'POST',
     query: {

@@ -416,6 +416,7 @@ watch(
     <div class="px-3 py-2 rounded-md bg-(--control-bg)">
       <UFormField name="etu" class="mb-1">
         <UInput
+          v-if="event"
           v-model="state.etu"
           placeholder="Etudiant"
           variant="none"
@@ -429,6 +430,7 @@ watch(
 
       <UFormField name="tuteur" class="mb-1">
         <UInput
+          v-if="event"
           v-model="state.tuteur"
           placeholder="Tuteur de stage"
           variant="none"
