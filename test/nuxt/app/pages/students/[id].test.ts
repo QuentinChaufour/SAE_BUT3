@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
 import EtudiantDetails from '~/pages/students/[studentId]/index.vue'
 
 const mocks = vi.hoisted(() => ({
@@ -61,7 +62,7 @@ describe('pages/students/[studentId]/index.vue', () => {
       getCurrentYear: '2025-2026'
     })
     mocks.useFetch.mockReturnValue({
-      data: { value: { numEtu: 'E001', idInscription: 1 } }
+      data: ref({ numEtu: 'E001', idInscription: 1 })
     })
   })
 
@@ -129,7 +130,7 @@ describe('pages/students/[studentId]/index.vue', () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     mocks.fetch.mockRejectedValue(fetchError)
     mocks.useFetch.mockReturnValue({
-      data: { value: { numEtu: 'E001', idInscription: 1 } }
+      data: ref({ numEtu: 'E001', idInscription: 1 })
     })
 
     const wrapper = await mountPage()
@@ -140,7 +141,7 @@ describe('pages/students/[studentId]/index.vue', () => {
 
   it('raises not found when the student response is empty', async () => {
     mocks.fetch.mockResolvedValue({ leStage: [] })
-    mocks.useFetch.mockReturnValue({ data: { value: null } })
+    mocks.useFetch.mockReturnValue({ data: ref(null) })
     const errorHandler = vi.fn()
 
     await mountPage(errorHandler)
