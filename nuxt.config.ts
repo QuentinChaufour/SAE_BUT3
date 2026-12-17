@@ -64,7 +64,7 @@ export default defineNuxtConfig({
   // -> https://nuxt.com/modules/api-shield#behind-a-proxy-or-cdn
   nuxtApiShield: {
     limit: {
-      max: 15, // requests allowed ...
+      max: 20, // requests allowed ...
       duration: 20, // ... per this many seconds
       ban: 10 * 60 // seconds an IP is banned after going over the limit
     }
