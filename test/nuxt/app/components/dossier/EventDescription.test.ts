@@ -282,8 +282,9 @@ describe('EventDescription', () => {
     await nextTick()
 
     expect(wrapper.findComponent(ContactFormStub).props('state')).toEqual({ nom: '' })
-    expect(contactMenu.props('searchTerm')).toBe('')
-    expect(contactMenu.props('open')).toBe(false)
+    const contactMenuProps = contactMenu.props() as { searchTerm: string, open: boolean }
+    expect(contactMenuProps.searchTerm).toBe('')
+    expect(contactMenuProps.open).toBe(false)
   })
 
   it('closes the contact creation modal when its open state changes', async () => {

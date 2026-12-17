@@ -1,4 +1,4 @@
-import { UButton, UCheckbox, UInput, UTextarea } from '#components'
+import { UButton, UCheckbox } from '#components'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { defineComponent, h, reactive } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -213,14 +213,13 @@ describe('Dossier', () => {
   it('updates dossier fields after blur', async () => {
     setLoadedDossier()
     const wrapper = await mountDossier()
-    const inputs = wrapper.findAllComponents(UInput)
-    const textarea = wrapper.findComponent(UTextarea)
+    const titleInput = wrapper.find('input[placeholder="Dépôt de candidature"]')
+    const descriptionInput = wrapper.find('textarea')
 
-    await inputs.find(input => input.props('modelValue') === 'Stage développeur')!
-      .vm.$emit('update:modelValue', 'Nouveau titre')
-    await textarea.vm.$emit('update:modelValue', 'Nouvelle description')
-    await inputs.find(input => input.props('modelValue') === 'Nouveau titre')!.find('input').trigger('blur')
-    await textarea.find('textarea').trigger('blur')
+    await titleInput.setValue('Nouveau titre')
+    await descriptionInput.setValue('Nouvelle description')
+    await titleInput.trigger('blur')
+    await descriptionInput.trigger('blur')
 
     await vi.waitFor(() => {
       expect(mocks.store.updateDossier).toHaveBeenCalledWith('o123456789', {
@@ -374,7 +373,7 @@ describe('Dossier', () => {
     Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: createObjectURL })
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: revokeObjectURL })
     const wrapper = await mountDossier()
-    await wrapper.findComponent(FileDetailsStub).vm.$emit('download', mocks.store.events[0].files![0])
+    await wrapper.findComponent(FileDetailsStub).vm.$emit('download', mocks.store.events[0]!.files![0]!)
 
     await vi.waitFor(() => {
       expect(mocks.store.downloadFile).toHaveBeenCalledWith(

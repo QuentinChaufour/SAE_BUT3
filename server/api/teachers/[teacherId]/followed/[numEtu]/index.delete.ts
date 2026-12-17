@@ -24,14 +24,15 @@ defineRouteMeta({
         description: 'Le numéro d\'étudiant.',
         required: true,
         schema: { type: 'string' }
+      },
+      {
+        name: 'year',
+        in: 'query',
+        description: 'L\'année pour laquelle l\'étudiant est suivi.',
+        required: true,
+        schema: { type: 'string' }
       }
     ],
-    query: {
-      year: {
-        type: 'string',
-        description: 'Année de l\'inscription au format YYYY-YYYY'
-      }
-    },
     responses: {
       200: { description: 'L\'étudiant a été supprimé avec succès.' },
       403: { description: 'Forbidden' }

@@ -71,16 +71,14 @@ const items = ref<TabsItem[]>([
 
 await load()
 
-const studentResponse = await useFetch<StudentWithInscription>(`/api/students/${numEtu}`, {
+const { data: student} = await useFetch<StudentWithInscription>(`/api/students/${numEtu}`, {
   query: {
     year: store.getCurrentYear!,
     departementId: store.getSelectedDepartment!.departement.id
   }
 })
 
-const student = studentResponse.data.value
-
-if (!student) {
+if (!student.value) {
   throw createError({
     statusCode: 404,
     statusMessage: 'Student not found'
@@ -125,8 +123,8 @@ if (!student) {
       <template #stage>
         <div class="min-h-0">
           <StudentSearchTable
-            :num-etu="student.numEtu"
-            :id-inscription="student.idInscription"
+            :num-etu="student!.numEtu"
+            :id-inscription="student!.idInscription"
             read-only
             @selected="(row: RechercheStageWithEntreprise) => navigateTo(`/students/${numEtu}/search/${row.idRecherche}`)"
           />

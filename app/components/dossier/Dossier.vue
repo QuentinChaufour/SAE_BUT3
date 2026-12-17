@@ -430,7 +430,7 @@ onMounted(async () => {
           creation
           :dossier-id="idDossier"
           :state="{
-            status: dossierStore.getStatus
+            status: dossierStore.dossier?.status,
           }"
           @created="createEvent"
         />

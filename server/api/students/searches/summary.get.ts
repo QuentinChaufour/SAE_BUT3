@@ -11,16 +11,22 @@ defineRouteMeta({
   openAPI: {
     tags: ['students'],
     description: 'Récupère un résumé des recherches des étudiants pour un département et une année donnée.',
-    query: {
-      departementId: {
-        type: 'number',
-        description: 'ID du département'
+    parameters: [
+      {
+        name: 'departementId',
+        in: 'query',
+        required: true,
+        description: 'ID du département',
+        schema: { type: 'number' }
       },
-      year: {
-        type: 'string',
-        description: 'Année de l\'inscription au format YYYY-YYYY'
+      {
+        name: 'year',
+        in: 'query',
+        required: true,
+        description: 'Année de l\'inscription au format YYYY-YYYY',
+        schema: { type: 'string' }
       }
-    },
+    ],
     responses: {
       200: {
         description: 'Résumé des recherches des étudiants pour le département et l\'année donnés.',
