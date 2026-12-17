@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
-import { z } from 'zod/v4'
+import type { z } from 'zod/v4'
+import { changePasswordSchema } from '~~/shared/schemas/login'
 import ConfirmModal from '~/components/common/ConfirmModal.vue'
 
 /**
@@ -15,50 +16,28 @@ const emits = defineEmits<{
 }>()
 
 type LoginResponse = { success: true } | { error: false, message: string }
-const session = useUserSession()
 
 const fields = ref<AuthFormField[]>([
   {
-    name: 'login',
-    type: 'text',
-    label: 'Nom d\'utilisateur',
-    placeholder: 'oXXXXXXX / pXXXXXXX',
-    defaultValue: session.user.value?.numId,
-    required: true
-  },
-  {
     name: 'oldPassword',
     type: 'password',
-    label: 'Ancien Mot de passe',
+    label: 'Ancien mot de passe',
     placeholder: 'Votre ancien mot de passe',
     required: true
   },
   {
     name: 'newPassword',
     type: 'password',
-    label: 'Nouveau Mot de passe',
+    label: 'Nouveau mot de passe',
     placeholder: 'Votre nouveau mot de passe',
     required: true
   }
 ])
 
-// Define the schema
-// TODO centraliser
-const schema = z
-  .object({
-    login: z.string().min(1, 'Champs Obligatoire'),
-    oldPassword: z.string().min(8, 'Minimum 8 caractères'),
-    newPassword: z.string().min(8, 'Minimum 8 caractères')
-  })
-  .refine(obj => obj.oldPassword !== obj.newPassword, {
-    path: ['newPassword'],
-    message: 'Le nouveau et l\'ancien mot de passe doivent être différent.'
-  })
-
 const toaster = useToast()
 const loading = ref<boolean>(false)
 const isConfirmModalOpen = ref<boolean>(false)
-const payload = ref<FormSubmitEvent<z.output<typeof schema>> | null>(null)
+const payload = ref<FormSubmitEvent<z.output<typeof changePasswordSchema>> | null>(null)
 
 /**
  * Submit the form content to the API
@@ -70,7 +49,6 @@ async function onSubmit() {
     response = await $fetch<LoginResponse>(`/api/auth/password`, {
       method: 'POST',
       body: {
-        login: payload.value?.data.login,
         oldPassword: payload.value?.data.oldPassword,
         newPassword: payload.value?.data.newPassword
       }
@@ -82,11 +60,13 @@ async function onSubmit() {
 
     toaster.add({
       color: 'success',
-      title: 'Connexion réussi !'
+      title: 'Mot de passe modifié avec succès, veuillez vous reconnecter.'
     })
 
     // the password has successfully been updated
     emits('passwordUpdated')
+
+    navigateTo('/')
   } catch {
     toaster.add({
       color: 'error',
@@ -100,10 +80,10 @@ async function onSubmit() {
   <div class="flex justify-center items-center">
     <UAuthForm
       title="Changement de mot de passe"
-      description="Veuillez indiquer vos identifiant ainsi que votre nouveau mot de passe."
+      description="Veuillez indiquer votre ancien et le nouveau mot de passe souhaité."
       icon="i-lucide-user"
       :fields="fields"
-      :schema="schema"
+      :schema="changePasswordSchema"
       :submit="{
         label: 'Modifier',
         variant: 'subtle'
@@ -120,7 +100,7 @@ async function onSubmit() {
   <ConfirmModal
     v-model:open="isConfirmModalOpen"
     title="Confirmer le changement de mot de passe"
-    description="Êtes-vous sûr de vouloir changer votre mot de passe ?"
+    description="Êtes-vous sûr de vouloir changer votre mot de passe ? Vous serez déconnecté et devrez vous reconnecter avec votre nouveau mot de passe."
     @confirm="onSubmit()"
     @cancel="isConfirmModalOpen = false"
   />
