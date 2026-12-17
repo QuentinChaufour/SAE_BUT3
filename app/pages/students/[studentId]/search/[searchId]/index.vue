@@ -8,8 +8,7 @@ definePageMeta({
 })
 
 const studentId = useRoute().params
-console.log('Router params', studentId)
-const numEtu = Array.isArray(studentId) ? studentId[0] : studentId
+const numEtu = Array.isArray(studentId) ? studentId[0].studentId : studentId.studentId
 
 if (!numEtu) {
   throw createError({

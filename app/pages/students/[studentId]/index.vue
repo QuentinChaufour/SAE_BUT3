@@ -71,7 +71,7 @@ const items = ref<TabsItem[]>([
 
 await load()
 
-const { data: student} = await useFetch<StudentWithInscription>(`/api/students/${numEtu}`, {
+const { data: student } = await useFetch<StudentWithInscription>(`/api/students/${numEtu}`, {
   query: {
     year: store.getCurrentYear!,
     departementId: store.getSelectedDepartment!.departement.id
@@ -126,7 +126,7 @@ if (!student.value) {
             :num-etu="student!.numEtu"
             :id-inscription="student!.idInscription"
             read-only
-            @selected="(row: RechercheStageWithEntreprise) => navigateTo(`/students/${numEtu}/search/${row.idRecherche}`)"
+            @selected="(row: RechercheStageWithEntreprise) => navigateTo(`/students/${student!.numEtu}/search/${row.idRecherche}`)"
           />
         </div>
       </template>

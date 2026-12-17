@@ -199,6 +199,8 @@ onMounted(async () => {
       message: 'Failed to load dossier data with id ' + props.idDossier,
       data: error
     })
+
+    console.error('Error loading dossier data:', error)
   }
 })
 </script>
@@ -430,7 +432,7 @@ onMounted(async () => {
           creation
           :dossier-id="idDossier"
           :state="{
-            status: dossierStore.dossier?.status,
+            status: dossierStore.dossier?.status
           }"
           @created="createEvent"
         />
