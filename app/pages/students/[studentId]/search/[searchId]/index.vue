@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Dossier from "~/components/dossier/Dossier.vue";
+import Dossier from '~/components/dossier/Dossier.vue'
 import UserRole from '~~/shared/types/role'
 
 definePageMeta({
@@ -25,13 +25,12 @@ const teacherStore = useConnectedPersonnelStore()
 
 const departmentId = teacherStore.getSelectedDepartment?.departement.id
 
-if(!departmentId) {
+if (!departmentId) {
   throw createError({
     statusCode: 404,
     statusMessage: 'Le département sélectionné est introuvable.'
   })
 }
-
 </script>
 
 <template>

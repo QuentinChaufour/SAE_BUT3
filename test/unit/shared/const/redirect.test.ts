@@ -11,12 +11,12 @@ describe('redirect', () => {
 
     it('should return the correct redirect path for Secretary role', () => {
       const result = getRoleRedirectPath(UserRole.Secretary)
-      expect(result).toBe('/teacher/dashboard')
+      expect(result).toBe('/dashboard')
     })
 
     it('should return the correct redirect path for Teacher role', () => {
       const result = getRoleRedirectPath(UserRole.Teacher)
-      expect(result).toBe('/teacher/dashboard')
+      expect(result).toBe('/students')
     })
 
     it('should return the correct redirect path for Admin role', () => {

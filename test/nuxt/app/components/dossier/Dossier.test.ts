@@ -1,6 +1,6 @@
-import { UButton, UInput, UTextarea } from '#components'
+import { UButton, UCheckbox, UInput, UTextarea } from '#components'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
-import { defineComponent, h, reactive, ref } from 'vue'
+import { defineComponent, h, reactive } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import Dossier from '~/components/dossier/Dossier.vue'
 import { withUApp } from '../../../utils/utils'
@@ -80,7 +80,23 @@ const EventDescriptionStub = defineComponent({
 const DossierTagSelectionStub = defineComponent({
   name: 'DossierTagSelection',
   props: ['tags', 'idDepartement', 'idDossier', 'readOnly'],
+  emits: ['update:tags'],
   setup: () => () => h('div', 'tag-selection')
+})
+
+const USlideoverStub = defineComponent({
+  name: 'USlideover',
+  props: ['open', 'title'],
+  emits: ['update:open'],
+  setup(props, { emit, slots }) {
+    return () => h('div', { 'data-open': props.open }, [
+      h('button', {
+        'data-testid': 'toggle-event-creation',
+        'onClick': () => emit('update:open', !props.open)
+      }, 'Toggle event creation'),
+      props.open ? slots.body?.() : null
+    ])
+  }
 })
 
 const ContactCardStub = defineComponent({
@@ -128,6 +144,7 @@ async function mountDossier(props: { isreadOnly?: boolean } = {}) {
         ContactCard: ContactCardStub,
         ContactForm: ContactFormStub,
         FileDetails: FileDetailsStub,
+        USlideover: USlideoverStub,
         UAccordion: UAccordionStub,
         UTooltip: { template: '<span><slot /></span>' }
       }
@@ -305,9 +322,47 @@ describe('Dossier', () => {
 
     expect(mocks.store.updateContacts).toHaveBeenCalledWith(expect.objectContaining({
       prenom: 'Pierre',
-      label: 'Pierre Dupont'
+      label: 'Pierre Dupont',
+      value: '1',
+      content: ''
     }))
     expect(mocks.store.deleteContact).toHaveBeenCalledWith(1)
+  })
+
+  it('updates the dossier alternance value when its checkbox changes', async () => {
+    setLoadedDossier()
+    const wrapper = await mountDossier()
+
+    await wrapper.findComponent(UCheckbox).vm.$emit('update:modelValue', true)
+
+    await vi.waitFor(() => {
+      expect(mocks.store.updateDossier).toHaveBeenCalledWith('o123456789', {
+        titre: 'Stage développeur',
+        description: 'Recherche de stage',
+        alternance: true
+      })
+    })
+  })
+
+  it('updates dossier tags through the child model binding', async () => {
+    setLoadedDossier()
+    const wrapper = await mountDossier()
+    const tags = [{ idTag: 2, nomTag: 'Python' }]
+
+    await wrapper.findComponent(DossierTagSelectionStub).vm.$emit('update:tags', tags)
+
+    expect(mocks.store.dossierTags).toEqual(tags)
+  })
+
+  it('tracks the event creation slideover open state', async () => {
+    setLoadedDossier()
+    const wrapper = await mountDossier()
+    const slideover = wrapper.findComponent(USlideoverStub)
+
+    await slideover.vm.$emit('update:open', true)
+
+    expect(slideover.props('open')).toBe(true)
+    expect(wrapper.findComponent(EventDescriptionStub).exists()).toBe(true)
   })
 
   it('downloads a file associated with an event', async () => {
@@ -331,6 +386,27 @@ describe('Dossier', () => {
     })
     await vi.waitFor(() => expect(click).toHaveBeenCalled())
     click.mockRestore()
+  })
+
+  it('reports files that are not associated with an event', async () => {
+    setLoadedDossier()
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const wrapper = await mountDossier()
+    const missingFile = { id: 'missing', name: 'missing.pdf', size: 0, type: 'application/pdf' }
+
+    await wrapper.findComponent(FileDetailsStub).vm.$emit('download', missingFile)
+
+    expect(mocks.store.downloadFile).not.toHaveBeenCalled()
+    expect(mocks.toast.add).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'Erreur',
+      description: 'Erreur lors du téléchargement du fichier',
+      color: 'error'
+    }))
+    expect(consoleError).toHaveBeenCalledWith(
+      'Error downloading file:',
+      expect.objectContaining({ statusCode: 404 })
+    )
+    consoleError.mockRestore()
   })
 
   it('navigates back from the loading and loaded states', async () => {

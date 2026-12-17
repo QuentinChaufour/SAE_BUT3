@@ -5,7 +5,6 @@ import { prisma } from '~~/server/utils/prisma'
 import { Demarche_Source, Recherche_Stage_Status } from '~~/generated/prisma/enums'
 import { checkAuthWithOnlySelfStudentData } from '~~/server/utils/middleware'
 import UserRole from '~~/shared/types/role'
-import { getMostRelevantStatus } from '~~/shared/const/statusOrder'
 
 defineRouteMeta({
   openAPI: {
@@ -117,7 +116,7 @@ export default defineEventHandler(async (event) => {
   await checkAuthWithOnlySelfStudentData(event, numEtu, [UserRole.Student])
   const body = await readValidatedBody(event, bodySchema.parse)
 
-  const [newEvent,newEventContacts] = await prisma.$transaction(async (ctx) => { 
+  const [newEvent, newEventContacts] = await prisma.$transaction(async (ctx) => {
     const newEvent = await ctx.demarcheEvenement.create({
       data: {
         idRecherche: dossierId,
@@ -152,7 +151,7 @@ export default defineEventHandler(async (event) => {
 
     const lastEventStatus = await ctx.demarcheEvenement.findMany({
       where: {
-        idRecherche: dossierId,
+        idRecherche: dossierId
       },
       select: {
         status: true

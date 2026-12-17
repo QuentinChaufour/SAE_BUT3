@@ -7,13 +7,53 @@ import { getMostRelevantStatus } from '~~/shared/const/statusOrder'
 import { departementIdSchema } from '~~/shared/schemas/departement'
 import { yearSchema } from '~~/shared/schemas/year'
 
+defineRouteMeta({
+  openAPI: {
+    tags: ['students'],
+    description: 'Récupère un résumé des recherches des étudiants pour un département et une année donnée.',
+    query: {
+      departementId: {
+        type: 'number',
+        description: 'ID du département'
+      },
+      year: {
+        type: 'string',
+        description: 'Année de l\'inscription au format YYYY-YYYY'
+      }
+    },
+    responses: {
+      200: {
+        description: 'Résumé des recherches des étudiants pour le département et l\'année donnés.',
+        content: {
+          'application/json': {
+            schema: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  numEtu: { type: 'string', description: 'Numéro étudiant' },
+                  nom: { type: 'string', description: 'Nom de l\'étudiant' },
+                  prenom: { type: 'string', description: 'Prénom de l\'étudiant' },
+                  promotion: { type: 'string', description: 'Nom de la formation' },
+                  statusRecherche: { type: 'string', description: 'Statut de la recherche de stage' },
+                  nbCandidatures: { type: 'number', description: 'Nombre de candidatures' }
+                }
+              }
+            }
+          }
+        }
+      },
+      403: { description: 'Forbidden' }
+    }
+  }
+})
+
 const querySchema = z.object({
   departementId: departementIdSchema,
   year: yearSchema
 })
 
 export default defineEventHandler(async (event) => {
-
   await checkAuth(event, [UserRole.Teacher, UserRole.Secretary])
 
   const query = await getValidatedQuery(event, querySchema.parse)
@@ -53,17 +93,10 @@ export default defineEventHandler(async (event) => {
       }
     }
   })
-  
-  if(!studentsFullData) {
-    throw createError({
-      statusCode: 404,
-      statusMessage: 'No students found for the given department and year.'
-    })
-  }
 
-  let students: StudentInfo[] = []
+  const students: StudentInfo[] = []
 
-  for(const student of studentsFullData) {
+  for (const student of studentsFullData) {
     const currentInscription = student.Inscription.find(inscription => inscription.annee === query.year)
 
     const nbCandidatures = currentInscription?.RechercheStage.length || 0

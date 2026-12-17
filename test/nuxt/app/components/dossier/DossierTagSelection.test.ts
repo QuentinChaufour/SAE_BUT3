@@ -8,12 +8,13 @@ const mocks = vi.hoisted(() => ({
   fetch: vi.fn(),
   addTag: vi.fn(),
   deleteTag: vi.fn(),
-  toastAdd: vi.fn()
+  toastAdd: vi.fn(),
+  sessionUser: { numId: 'o123456789' } as { numId: string } | null
 }))
 
 mockNuxtImport('$fetch', () => mocks.fetch)
 mockNuxtImport('useUserSession', () => () => ({
-  user: { value: { numId: 'o123456789' } }
+  user: { value: mocks.sessionUser }
 }))
 mockNuxtImport('useToast', () => () => ({
   add: mocks.toastAdd
@@ -41,6 +42,7 @@ describe('DossierTagSelection', () => {
     mocks.addTag.mockResolvedValue(undefined)
     mocks.deleteTag.mockResolvedValue(undefined)
     mocks.fetch.mockResolvedValue(departementTags)
+    mocks.sessionUser = { numId: 'o123456789' }
   })
 
   it('loads department tags and passes them to the tag selection', async () => {
@@ -203,5 +205,31 @@ describe('DossierTagSelection', () => {
         description: 'Impossible de mettre à jour les tags du dossier'
       }))
     })
+  })
+
+  it('reports a missing user session without changing dossier tags', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    mocks.sessionUser = null
+
+    const wrapper = await mountWithUApp(DossierTagSelection, {
+      tags: [{ idTag: 1, nomTag: 'Java' }],
+      idDepartement: 7,
+      idDossier: 42
+    })
+
+    await vi.waitFor(() => {
+      expect(wrapper.findComponent(TagSelection).props('optionTags')).toContain('Python')
+    })
+    await wrapper.findComponent(TagSelection).vm.$emit('updatedTags', ['Python'])
+
+    expect(mocks.addTag).not.toHaveBeenCalled()
+    expect(mocks.deleteTag).not.toHaveBeenCalled()
+    expect(mocks.toastAdd).toHaveBeenCalledWith(expect.objectContaining({
+      color: 'error',
+      title: 'Erreur',
+      description: 'Impossible de mettre à jour les tags du dossier'
+    }))
+
+    consoleError.mockRestore()
   })
 })

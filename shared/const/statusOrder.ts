@@ -11,14 +11,14 @@ const StatusOrder = [
 
 /**
  * Détermine le status le plus pertinent parmi une liste de status de recherche.
- * 
+ *
  * @param statuses une liste de status de recherche
  * @returns le status le plus pertinent parmi la liste, ou undefined si la liste est vide
  */
 function getMostRelevantStatus(statuses: (Recherche_Stage_Status | undefined)[]): Recherche_Stage_Status | undefined {
   return statuses.reduce((acc, eventStatus) => {
-    if(!acc) return eventStatus
-    if(!eventStatus) return acc
+    if (!acc) return eventStatus
+    if (!eventStatus) return acc
 
     const currentStatusOrder = StatusOrder.indexOf(eventStatus)
     const accStatusOrder = StatusOrder.indexOf(acc)

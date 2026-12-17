@@ -6,6 +6,39 @@ import { yearSchema } from '~~/shared/schemas/year'
 import { numPersonnelSchema } from '~~/shared/schemas/personnel'
 import { studentIdSchema } from '~~/shared/schemas/student'
 
+defineRouteMeta({
+  openAPI: {
+    tags: ['teacher'],
+    description: 'Supprime un étudiant suivi par un enseignant pour une année donnée.',
+    parameters: [
+      {
+        name: 'teacherId',
+        in: 'path',
+        description: 'Le numéro d\'enseignant.',
+        required: true,
+        schema: { type: 'string' }
+      },
+      {
+        name: 'numEtu',
+        in: 'path',
+        description: 'Le numéro d\'étudiant.',
+        required: true,
+        schema: { type: 'string' }
+      }
+    ],
+    query: {
+      year: {
+        type: 'string',
+        description: 'Année de l\'inscription au format YYYY-YYYY'
+      }
+    },
+    responses: {
+      200: { description: 'L\'étudiant a été supprimé avec succès.' },
+      403: { description: 'Forbidden' }
+    }
+  }
+})
+
 const routeSchema = z.object({
   teacherId: numPersonnelSchema,
   numEtu: studentIdSchema
@@ -16,7 +49,6 @@ const querySchema = z.object({
 })
 
 export default defineEventHandler(async (event) => {
-
   const { teacherId, numEtu } = routeSchema.parse(event.context.params)
   const { year } = querySchema.parse(getQuery(event))
 

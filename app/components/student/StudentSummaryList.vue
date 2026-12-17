@@ -4,15 +4,16 @@ import DataTable from '~/components/common/DataTable.vue'
 import StatusBadge from '~/components/dossier/StatusBadge.vue'
 import type { Etudiant, Recherche_Stage_Status } from '~~/generated/prisma/client'
 import textToColor from '~/utils/colors'
+import type { TableMeta, Row } from '@tanstack/vue-table'
 
 type baseProp = {
-  year: string,
-  departementId: number,
+  year: string
+  departementId: number
   hasFavorites?: false
 }
 
 type favoriteProp = Omit<baseProp, 'hasFavorites'> & {
-  hasFavorites: true
+  hasFavorites?: true
   teacherId: string
 }
 
@@ -32,16 +33,18 @@ const { data: students } = await useFetch<StudentInfo[]>('/api/students/searches
   }
 })
 
-const {data: favorites} = props.hasFavorites ? await useFetch<Etudiant[]>(`/api/teachers/${props.teacherId}/followed`, {
-  method: 'GET',
-  query: {
-    year: props.year
-  }
-}) : { data: undefined}
+const { data: favorites } = props.hasFavorites
+  ? await useFetch<Etudiant[]>(`/api/teachers/${props.teacherId}/followed`, {
+      method: 'GET',
+      query: {
+        year: props.year
+      }
+    })
+  : { data: undefined }
 
 const pinnedStudents = ref<StudentInfo[]>(favorites?.value?.map(
-    fav => students.value?.find(student => student.numEtu === fav.numEtu)
-  ).filter((student): student is StudentInfo => student !== undefined) ?? [])
+  fav => students.value?.find(student => student.numEtu === fav.numEtu)
+).filter((student): student is StudentInfo => student !== undefined) ?? [])
 
 const pinnedStudentsIndexes = computed(() => {
   return pinnedStudents.value.map(student => students.value?.findIndex(s => s.numEtu === student.numEtu)).filter((index): index is number => index !== undefined && index >= 0)
@@ -49,30 +52,37 @@ const pinnedStudentsIndexes = computed(() => {
 
 const UBadge = resolveComponent('UBadge')
 const UButton = resolveComponent('UButton')
-const favoriteColumn: TableColumn<StudentInfo>[] = props.hasFavorites ? [{
-  id: 'pin',
-  cell: ({ row }) =>
-    h(UButton, {
-      icon: row.getIsPinned() ? 'i-lucide-bookmark-check' : 'i-lucide-bookmark',
-      color: row.getIsPinned() ? 'primary' : 'neutral',
-      variant: row.getIsPinned() ? 'soft' : 'outline',
-      'aria-label': row.getIsPinned() ? 'Unpin row' : 'Pin row to top',
-      onClick: () => {
-        if (row.getIsPinned()) {
-          row.pin(false)
-        } else {
-          row.pin('top')
-        }
-      }
-    })
-}] : []
+const UTooltip = resolveComponent('UTooltip')
+const favoriteColumn: TableColumn<StudentInfo>[] = props.hasFavorites
+  ? [{
+      id: 'pin',
+      cell: ({ row }) =>
+        h(UTooltip, {
+          text: row.getIsPinned() ? 'Retirer des favoris' : 'Ajouter aux favoris'
+        },
+        h(UButton, {
+          'icon': row.getIsPinned() ? 'i-lucide-bookmark-check' : 'i-lucide-bookmark',
+          'color': row.getIsPinned() ? 'primary' : 'neutral',
+          'variant': row.getIsPinned() ? 'soft' : 'outline',
+          'aria-label': row.getIsPinned() ? 'Unpin row' : 'Pin row to top',
+          'onClick': () => {
+            if (row.getIsPinned()) {
+              row.pin(false)
+            } else {
+              row.pin('top')
+            }
+          }
+        })
+        )
+    }]
+  : []
 
 const columns: TableColumn<StudentInfo>[] = [
   ...favoriteColumn,
   {
     id: 'numEtu',
     header: 'Numéro étudiant',
-    accessorFn: row => row.numEtu, 
+    accessorFn: row => row.numEtu,
     cell: ({ row }) =>
       h(
         'div',
@@ -121,17 +131,17 @@ const columns: TableColumn<StudentInfo>[] = [
   {
     id: 'statusRecherche',
     header: ({ column }) => getSortableSelectHeader(
-      column, 
-      'Status', 
+      column,
+      'Status',
       students.value ?? [],
       'statusRecherche',
       Object.keys(DetailStatus),
       value => DetailStatus[value as keyof typeof DetailStatus]?.label
     ),
     cell: ({ row }) => h(
-      StatusBadge, 
-      { 
-        status: row.original.statusRecherche as Recherche_Stage_Status | undefined,
+      StatusBadge,
+      {
+        status: row.original.statusRecherche as Recherche_Stage_Status | undefined
       }),
     enableSorting: false
   },
@@ -148,6 +158,15 @@ const columns: TableColumn<StudentInfo>[] = [
   }
 ]
 
+const tableMeta: TableMeta<StudentInfo> = {
+  class: {
+    tr: (row: Row<StudentInfo>) =>
+      row.getIsPinned()
+        ? 'bg-primary/5 border-l-3 border-primary'
+        : ''
+  }
+}
+
 const searchFields = (student: StudentInfo) => [
   student.numEtu,
   student.nom,
@@ -158,7 +177,7 @@ const searchFields = (student: StudentInfo) => [
 ]
 
 async function addStudentToFavorite(student: StudentInfo) {
-  if(!props.hasFavorites) return
+  if (!props.hasFavorites) return
 
   await $fetch(`/api/teachers/${props.teacherId}/followed/${student.numEtu}`, {
     method: 'POST',
@@ -169,7 +188,7 @@ async function addStudentToFavorite(student: StudentInfo) {
 }
 
 async function deleteStudentFromFavorite(student: StudentInfo) {
-  if(!props.hasFavorites) return
+  if (!props.hasFavorites) return
 
   await $fetch(`/api/teachers/${props.teacherId}/followed/${student.numEtu}`, {
     method: 'DELETE',
@@ -190,12 +209,16 @@ async function deleteStudentFromFavorite(student: StudentInfo) {
       search-placeholder="Rechercher parmi les recherches..."
       :page-size="10"
       selectable
+      :meta="tableMeta"
       @selected="(student: StudentInfo) => navigateTo(`/students/${student.numEtu}`) "
       @pinned="addStudentToFavorite"
       @unpinned="deleteStudentFromFavorite"
     />
   </div>
-  <div v-else class="flex justify-center items-center h-64">
+  <div
+    v-else
+    class="flex justify-center items-center h-64"
+  >
     <p> Aucun étudiant trouvé.</p>
   </div>
 </template>

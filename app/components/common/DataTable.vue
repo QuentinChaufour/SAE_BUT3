@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T extends Record<string, unknown>">
 import type { TableColumn, TableRow } from '@nuxt/ui'
-import { getPaginationRowModel, type Column, type SortingState, type RowPinningState, type Row, type TableMeta  } from '@tanstack/vue-table'
+import { getPaginationRowModel, type Column, type SortingState, type RowPinningState, type TableMeta } from '@tanstack/vue-table'
 import { getSortableAscDescHeader } from '~/utils/table'
 
 const props = withDefaults(defineProps<{
@@ -13,6 +13,7 @@ const props = withDefaults(defineProps<{
   emptyText?: string
   selectable?: boolean
   pinned?: number[]
+  meta?: TableMeta<T>
 }>(), {
   data: undefined,
   sortable: false,
@@ -39,8 +40,7 @@ const rowPinned = ref<RowPinningState>({
 })
 
 watch(rowPinned, (newState, oldState) => {
-  
-  if(!newState || !oldState) return
+  if (!newState || !oldState) return
 
   const oldIds = new Set([
     ...(oldState.top ?? []),
@@ -64,16 +64,15 @@ watch(rowPinned, (newState, oldState) => {
     return row?.original
   })?.filter((row): row is T => row !== undefined)
 
-  if(!pinnedRowsAdded && !pinnedRowsDeleted) return
+  if (!pinnedRowsAdded && !pinnedRowsDeleted) return
 
-  for(const row of pinnedRowsAdded || []) {
+  for (const row of pinnedRowsAdded || []) {
     emits('pinned', row)
   }
 
-  for(const row of pinnedRowsDeleted || []) {
+  for (const row of pinnedRowsDeleted || []) {
     emits('unpinned', row)
   }
-
 }, { deep: true })
 
 const search = ref('')
@@ -116,15 +115,6 @@ const tableColumns = computed<TableColumn<T>[]>(() => {
   })
 })
 
-const tableMeta: TableMeta<T> = {
-  class: {
-    tr: (row: Row<T>) =>
-      row.getIsPinned()
-        ? 'bg-primary/5 border-l-2 border-primary'
-        : ''
-  }
-}
-
 /**
  * Gestion de la sélection d'une ligne dans le tableau.
  * @param _e L'événement de sélection (non utilisé).
@@ -163,7 +153,7 @@ function rowSelected(_e: Event, row: TableRow<T>) {
       }"
       :empty="emptyText"
       class="flex-1"
-      :meta="tableMeta"
+      :meta="meta"
       @[props.selectable&&'select']="rowSelected"
     >
       <template

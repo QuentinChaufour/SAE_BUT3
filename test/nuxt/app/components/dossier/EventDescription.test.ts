@@ -1,11 +1,12 @@
-import { UButton, UForm, UInput, UInputMenu, UTextarea } from '#components'
-import { mockNuxtImport } from '@nuxt/test-utils/runtime'
+import { UButton, UForm, UInput, UInputMenu, UModal, UTextarea } from '#components'
+import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
+import { defineComponent, h } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ContactForm from '~/components/forms/ContactForm.vue'
 import ConfirmModal from '~/components/common/ConfirmModal.vue'
 import EventDescription from '~/components/dossier/EventDescription.vue'
 import FileDetails from '~/components/dossier/FileDetails.vue'
-import { mountWithUApp } from '../../../utils/utils'
+import { mountWithUApp, withUApp } from '../../../utils/utils'
 import { Demarche_Source, Recherche_Stage_Status } from '~~/generated/prisma/enums'
 import type { DemarcheContact } from '~~/generated/prisma/client'
 
@@ -54,6 +55,20 @@ const event = {
   source: Demarche_Source.Email,
   contacts: [contact]
 }
+
+const ContactFormStub = defineComponent({
+  name: 'ContactForm',
+  props: ['create', 'dossierId', 'state', 'contact'],
+  emits: ['created', 'cancel'],
+  setup: () => () => h('div', 'contact form')
+})
+
+const UFileUploadStub = defineComponent({
+  name: 'UFileUpload',
+  props: ['modelValue'],
+  emits: ['update:modelValue'],
+  setup: () => () => h('div', 'file upload')
+})
 
 describe('EventDescription', () => {
   beforeEach(() => {
@@ -154,6 +169,29 @@ describe('EventDescription', () => {
     expect(wrapper.findComponent(EventDescription).emitted('close')).toHaveLength(1)
   })
 
+  it('includes uploaded files when creating an event', async () => {
+    const wrapper = await mountSuspended(withUApp(EventDescription, {
+      creation: true,
+      dossierId: 12,
+      state: {
+        status: Recherche_Stage_Status.Entretien,
+        date: '2026-11-07'
+      }
+    }), {
+      global: {
+        stubs: { UFileUpload: UFileUploadStub }
+      }
+    })
+    const file = new File(['cv'], 'cv.pdf', { type: 'application/pdf' })
+
+    await wrapper.findComponent(UFileUploadStub).vm.$emit('update:modelValue', [file])
+    wrapper.findComponent(UForm).vm.$emit('submit', { data: {} })
+
+    await vi.waitFor(() => {
+      expect(wrapper.findComponent(EventDescription).emitted('created')?.[0]?.[1]).toEqual([file])
+    })
+  })
+
   it('updates an event only after confirmation', async () => {
     const wrapper = await mountWithUApp(EventDescription, {
       creation: false,
@@ -222,6 +260,48 @@ describe('EventDescription', () => {
     expect(wrapper.text()).toContain('Marie Martin')
   })
 
+  it('resets the contact selector when contact creation is cancelled', async () => {
+    const wrapper = await mountSuspended(withUApp(EventDescription, {
+      creation: true,
+      dossierId: 12,
+      event
+    }), {
+      global: {
+        stubs: { ContactForm: ContactFormStub }
+      }
+    })
+    const contactMenu = wrapper.findComponent(UInputMenu)
+
+    await contactMenu.vm.$emit('update:searchTerm', 'Marie')
+    await contactMenu.vm.$emit('update:open', true)
+    await contactMenu.vm.$emit('create')
+
+    const contactForm = wrapper.findComponent(ContactFormStub)
+    expect(contactForm.exists()).toBe(true)
+    await contactForm.vm.$emit('cancel')
+    await nextTick()
+
+    expect(wrapper.findComponent(ContactFormStub).props('state')).toEqual({ nom: '' })
+    expect(contactMenu.props('searchTerm')).toBe('')
+    expect(contactMenu.props('open')).toBe(false)
+  })
+
+  it('closes the contact creation modal when its open state changes', async () => {
+    const wrapper = await mountWithUApp(EventDescription, {
+      creation: true,
+      dossierId: 12
+    })
+
+    await wrapper.findComponent(UInputMenu).vm.$emit('create')
+    const modal = wrapper.findAllComponents(UModal)[0]!
+    expect(modal.props('open')).toBe(true)
+
+    await modal.vm.$emit('update:open', false)
+    await nextTick()
+
+    expect(modal.props('open')).toBe(false)
+  })
+
   it('deletes an update event only after confirmation', async () => {
     const wrapper = await mountWithUApp(EventDescription, {
       creation: false,
@@ -234,8 +314,33 @@ describe('EventDescription', () => {
     const modal = wrapper.findComponent(ConfirmModal)
 
     expect(modal.props('description')).toBe('Êtes-vous sûr de vouloir supprimer cet événement ? Cette action est irréversible.')
+    await modal.vm.$emit('update:open', false)
+    await nextTick()
+    expect(modal.props('open')).toBe(false)
+
+    await wrapper.findAllComponents(UButton)[0]!.trigger('click')
+    await nextTick()
+    expect(modal.props('open')).toBe(true)
     modal.vm.$emit('confirm')
     expect(wrapper.findComponent(EventDescription).emitted('deleted')).toHaveLength(1)
+  })
+
+  it('closes the delete confirmation modal when cancelled', async () => {
+    const wrapper = await mountWithUApp(EventDescription, {
+      creation: false,
+      dossierId: 12,
+      event
+    })
+    await wrapper.findAllComponents(UButton)[0]!.trigger('click')
+
+    const modal = wrapper.findComponent(ConfirmModal)
+    expect(modal.props('open')).toBe(true)
+
+    await modal.vm.$emit('cancel')
+    await nextTick()
+
+    expect(modal.props('open')).toBe(false)
+    expect(wrapper.findComponent(EventDescription).emitted('deleted')).toBeUndefined()
   })
 
   it('reports contact loading failures', async () => {

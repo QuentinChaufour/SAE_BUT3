@@ -5,7 +5,6 @@ import { prisma } from '~~/server/utils/prisma'
 import { Demarche_Source, Recherche_Stage_Status } from '~~/generated/prisma/enums'
 import { checkAuthWithOnlySelfStudentData } from '~~/server/utils/middleware'
 import UserRole from '~~/shared/types/role'
-import { getMostRelevantStatus } from '~~/shared/const/statusOrder'
 
 defineRouteMeta({
   openAPI: {
@@ -178,6 +177,8 @@ export default defineEventHandler(async (event) => {
       }
     }).then(contacts => contacts.map(c => c.DemarcheContact.idContact))
 
+    // TODO createMany
+
     // Add new contacts
     await Promise.all(
       body.contacts
@@ -218,7 +219,7 @@ export default defineEventHandler(async (event) => {
 
     const lastEventStatus = await ctx.demarcheEvenement.findMany({
       where: {
-        idRecherche: dossierId,
+        idRecherche: dossierId
       },
       select: {
         status: true
@@ -228,7 +229,7 @@ export default defineEventHandler(async (event) => {
       },
       take: 1
     }).then(events => events?.[0]?.status)
- 
+
     await ctx.rechercheStage.update({
       where: {
         idRecherche: dossierId

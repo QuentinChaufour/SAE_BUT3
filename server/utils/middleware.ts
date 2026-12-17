@@ -39,8 +39,6 @@ export async function checkAuthWithOnlySelfStudentData(event: H3Event, numEtu: s
   return session
 }
 
-// TODO voir généralisation avec Erwan
-
 /**
  * Vérifie si l'utilisateur est authentifié et si son rôle est autorisé. Assure à l'utilisateur de ne pouvoir accéder qu'à ses propres données.
  * @param event L'événement de la requête.

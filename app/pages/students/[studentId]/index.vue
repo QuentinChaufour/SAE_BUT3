@@ -80,13 +80,12 @@ const studentResponse = await useFetch<StudentWithInscription>(`/api/students/${
 
 const student = studentResponse.data.value
 
-if(!student) {
+if (!student) {
   throw createError({
     statusCode: 404,
     statusMessage: 'Student not found'
   })
 }
-
 </script>
 
 <template>

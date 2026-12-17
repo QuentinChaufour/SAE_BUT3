@@ -80,14 +80,13 @@ const querySchema = z.object({
 })
 
 export default defineEventHandler(async (event) => {
-
   await checkAuth(event, [UserRole.Teacher, UserRole.Secretary])
 
   const { numEtu } = await getValidatedRouterParams(event, routeSchema.parse)
   const { year, departementId } = await getValidatedQuery(event, querySchema.parse)
 
   const student = await prisma.etudiant.findUnique({
-    where:{
+    where: {
       numEtu,
       Inscription: {
         some: {
@@ -111,13 +110,13 @@ export default defineEventHandler(async (event) => {
           }
         },
         select: {
-         idInscription: true,
+          idInscription: true
         }
       }
     }
   })
 
-  if(!student) {
+  if (!student) {
     throw createError({
       statusCode: 404,
       statusMessage: `Student with numEtu ${numEtu} not found for year ${year} and departementId ${departementId}`
@@ -126,7 +125,7 @@ export default defineEventHandler(async (event) => {
 
   const idInscription = student.Inscription[0]?.idInscription
 
-  if(!idInscription) {
+  if (!idInscription) {
     throw createError({
       statusCode: 404,
       statusMessage: `Student with numEtu ${numEtu} has no valid inscription for year ${year} and departementId ${departementId}`

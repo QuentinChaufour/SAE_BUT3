@@ -14,9 +14,9 @@ import FileDetails from '~/components/dossier/FileDetails.vue'
 import { useDossierStore } from '~/stores/dossierStore'
 
 const props = defineProps<{
-  numEtu: string,
-  idDossier: number,
-  departementId: number,
+  numEtu: string
+  idDossier: number
+  departementId: number
   isreadOnly: boolean
 }>()
 
@@ -204,7 +204,6 @@ onMounted(async () => {
 </script>
 
 <template>
-
   <!-- Dossier loading -->
   <div v-if="!dossierStore.dossier">
     <div class="flex flex-col items-center justify-center min-h-screen min-w-full">
@@ -217,10 +216,10 @@ onMounted(async () => {
     </div>
   </div>
 
-  <div 
+  <div
     v-else
     class="flex flex-col w-full p-5 gap-4"
-  > 
+  >
     <div class="flex flex-col gap-1 justify-center items-center">
       <h1 class="text-2xl font-semibold text-highlighted">
         Mission : {{ dossierStore.dossier.titre }}

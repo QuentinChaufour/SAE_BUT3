@@ -1,17 +1,16 @@
-
 /**
  * Implementation du hash djb2 pour générer un entier à partir d'une chaîne de caractères.
- * 
+ *
  * @param str La chaîne de caractères à hasher.
  * @param mode Le mode de couleur ('dark' ou 'light') pour ajuster selon le thème de luminosité.
  * @returns number
  */
 function djb2(str: string) {
-  let hash = 5381;
+  let hash = 5381
   for (let i = 0; i < str.length; i++) {
-    hash = ((hash << 5) + hash) + str.charCodeAt(i);
+    hash = ((hash << 5) + hash) + str.charCodeAt(i)
   }
-  return hash >>> 0;
+  return hash >>> 0
 }
 
 /**

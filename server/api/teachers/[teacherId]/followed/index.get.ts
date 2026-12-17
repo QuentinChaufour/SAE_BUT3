@@ -4,7 +4,58 @@ import UserRole from '~~/shared/types/role'
 import { prisma } from '~~/server/utils/prisma'
 import { yearSchema } from '~~/shared/schemas/year'
 import { numPersonnelSchema } from '~~/shared/schemas/personnel'
-import { Etudiant } from '~~/generated/prisma/client'
+import type { Etudiant } from '~~/generated/prisma/client'
+
+defineRouteMeta({
+  openAPI: {
+    tags: ['teacher'],
+    description: 'Récupère les étudiants suivis par un enseignant pour une année donnée.',
+    parameters: [
+      {
+        name: 'teacherId',
+        in: 'path',
+        description: 'Le numéro d\'enseignant.',
+        required: true,
+        schema: { type: 'string' }
+      },
+      {
+        name: 'numEtu',
+        in: 'path',
+        description: 'Le numéro d\'étudiant.',
+        required: true,
+        schema: { type: 'string' }
+      }
+    ],
+    query: {
+      year: {
+        type: 'string',
+        description: 'Année de l\'inscription au format YYYY-YYYY'
+      }
+    },
+    responses: {
+      200: {
+        description: 'Les étudiants suivit  par l\'enseignant.',
+        content: {
+          'application/json': {
+            schema: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  numEtu: { type: 'string', description: 'Numéro étudiant' },
+                  nom: { type: 'string', description: 'Nom de l\'étudiant' },
+                  prenom: { type: 'string', description: 'Prénom de l\'étudiant' },
+                  email: { type: 'string', description: 'Email de l\'étudiant' }
+                }
+              }
+            }
+          }
+        }
+      },
+      403: { description: 'Forbidden' }
+    }
+  }
+})
 
 const routeSchema = z.object({
   teacherId: numPersonnelSchema
@@ -15,7 +66,6 @@ const querySchema = z.object({
 })
 
 export default defineEventHandler(async (event) => {
-
   const { teacherId } = routeSchema.parse(event.context.params)
   const { year } = querySchema.parse(getQuery(event))
 
@@ -29,7 +79,7 @@ export default defineEventHandler(async (event) => {
     select: {
       Etudiant: true
     }
-  }).then((results) => results.map((result) => result.Etudiant))
+  }).then(results => results.map(result => result.Etudiant))
 
   return followedStudents
 })

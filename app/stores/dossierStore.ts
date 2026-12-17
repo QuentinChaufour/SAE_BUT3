@@ -60,7 +60,7 @@ export const useDossierStore = defineStore('dossier', {
      * @param state the store State
      * @returns The ID of the current dossier, or null if no dossier is selected.
      */
-    getDossierId: state => state.dossier?.idRecherche,
+    getDossierId: state => state.dossier?.idRecherche
   },
 
   actions: {
@@ -108,7 +108,7 @@ export const useDossierStore = defineStore('dossier', {
 
       this.contacts = await this.fetchContacts(numEtu)
     },
-    refreshDossierStatus(){
+    refreshDossierStatus() {
       if (!this.dossier || !(this.events.length > 1)) return
 
       const lastEvent = this.events.reduce((latest, current) => {
@@ -269,7 +269,6 @@ export const useDossierStore = defineStore('dossier', {
         this.events = this.events.filter(e => e.idDemarche !== event.idDemarche)
         this.contacts = await this.fetchContacts(numEtu)
         this.refreshDossierStatus()
-        
       } catch (error) {
         console.error('Error deleting event:', error)
         throw error

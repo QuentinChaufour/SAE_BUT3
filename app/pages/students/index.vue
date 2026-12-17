@@ -12,7 +12,7 @@ const personnelStore = useConnectedPersonnelStore()
 const session = useUserSession()
 
 const year = computed(() => {
-  if(!personnelStore.getCurrentYear) {
+  if (!personnelStore.getCurrentYear) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Missing current year'
@@ -23,7 +23,7 @@ const year = computed(() => {
 
 const departementId = computed(() => {
   const selectedDepartment = personnelStore.getSelectedDepartment
-  if(!selectedDepartment || !selectedDepartment.departement.id) {
+  if (!selectedDepartment || !selectedDepartment.departement.id) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Missing selected department'
@@ -45,11 +45,11 @@ const departementId = computed(() => {
 
     <template #body>
       <div>
-        <StudentSummaryList 
+        <StudentSummaryList
           :year="year"
-          :departementId="departementId"
-          hasFavorites
-          :teacherId="session.user.value?.numId as string"
+          :departement-id="departementId"
+          has-favorites
+          :teacher-id="session.user.value?.numId as string"
         />
       </div>
     </template>

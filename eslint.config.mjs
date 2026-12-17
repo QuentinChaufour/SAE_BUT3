@@ -5,7 +5,7 @@ import betterTailwindcss from 'eslint-plugin-better-tailwindcss'
 import { getDefaultAttributes } from 'eslint-plugin-better-tailwindcss/api/defaults'
 
 export default withNuxt(
-  globalIgnores(['generated/**']),
+  globalIgnores(['generated/**', '.github/**']),
   betterTailwindcss.configs['correctness-error'],
   {
     settings: {

@@ -15,7 +15,7 @@ const studentStore = useConnectedStudentStore()
 
 const departementId = studentStore.getSelectedPromotion?.formation.idDepartement
 
-if(!departementId) {
+if (!departementId) {
   throw createError({
     statusCode: 404,
     statusMessage: 'Le département de la formation sélectionnée est introuvable.'
@@ -24,7 +24,7 @@ if(!departementId) {
 
 const numEtu = session.user.value?.numId
 
-if(!numEtu) {
+if (!numEtu) {
   throw createError({
     statusCode: 401,
     statusMessage: 'Utilisateur non authentifié pour accéder au dossier.'

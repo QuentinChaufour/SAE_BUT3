@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { H3Event } from 'h3'
 
 import { prisma } from '~~/server/utils/prisma'
-import UserRole from '~~/shared/types/role'
 import { Recherche_Stage_Status } from '~~/generated/prisma/enums'
 
 vi.mock('~~/server/utils/prisma', () => ({
@@ -17,6 +16,7 @@ vi.mock('~~/server/utils/middleware', () => ({
   checkAuth: vi.fn()
 }))
 
+vi.stubGlobal('defineRouteMeta', () => {})
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
 vi.stubGlobal(
   'getValidatedQuery',

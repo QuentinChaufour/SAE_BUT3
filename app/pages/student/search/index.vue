@@ -10,7 +10,6 @@ definePageMeta({
   middleware: ['auth', 'role'],
   role: UserRole.Student
 })
-
 </script>
 
 <template>
