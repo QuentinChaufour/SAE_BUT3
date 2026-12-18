@@ -25,7 +25,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const colorMode = useColorMode()
 
-const { data: students } = await useFetch<StudentInfo[]>('/api/students/searches/summary', {
+const { data: students, refresh } = await useFetch<StudentInfo[]>('/api/students/searches/summary', {
   method: 'GET',
   query: {
     year: props.year,
@@ -197,6 +197,10 @@ async function deleteStudentFromFavorite(student: StudentInfo) {
 
   pinnedStudents.value = pinnedStudents.value.filter(s => s.numEtu !== student.numEtu)
 }
+
+defineExpose({
+  refreshStudents: refresh
+})
 </script>
 
 <template>

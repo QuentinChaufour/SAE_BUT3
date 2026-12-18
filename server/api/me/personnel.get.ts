@@ -90,7 +90,8 @@ async function getPersonnelsDepartments(numPersonnel: string): Promise<Departmen
 async function getTeachersDepartments(numPersonnel: string): Promise<DepartmentData[]> {
   const teachersDepartments = await prisma.anneeEnseignant.findMany({
     where: { numEnseignant: numPersonnel },
-    select: { Departement: { select: { idDepartement: true, nom: true, anneeActuelle: true } } }
+    select: { Departement: { select: { idDepartement: true, nom: true, anneeActuelle: true } } },
+    distinct: ['idDepartement']
   })
   return teachersDepartments
 }

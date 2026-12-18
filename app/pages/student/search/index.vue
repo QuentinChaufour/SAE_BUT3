@@ -10,6 +10,12 @@ definePageMeta({
   middleware: ['auth', 'role'],
   role: UserRole.Student
 })
+
+function toDossier(search: RechercheStageWithEntreprise) {
+  console.log('toDossier', search)
+  navigateTo(`/student/dossier/${search.idRecherche}`)
+}
+
 </script>
 
 <template>
@@ -31,7 +37,8 @@ definePageMeta({
         :num-etu="session.user.value!.numId"
         :id-inscription="store.getSelectedPromotion!.idInscription"
         :read-only="store.isreadOnlyYear"
-        @edit="(search) => navigateTo(`/student/dossier/${search.idRecherche}`)"
+        @selected="(search) => toDossier(search)"
+        @edit="(search) => toDossier(search)"
       />
     </template>
   </UDashboardPanel>

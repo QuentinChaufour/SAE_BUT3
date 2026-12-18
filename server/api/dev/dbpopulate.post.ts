@@ -325,7 +325,7 @@ async function createInscriptions(formations: Formation[], etudiants: Etudiant[]
             })
       }
 
-      if (annee === ANNEE) result.push(inscription)
+      result.push(inscription)
     }
   }
   return result
