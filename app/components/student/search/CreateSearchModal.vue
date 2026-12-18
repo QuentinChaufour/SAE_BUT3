@@ -6,7 +6,7 @@ import type { RechercheStage } from '~~/generated/prisma/client.ts'
 import type { RechercheStageUncheckedCreateInput } from '~~/generated/prisma/models'
 
 import { studentSearchFields } from '~~/shared/schemas/student-search'
-import dossierTagSelections from '~/components/dossier/DossierTagSelection.vue'
+import DossierTagSelection from '~/components/dossier/DossierTagSelection.vue'
 
 type Schema = z.output<typeof studentSearchFields>
 
@@ -114,6 +114,7 @@ async function onSubmit(_event: FormSubmitEvent<Schema>) {
         <UFormField
           label="Entreprise"
           name="entreprise"
+          required
         >
           <SelectCompanyInput
             v-model:id-entreprise="state.idEntreprise"
@@ -124,6 +125,7 @@ async function onSubmit(_event: FormSubmitEvent<Schema>) {
         <UFormField
           label="Mission"
           name="titre"
+          required
         >
           <UInput
             v-model="state.titre"
@@ -150,7 +152,7 @@ async function onSubmit(_event: FormSubmitEvent<Schema>) {
           name="tags"
           class="w-full"
         >
-          <dossierTagSelections
+          <DossierTagSelection
             v-model:tags="state.tags"
             :id-departement="useConnectedStudentStore().getSelectedPromotion?.formation.idDepartement ?? null"
             class="w-full"

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { useConnectedPersonnelStore } from '~/stores/connectedPersonnel'
-import StudentSummaryList from '~/components/student/StudentSummaryList.vue'
 import UserRole from '~~/shared/types/role'
+import StudentSummaryList from '~/components/student/StudentSummaryList.vue'
+import ImportStudentsModal from '~/components/students/ImportStudentsModal.vue'
+import AddStudentModal from '~/components/students/AddStudentModal.vue'
 
 definePageMeta({
   middleware: ['auth', 'role'],
@@ -31,6 +33,19 @@ const departementId = computed(() => {
   }
   return selectedDepartment.departement.id
 })
+
+const isOpenImportStudentsModal = ref(false)
+const isOpenAddStudentModal = ref(false)
+
+const dropdownItems = [
+  {
+    label: 'Créer un étudiant',
+    icon: 'i-lucide-user-plus',
+    onClick: () => {
+      isOpenAddStudentModal.value = true
+    }
+  }
+]
 </script>
 
 <template>
@@ -39,6 +54,34 @@ const departementId = computed(() => {
       <UDashboardNavbar :title="'Etudiants du département ' + personnelStore.getSelectedDepartment?.departement.nom">
         <template #leading>
           <UDashboardSidebarCollapse />
+        </template>
+
+        <template #right>
+          <UFieldGroup>
+            <UButton
+              icon="i-heroicons-plus"
+              label="Importer"
+              color="primary"
+              variant="solid"
+              @click="isOpenImportStudentsModal = true"
+            />
+
+            <UDropdownMenu :items="dropdownItems">
+              <UButton
+                color="primary"
+                variant="soft"
+                icon="i-heroicons-chevron-down"
+              />
+            </UDropdownMenu>
+          </UFieldGroup>
+
+          <ImportStudentsModal
+            v-model:open="isOpenImportStudentsModal"
+          />
+
+          <AddStudentModal
+            v-model:open="isOpenAddStudentModal"
+          />
         </template>
       </UDashboardNavbar>
     </template>

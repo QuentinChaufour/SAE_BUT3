@@ -16,10 +16,6 @@ type ApiClassData = {
   alternance: boolean
 }
 
-type ClassData = Omit<ApiClassData, 'name'> & {
-  name: string
-}
-
 type ApiSoutenanceData = {
   name: string | null
   alternance: boolean
@@ -27,34 +23,32 @@ type ApiSoutenanceData = {
   soutenances: number
 }
 
-const classes = ref<ClassData[]>([])
-const soutenances = ref<ApiSoutenanceData[]>([])
-
-async function load(departement: number) {
-  const data = await $fetch<ApiClassData[]>('/api/classes/summary/stages', {
-    query: { idDepartement: departement }
-  })
-
-  classes.value = data.map(classData => ({
-    ...classData,
-    name: classData.name ?? 'Formation sans nom'
-  }))
-
-  const data2 = await $fetch<ApiSoutenanceData[]>('/api/classes/summary/soutenances', {
-    query: { idDepartement: departement }
-  })
-
-  soutenances.value = data2.map(soutenanceData => ({
-    ...soutenanceData,
-    name: soutenanceData.name ?? 'Formation sans nom'
-  }))
-}
-
 const store = useConnectedPersonnelStore()
-const departementId = store.getSelectedDepartment!.departement.id
+const idDepartement = store.getSelectedDepartment!.departement.id
 const currentYear = store.getCurrentYear!
 
-await load(departementId)
+const classesFetch = useLazyFetch<ApiClassData[]>('/api/classes/summary/stages', {
+  query: { idDepartement, currentYear }
+})
+const soutenancesFetch = useLazyFetch<ApiSoutenanceData[]>('/api/classes/summary/soutenances', {
+  query: { idDepartement, currentYear }
+})
+
+const [
+  { data: apiClasses, pending: classesPending },
+  { data: apiSoutenances, pending: soutenancesPending }
+] = await Promise.all([classesFetch, soutenancesFetch])
+
+const pending = computed(() => classesPending.value || soutenancesPending.value)
+
+const classes = computed(() => apiClasses.value?.map(classData => ({
+  ...classData,
+  name: classData.name ?? 'Formation sans nom'
+})))
+const soutenances = computed(() => apiSoutenances.value?.map(soutenanceData => ({
+  ...soutenanceData,
+  name: soutenanceData.name ?? 'Formation sans nom'
+})))
 </script>
 
 <template>
@@ -66,55 +60,65 @@ await load(departementId)
         </template>
       </UDashboardNavbar>
     </template>
+
     <template #body>
-      <UCard
-        variant="outline"
-        class="m-0 sm:m-3 md:m-4 shadow-md min-h-38 h-auto shrink-0"
-        :ui="{ body: 'sm:pt-2 md:p-4 md:pb-1 sm:p-2' }"
+      <div
+        v-if="pending"
+        role="status"
+        aria-live="polite"
       >
-        <p>Étudiants</p>
-        <div class="md:flex">
-          <ClassCard
-            v-for="item in classes"
-            :key="item.name"
-            :class-name="item.name ?? 'Formation sans nom'"
-            :alternance="item.alternance"
-            :nb-etudiants="item.etudiants"
-            :nb-stages="item.stages"
-            class="mt-2"
-          />
-        </div>
-      </UCard>
+        <p>Chargement du tableau de bord...</p>
+      </div>
 
-      <UCard
-        variant="outline"
-        class="m-0 sm:m-3 md:m-4 shadow-md min-h-38 h-auto shrink-0"
-        :ui="{ body: 'sm:pt-2 md:p-4 md:pb-1 sm:p-2' }"
-      >
-        <p>Soutenances</p>
-        <div class="md:flex">
-          <SoutenanceCard
-            v-for="item in soutenances"
-            :key="item.name ?? 'Formation sans nom'"
-            :class-name="item.name ?? 'Formation sans nom'"
-            :alternance="item.alternance"
-            :stages="item.stages"
-            :soutenances="item.soutenances"
-          />
-        </div>
-      </UCard>
+      <template v-else>
+        <UCard
+          variant="outline"
+          class="m-0 sm:m-3 md:m-4 shadow-md min-h-38 h-auto shrink-0"
+          :ui="{ body: 'sm:pt-2 md:p-4 md:pb-1 sm:p-2' }"
+        >
+          <p>Étudiants</p>
+          <div class="md:flex">
+            <ClassCard
+              v-for="item in classes"
+              :key="item.name"
+              :class-name="item.name"
+              :alternance="item.alternance"
+              :nb-etudiants="item.etudiants"
+              :nb-stages="item.stages"
+              class="mt-2"
+            />
+          </div>
+        </UCard>
 
-      <UCard
-        variant="outline"
-        class="m-0 sm:m-3 md:m-4 shadow-md overflow-visible"
-        :ui="{ body: 'sm:pt-1 sm:pb-1' }"
-      >
-        <!-- <UTable sticky :data="enseignants" :columns="columns" class="max-h-100 overflow-auto whitespace-pre-line" /> -->
-        <TableSoutenances
-          :departement-id="departementId"
-          :current-year="currentYear"
-        />
-      </UCard>
+        <UCard
+          variant="outline"
+          class="m-0 sm:m-3 md:m-4 shadow-md min-h-38 h-auto shrink-0"
+          :ui="{ body: 'sm:pt-2 md:p-4 md:pb-1 sm:p-2' }"
+        >
+          <p>Soutenances</p>
+          <div class="md:flex">
+            <SoutenanceCard
+              v-for="item in soutenances"
+              :key="item.name"
+              :class-name="item.name"
+              :alternance="item.alternance"
+              :stages="item.stages"
+              :soutenances="item.soutenances"
+            />
+          </div>
+        </UCard>
+
+        <UCard
+          variant="outline"
+          class="m-0 sm:m-3 md:m-4 shadow-md overflow-visible"
+          :ui="{ body: 'sm:pt-1 sm:pb-1' }"
+        >
+          <TableSoutenances
+            :departement-id="idDepartement"
+            :current-year="currentYear"
+          />
+        </UCard>
+      </template>
     </template>
   </UDashboardPanel>
 </template>

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { prisma } from '~~/server/utils/prisma'
-import { checkAuth } from '~~/server/utils/middleware'
+import { checkAuthWithDepartmentsCheck } from '~~/server/utils/middleware'
 import { yearSchema } from '~~/shared/schemas/year'
 import UserRole from '~~/shared/types/role'
 
@@ -9,10 +9,53 @@ const querySchema = z.object({
   year: yearSchema
 })
 
-export default defineEventHandler(async (event) => {
-  await checkAuth(event, [UserRole.Secretary, UserRole.Teacher])
+defineRouteMeta({
+  openAPI: {
+    tags: ['teachers'],
+    description: 'Lister les quotas de tutorat des enseignants d’un département pour une année universitaire.',
+    parameters: [
+      {
+        name: 'idDepartement',
+        in: 'query',
+        description: 'Identifiant du département.',
+        required: true,
+        schema: { type: 'integer', minimum: 1 }
+      },
+      {
+        name: 'year',
+        in: 'query',
+        description: 'Année universitaire au format YYYY-YYYY, avec deux années consécutives.',
+        required: true,
+        schema: { type: 'string', example: '2026-2027' }
+      }
+    ],
+    responses: {
+      200: {
+        description: 'Les quotas et le nombre de stages attribués, regroupés par enseignant.',
+        content: {
+          'application/json': {
+            schema: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  Nom: { type: 'string' }
+                },
+                additionalProperties: { type: 'string' }
+              }
+            }
+          }
+        }
+      },
+      400: { description: 'Identifiant du département ou année universitaire invalide.' },
+      403: { description: 'Forbidden' }
+    }
+  }
+})
 
+export default defineEventHandler(async (event) => {
   const query = await getValidatedQuery(event, querySchema.parse)
+  await checkAuthWithDepartmentsCheck(event, query.idDepartement, [UserRole.Secretary, UserRole.Teacher])
 
   const idDepartement = Number(query.idDepartement)
   const annee = query.year

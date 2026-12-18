@@ -10,7 +10,7 @@ const props = defineProps<{
   readOnly?: boolean
 }>()
 
-const { data: quotas } = await useFetch<QuotaRow[]>('/api/teachers/list-quotas', {
+const { data: quotas } = await useLazyFetch<QuotaRow[]>('/api/teachers/list-quotas', {
   query: { idDepartement: props.departementId, year: props.currentYear }
 })
 

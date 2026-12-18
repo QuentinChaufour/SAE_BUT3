@@ -131,7 +131,7 @@ onMounted(async () => {
     v-model:tags="dossierTags"
     :option-tags="optionTags.map(tag => tag.nomTag)"
     :disabled="disabled || readOnly"
-    placeholder="Ajouter un domaine"
+    placeholder="Sélectionner des domaines"
     @updated-tags="updateDossierTags"
   />
 </template>

@@ -1,23 +1,69 @@
 import { prisma } from '~~/server/utils/prisma'
+import UserRole from '~~/shared/types/role'
+import { checkAuthWithDepartmentsCheck } from '~~/server/utils/middleware'
+import { departementIdSchema } from '~~/shared/schemas/departement'
+import z from 'zod'
+import { yearSchema } from '~~/shared/schemas/year'
+
+const querySchema = z.object({
+  idDepartement: departementIdSchema,
+  currentYear: yearSchema
+})
+
+defineRouteMeta({
+  openAPI: {
+    tags: ['classes'],
+    description: 'Obtenir, pour chaque formation du département, le nombre de stages et de soutenances de l’année universitaire courante.',
+    parameters: [
+      {
+        name: 'idDepartement',
+        in: 'query',
+        description: 'Identifiant entier du département.',
+        required: true,
+        schema: { type: 'integer' }
+      },
+      {
+        name: 'currentYear',
+        in: 'query',
+        description: 'Année universitaire courante (exemple : 2026-2027).',
+        required: true,
+        schema: { type: 'string' }
+      }
+    ],
+    responses: {
+      200: {
+        description: 'Résumé des stages et soutenances, regroupé par formation.',
+        content: {
+          'application/json': {
+            schema: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  name: { type: 'string' },
+                  alternance: { type: 'boolean' },
+                  stages: { type: 'integer' },
+                  soutenances: { type: 'integer' }
+                }
+              }
+            }
+          }
+        }
+      },
+      400: { description: 'Invalid query parameters.' }
+    }
+  }
+})
 
 export default defineEventHandler(async (event) => {
-  const query = getQuery(event)
-  const idDepartement = Number(query.idDepartement)
+  const query = await getValidatedQuery(event, querySchema.parse)
+  await checkAuthWithDepartmentsCheck(event, query.idDepartement, [UserRole.Secretary, UserRole.Teacher])
 
-  if (!Number.isInteger(idDepartement)) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'idDepartement doit être un entier'
-    })
-  }
-
-  const currentYear: string = '2026-2027' // TODO (manuel): attribution dynamique de l'année en cours
+  const currentYear = query.currentYear
 
   const [formations, stages, soutenances] = await prisma.$transaction([
     prisma.formation.findMany({
-      where: {
-        idDepartement
-      },
+      where: { idDepartement: query.idDepartement },
       select: {
         nomFormation: true,
         alternance: true,
@@ -37,9 +83,7 @@ export default defineEventHandler(async (event) => {
           is: {
             annee: currentYear,
             Formation: {
-              is: {
-                idDepartement
-              }
+              is: { idDepartement: query.idDepartement }
             }
           }
         }
@@ -65,7 +109,7 @@ export default defineEventHandler(async (event) => {
                     annee: currentYear,
                     Formation: {
                       is: {
-                        idDepartement
+                        idDepartement: query.idDepartement
                       }
                     }
                   }

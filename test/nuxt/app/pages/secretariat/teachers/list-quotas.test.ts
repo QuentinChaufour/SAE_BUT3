@@ -12,6 +12,7 @@ vi.mock('~~/server/utils/prisma', () => ({
   }
 }))
 
+vi.stubGlobal('defineRouteMeta', () => {})
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
 vi.stubGlobal(
   'getValidatedQuery',
@@ -22,7 +23,7 @@ vi.stubGlobal(
 )
 
 vi.mock('~~/server/utils/middleware', () => ({
-  checkAuth: vi.fn()
+  checkAuthWithDepartmentsCheck: vi.fn()
 }))
 
 describe('GET /api/teachers/list-quotas', () => {

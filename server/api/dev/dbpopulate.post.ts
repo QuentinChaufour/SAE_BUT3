@@ -11,6 +11,7 @@ import {
   type RechercheStage,
   type DepartementTag,
   type Stage,
+  type DemarcheContact,
   Personnel_Role,
   Recherche_Stage_Status,
   Demarche_Source
@@ -875,18 +876,26 @@ async function createDemarches(recherches: RechercheStage[]) {
   ]
 
   const contacts = [
-    { idContact: 1, nom: 'Roux', prenom: 'Nicolas', fonction: 'Gérant', email: 'contact@entreprise.fr', telephone: '0607080910', idRecherche: recherches[0]!.idRecherche },
-    { idContact: 2, nom: 'Dubois', prenom: 'Marie', fonction: 'Responsable RH', email: 'rh@entreprise.fr', telephone: '0607080911', idRecherche: recherches[1]!.idRecherche },
-    { idContact: 3, nom: 'Martin', prenom: 'Pierre', fonction: 'Directeur', email: 'directeur@entreprise.fr', telephone: '0607080912', idRecherche: recherches[2]!.idRecherche }
+    { nom: 'Roux', prenom: 'Nicolas', fonction: 'Gérant', email: 'contact@entreprise.fr', telephone: '0607080910', idRecherche: recherches[0]!.idRecherche },
+    { nom: 'Dubois', prenom: 'Marie', fonction: 'Responsable RH', email: 'rh@entreprise.fr', telephone: '0607080911', idRecherche: recherches[1]!.idRecherche },
+    { nom: 'Martin', prenom: 'Pierre', fonction: 'Directeur', email: 'directeur@entreprise.fr', telephone: '0607080912', idRecherche: recherches[2]!.idRecherche }
   ]
 
+  const createdContacts: DemarcheContact[] = []
   for (const contact of contacts) {
-    await ensure(
-      () => prisma.demarcheContact.findFirst({ where: { idContact: contact.idContact } }),
+    const createdContact = await ensure(
+      () => prisma.demarcheContact.findFirst({
+        where: {
+          nom: contact.nom,
+          email: contact.email,
+          idRecherche: contact.idRecherche
+        }
+      }),
       () => prisma.demarcheContact.create({
         data: contact
       })
     )
+    createdContacts.push(createdContact)
   }
 
   for (const [index, item] of evenements.entries()) {
@@ -895,7 +904,7 @@ async function createDemarches(recherches: RechercheStage[]) {
       () => prisma.demarcheEvenement.create({ data: item })
     )
 
-    const data = { idDemarche: evenement.idDemarche, idContact: contacts[index]!.idContact }
+    const data = { idDemarche: evenement.idDemarche, idContact: createdContacts[index]!.idContact }
     await prisma.demarcheRechercheContact.upsert({
       where: { idDemarche_idContact: data },
       create: data,

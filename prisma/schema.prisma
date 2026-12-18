@@ -42,14 +42,15 @@ model Appartenir {
 
 /// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
 model Auth {
-  login         String      @id @db.VarChar
-  password      String      @db.VarChar
-  numPersonnel  String?     @unique @db.VarChar
-  numEnseignant String?     @unique @db.VarChar
-  numEtu        String?     @unique @db.VarChar
-  Enseignant    Enseignant? @relation(fields: [numEnseignant], references: [numEnseignant], onDelete: NoAction, onUpdate: NoAction)
-  Etudiant      Etudiant?   @relation(fields: [numEtu], references: [numEtu], onDelete: NoAction, onUpdate: NoAction)
-  Personnel     Personnel?  @relation(fields: [numPersonnel], references: [numPersonnel], onDelete: NoAction, onUpdate: NoAction)
+  login                      String      @id @db.VarChar
+  password                   String      @db.VarChar
+  numPersonnel               String?     @unique @db.VarChar
+  numEnseignant              String?     @unique @db.VarChar
+  numEtu                     String?     @unique @db.VarChar
+  resetPasswordProchainLogin Boolean     @default(true)
+  Enseignant                 Enseignant? @relation(fields: [numEnseignant], references: [numEnseignant], onDelete: NoAction, onUpdate: NoAction)
+  Etudiant                   Etudiant?   @relation(fields: [numEtu], references: [numEtu], onDelete: NoAction, onUpdate: NoAction)
+  Personnel                  Personnel?  @relation(fields: [numPersonnel], references: [numPersonnel], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model DemarcheContact {
@@ -105,7 +106,7 @@ model DepartementTag {
   idTag                   Int                       @id @default(autoincrement())
   nomTag                  String                    @db.VarChar
   idDepartement           Int
-  Departement             Departement               @relation(fields: [idDepartement], references: [idDepartement], onDelete: NoAction, onUpdate: NoAction)
+  Departement             Departement               @relation(fields: [idDepartement], references: [idDepartement], onDelete: Cascade, onUpdate: NoAction)
   DepartementTagRecherche DepartementTagRecherche[]
 
   @@unique([nomTag, idDepartement], map: "DEPARTEMENT_TAG_nomTag_idDepartement_idx")
@@ -116,7 +117,7 @@ model DepartementTagRecherche {
   idRecherche    Int
   idTag          Int
   RechercheStage RechercheStage @relation(fields: [idRecherche], references: [idRecherche], onDelete: Cascade, onUpdate: NoAction)
-  DepartementTag DepartementTag @relation(fields: [idTag], references: [idTag], onDelete: NoAction, onUpdate: NoAction)
+  DepartementTag DepartementTag @relation(fields: [idTag], references: [idTag], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([idRecherche, idTag])
 }
@@ -196,7 +197,7 @@ model Inscription {
   numEtu             String             @db.VarChar
   idFormation        Int
   annee              String             @db.VarChar
-  dateInscription    DateTime           @db.Date
+  dateInscription    DateTime           @default(now()) @db.Date
   dateDepart         DateTime?          @db.Date
   AnneeUniversitaire AnneeUniversitaire @relation(fields: [annee], references: [annee], onDelete: NoAction, onUpdate: NoAction)
   Formation          Formation          @relation(fields: [idFormation], references: [idFormation], onDelete: NoAction, onUpdate: NoAction)
@@ -220,10 +221,10 @@ model LienPj {
 }
 
 model Personnel {
-  numPersonnel String          @id @db.VarChar
-  nom          String          @db.VarChar
-  prenom       String          @db.VarChar
-  email        String?         @db.VarChar
+  numPersonnel String         @id @db.VarChar
+  nom          String         @db.VarChar
+  prenom       String         @db.VarChar
+  email        String?        @db.VarChar
   role         Personnel_Role
   Appartenir   Appartenir[]
   Auth         Auth?
@@ -231,8 +232,8 @@ model Personnel {
 
 model PieceJointe {
   idPieceJointe Int      @id @default(autoincrement())
-  nom           String  @db.VarChar
-  chemin        String  @db.VarChar
+  nom           String   @db.VarChar
+  chemin        String   @db.VarChar
   type          String?  @db.VarChar
   taille        Int?
   LienPj        LienPj[]

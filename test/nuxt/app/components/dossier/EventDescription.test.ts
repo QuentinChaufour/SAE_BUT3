@@ -210,7 +210,7 @@ describe('EventDescription', () => {
       creation: true,
       dossierId: 12
     })
-    const contactMenu = wrapper.findComponent(UInputMenu)
+    const contactMenu = wrapper.findComponent({ name: 'UInputMenu' })
 
     await vi.waitFor(() => expect(mocks.fetchContacts).toHaveBeenCalledWith('o123456789'))
     await contactMenu.vm.$emit('update:modelValue', { value: contact.idContact, label: 'Jean Dupont' })
@@ -232,7 +232,7 @@ describe('EventDescription', () => {
       dossierId: 12
     })
 
-    await wrapper.findComponent(UInputMenu).vm.$emit('update:modelValue', {
+    await wrapper.findComponent({ name: 'UInputMenu' }).vm.$emit('update:modelValue', {
       value: 999,
       label: 'Unknown'
     })
@@ -249,7 +249,7 @@ describe('EventDescription', () => {
       creation: true,
       dossierId: 12
     })
-    const contactMenu = wrapper.findComponent(UInputMenu)
+    const contactMenu = wrapper.findComponent({ name: 'UInputMenu' })
 
     await contactMenu.vm.$emit('create')
     expect(wrapper.findComponent(ContactForm).exists()).toBe(true)

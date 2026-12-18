@@ -2,20 +2,20 @@ import type { H3Event } from 'h3'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
-  findManyStage: vi.fn(),
-  countStage: vi.fn()
+  findManyStudent: vi.fn(),
+  checkAuthWithDepartmentsCheck: vi.fn()
 }))
 
 vi.mock('~~/server/utils/prisma', () => ({
   prisma: {
-    stage: {
-      findMany: mocks.findManyStage,
-      count: mocks.countStage
+    etudiant: {
+      findMany: mocks.findManyStudent
     }
   }
 }))
 
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
+vi.stubGlobal('defineRouteMeta', () => {})
 vi.stubGlobal(
   'createError',
   (error: { statusCode: number, statusMessage: string }) =>
@@ -23,7 +23,7 @@ vi.stubGlobal(
 )
 
 vi.mock('~~/server/utils/middleware', () => ({
-  checkAuth: vi.fn()
+  checkAuthWithDepartmentsCheck: mocks.checkAuthWithDepartmentsCheck
 }))
 
 vi.stubGlobal(
@@ -31,20 +31,40 @@ vi.stubGlobal(
   async (
     event: H3Event,
     parse: (query: unknown) => unknown
-  ) => parse(event.context.query)
+  ) => parse(event.context.query ?? {})
 )
 
-const baseQuery = {
-  year: '2025-2026',
-  idDepartement: '7'
+const students = [
+  { numEtu: 'o12345678', nom: 'Dupont', prenom: 'Jean', email: 'jean@example.test' },
+  { numEtu: 'o87654321', nom: 'Martin', prenom: 'Claire', email: null }
+]
+
+const baseArgs = {
+  where: {
+    Inscription: {
+      some: {
+        Formation: { idDepartement: 7 }
+      }
+    }
+  },
+  select: {
+    numEtu: true,
+    nom: true,
+    prenom: true,
+    email: true
+  },
+  take: 10,
+  orderBy: { numEtu: 'asc' }
 }
 
-function createEvent(query: Record<string, unknown> = baseQuery): H3Event {
+function createEvent(query: Record<string, unknown> = { department_id: '7' }): H3Event {
   return { context: { query } } as unknown as H3Event
 }
 
+let handler: typeof import('~~/server/api/students/index.get')['default']
+
 describe('GET /api/students/stages', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks()
     mocks.findManyStage.mockResolvedValue([
       { idStage: 1, numEtu: 'E001' },
@@ -54,34 +74,29 @@ describe('GET /api/students/stages', () => {
   })
 
   it('charge la première page avec les relations nécessaires', async () => {
-    const handler = (await import('~~/server/api/students/stages/index.get')).default
+    const handler = (await import('~~/server/api/students/index.get')).default
 
-    await expect(handler(createEvent({ ...baseQuery, page: '1' }))).resolves.toEqual({
-      listStage: [
-        { idStage: 1, numEtu: 'E001' },
-        { idStage: 2, numEtu: 'E002' }
-      ],
-      total: 42
-    })
+  it('returns students in numerical order', async () => {
+    await expect(handler(createEvent())).resolves.toEqual(students)
+    expect(mocks.findManyStudent).toHaveBeenCalledWith(baseArgs)
+  })
 
-    expect(mocks.findManyStage).toHaveBeenCalledWith(expect.objectContaining({
-      skip: 0,
-      take: 20,
-      include: {
-        TuteurEntreprise: {
-          include: { Entreprise: true }
-        },
-        Enseignant: true,
+  it('filters students by department', async () => {
+    await handler(createEvent({ department_id: '7' }))
+    expect(mocks.findManyStudent).toHaveBeenCalledWith({
+      ...baseArgs,
+      where: {
         Inscription: {
-          include: { Etudiant: true }
+          some: {
+            Formation: { idDepartement: 7 }
+          }
         }
       }
-    }))
-    expect(mocks.countStage).toHaveBeenCalledOnce()
+    })
   })
 
   it('charge la deuxième page à partir du vingt-et-unième stage', async () => {
-    const handler = (await import('~~/server/api/students/stages/index.get')).default
+    const handler = (await import('~~/server/api/students/index.get')).default
 
     await handler(createEvent({ ...baseQuery, page: '2' }))
 
@@ -92,7 +107,7 @@ describe('GET /api/students/stages', () => {
   })
 
   it('utilise la page 1 lorsque le paramètre page est absent', async () => {
-    const handler = (await import('~~/server/api/students/stages/index.get')).default
+    const handler = (await import('~~/server/api/students/index.get')).default
 
     await handler(createEvent())
 
@@ -106,7 +121,7 @@ describe('GET /api/students/stages', () => {
     mocks.findManyStage.mockResolvedValue([])
     mocks.countStage.mockResolvedValue(0)
 
-    const handler = (await import('~~/server/api/students/stages/index.get')).default
+    const handler = (await import('~~/server/api/students/index.get')).default
 
     await expect(handler(createEvent({ ...baseQuery, page: '1' }))).resolves.toEqual({
       listStage: [],
@@ -118,7 +133,7 @@ describe('GET /api/students/stages', () => {
     mocks.findManyStage.mockResolvedValue([{ idStage: 1, numEtu: 'E001' }])
     mocks.countStage.mockResolvedValue(21)
 
-    const handler = (await import('~~/server/api/students/stages/index.get')).default
+    const handler = (await import('~~/server/api/students/index.get')).default
 
     await expect(handler(createEvent({ ...baseQuery, page: '1' }))).resolves.toEqual({
       listStage: [{ idStage: 1, numEtu: 'E001' }],

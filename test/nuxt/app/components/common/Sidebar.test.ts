@@ -61,6 +61,7 @@ describe('Sidebar', () => {
     expect(wrapper.text()).toContain('Étudiants')
     expect(wrapper.text()).toContain('Soutenances')
     expect(wrapper.text()).toContain('Enseignants')
+    expect(wrapper.text()).toContain('Domaines')
 
     const navLinks = wrapper.findAll('a')
     const hrefs = navLinks.map(link => link.attributes('href'))
@@ -69,6 +70,7 @@ describe('Sidebar', () => {
     expect(hrefs).toContain('/students/')
     expect(hrefs).toContain('/soutenances/generate/')
     expect(hrefs).toContain('/teachers/')
+    expect(hrefs).toContain('/tags/')
     expect(hrefs).not.toContain('/student/search/')
   })
 
