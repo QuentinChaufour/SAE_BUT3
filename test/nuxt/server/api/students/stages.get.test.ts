@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
   findManyStage: vi.fn(),
-  countStage: vi.fn()
+  countStage: vi.fn(),
+  checkAuthWithDepartmentsCheck: vi.fn()
 }))
 
 vi.mock('~~/server/utils/prisma', () => ({
@@ -24,7 +25,7 @@ vi.stubGlobal(
 )
 
 vi.mock('~~/server/utils/middleware', () => ({
-  checkAuth: vi.fn()
+  checkAuthWithDepartmentsCheck: mocks.checkAuthWithDepartmentsCheck
 }))
 
 vi.stubGlobal(

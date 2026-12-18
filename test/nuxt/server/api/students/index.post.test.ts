@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import UserRole from '~~/shared/types/role'
 
 const mocks = vi.hoisted(() => ({
-  checkAuth: vi.fn(),
+  checkAuthWithDepartmentsCheck: vi.fn(),
   findFormation: vi.fn(),
   countEnrollment: vi.fn(),
   findStudent: vi.fn(),
@@ -31,7 +31,7 @@ vi.mock('~~/server/utils/prisma', () => ({
 }))
 
 vi.mock('~~/server/utils/middleware', () => ({
-  checkAuth: mocks.checkAuth
+  checkAuthWithDepartmentsCheck: mocks.checkAuthWithDepartmentsCheck
 }))
 
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
@@ -84,6 +84,7 @@ describe('POST /api/students', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
     mocks.findFormation.mockResolvedValue({
+      idDepartement: 4,
       Departement: { anneeActuelle: '2026-2027' }
     })
 
@@ -103,10 +104,13 @@ describe('POST /api/students', () => {
 
     await expect(handler(event)).resolves.toEqual(student)
 
-    expect(mocks.checkAuth).toHaveBeenCalledWith(event, [UserRole.Secretary])
+    expect(mocks.checkAuthWithDepartmentsCheck).toHaveBeenCalledWith(event, 4, [UserRole.Secretary])
     expect(mocks.findFormation).toHaveBeenCalledWith({
       where: { idFormation: 7 },
-      select: { Departement: { select: { anneeActuelle: true } } }
+      select: {
+        idDepartement: true,
+        Departement: { select: { anneeActuelle: true } }
+      }
     })
     expect(mocks.countEnrollment).toHaveBeenCalledWith({
       where: {
@@ -163,7 +167,7 @@ describe('POST /api/students', () => {
   it('rejects invalid request bodies before querying the database', async () => {
     await expect(handler(createEvent({ ...body, idFormation: 0 }))).rejects.toThrow()
 
-    expect(mocks.checkAuth).toHaveBeenCalledOnce()
+    expect(mocks.checkAuthWithDepartmentsCheck).not.toHaveBeenCalled()
     expect(mocks.findFormation).not.toHaveBeenCalled()
     expect(mocks.transaction).not.toHaveBeenCalled()
   })

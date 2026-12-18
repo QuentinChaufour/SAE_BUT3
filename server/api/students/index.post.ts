@@ -1,6 +1,6 @@
 import { prisma } from '~~/server/utils/prisma'
 import UserRole from '~~/shared/types/role'
-import { checkAuth } from '~~/server/utils/middleware'
+import { checkAuthWithDepartmentsCheck } from '~~/server/utils/middleware'
 import { studentWithFormationSchema } from '~~/shared/schemas/student'
 
 defineRouteMeta({
@@ -50,15 +50,18 @@ defineRouteMeta({
 })
 
 export default defineEventHandler(async (event) => {
-  await checkAuth(event, [UserRole.Secretary])
-
   const body = await readValidatedBody(event, studentWithFormationSchema.parse)
 
   const formation = await prisma.formation.findUnique({
     where: { idFormation: body.idFormation },
-    select: { Departement: { select: { anneeActuelle: true } } }
+    select: {
+      idDepartement: true,
+      Departement: { select: { anneeActuelle: true } }
+    }
   })
   if (!formation) throw createError({ statusCode: 400, message: 'Formation not found.' })
+
+  await checkAuthWithDepartmentsCheck(event, formation.idDepartement, [UserRole.Secretary])
 
   const existing = await prisma.inscription.count({
     where: {

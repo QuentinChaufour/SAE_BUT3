@@ -1,6 +1,6 @@
 import { prisma } from '~~/server/utils/prisma'
 import { z } from 'zod/v4'
-import { checkAuth } from '~~/server/utils/middleware'
+import { checkAuthWithDepartmentsCheck } from '~~/server/utils/middleware'
 import UserRole from '~~/shared/types/role'
 import { idDepartementSchema } from '~~/shared/schemas/department'
 import { idTagSchema } from '~~/shared/schemas/tag'
@@ -24,9 +24,9 @@ defineRouteMeta({
 })
 
 export default defineEventHandler(async (event) => {
-  await checkAuth(event, [UserRole.Admin, UserRole.Secretary])
-
   const params = await getValidatedRouterParams(event, paramsSchema.parse)
+
+  await checkAuthWithDepartmentsCheck(event, params.id, [UserRole.Admin, UserRole.Secretary])
 
   const deleted = await prisma.departementTag.delete({ where: { idDepartement: params.id, idTag: params.idTag } })
   if (!deleted) throw createError({ statusCode: 404, message: 'Domain not found' })

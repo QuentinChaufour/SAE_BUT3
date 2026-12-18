@@ -5,6 +5,7 @@ import { createEvent } from '~~/test/nuxt/utils/utils'
 
 const mocks = vi.hoisted(() => ({
   checkAuth: vi.fn(),
+  checkDepartmentAccess: vi.fn(),
   findManyTags: vi.fn()
 }))
 
@@ -14,7 +15,13 @@ vi.mock('~~/server/utils/prisma', () => ({
   }
 }))
 
-vi.mock('~~/server/utils/middleware', () => ({ checkAuth: mocks.checkAuth }))
+vi.mock('~~/server/utils/middleware', () => ({
+  checkAuth: mocks.checkAuth
+}))
+
+vi.mock('~~/server/utils/department-access', () => ({
+  checkDepartmentAccess: mocks.checkDepartmentAccess
+}))
 
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
 vi.stubGlobal('defineRouteMeta', () => {})
@@ -35,6 +42,7 @@ let handler: typeof import('~~/server/api/departments/[id]/tags/index.get')['def
 describe('GET /api/departments/[id]/tags', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
+    mocks.checkAuth.mockResolvedValue({ user: { role: UserRole.Student } })
     mocks.findManyTags.mockResolvedValue(tags)
     handler = (await import('~~/server/api/departments/[id]/tags/index.get')).default
   })
@@ -59,6 +67,16 @@ describe('GET /api/departments/[id]/tags', () => {
     await expect(handler(createEvent({ id: 'invalid' }))).rejects.toThrow()
 
     expect(mocks.findManyTags).not.toHaveBeenCalled()
+  })
+
+  it('checks that secretaries can access the requested department', async () => {
+    const session = { user: { role: UserRole.Secretary, numId: 'p123' } }
+    mocks.checkAuth.mockResolvedValueOnce(session)
+    const event = createEvent(defaultEventParams)
+
+    await handler(event)
+
+    expect(mocks.checkDepartmentAccess).toHaveBeenCalledWith(session, 12)
   })
 
   it('does not query tags when authorization fails', async () => {

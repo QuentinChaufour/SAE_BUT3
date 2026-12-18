@@ -1,6 +1,7 @@
 import UserRole from '~~/shared/types/role'
 import type { H3Event } from 'h3'
 import type { UserSessionRequired } from '#auth-utils'
+import { checkDepartmentAccess } from '~~/server/utils/department-access'
 
 /**
  * Demande à l'utilisateur de s'authentifier et vérifie si son rôle est autorisé.
@@ -36,5 +37,18 @@ export async function checkAuthWithOnlySelfStudentData(event: H3Event, numEtu: s
     })
   }
 
+  return session
+}
+
+/**
+ * Vérifie si l'utilisateur est authentifié, si son rôle est autorisé et s'il a accès au département spécifié.
+ * @param event L'événement de la requête.
+ * @param idDepartement L'identifiant du département pour lequel l'accès est vérifié.
+ * @param allowedRoles Les rôles autorisés pour accéder à la ressource. Si non fourni, tous les rôles sont autorisés.
+ * @returns Une promesse avec la session de l'utilisateur si l'authentification est réussie, que le rôle est autorisé et que l'accès au département est accordé.
+ */
+export async function checkAuthWithDepartmentsCheck(event: H3Event, idDepartement: number, allowedRoles?: UserRole[]): Promise<UserSessionRequired> {
+  const session = await checkAuth(event, allowedRoles)
+  await checkDepartmentAccess(session, idDepartement)
   return session
 }

@@ -1,6 +1,6 @@
 import { prisma } from '~~/server/utils/prisma'
 import { z } from 'zod/v4'
-import { checkAuth } from '~~/server/utils/middleware'
+import { checkAuthWithDepartmentsCheck } from '~~/server/utils/middleware'
 import UserRole from '~~/shared/types/role'
 import { idDepartementSchema } from '~~/shared/schemas/department'
 import { idTagSchema, nomTagSchema } from '~~/shared/schemas/tag'
@@ -56,9 +56,10 @@ defineRouteMeta({
 })
 
 export default defineEventHandler(async (event) => {
-  await checkAuth(event, [UserRole.Admin])
-
   const params = await getValidatedRouterParams(event, paramsSchema.parse)
+
+  await checkAuthWithDepartmentsCheck(event, params.id, [UserRole.Admin, UserRole.Secretary])
+
   const body = await readValidatedBody(event, bodySchema.parse)
 
   const updated = await prisma.departementTag.update({

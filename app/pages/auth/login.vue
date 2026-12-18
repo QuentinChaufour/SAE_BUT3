@@ -14,7 +14,7 @@ definePageMeta({
   layout: 'empty'
 })
 
-type LoginResponse = { success: true } | { error: false, message: string }
+type LoginResponse = { success: true, resetPassword: boolean } | { error: false, message: string }
 
 const fields = ref<AuthFormField[]>([
   {
@@ -72,9 +72,20 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
 
     await session.fetch()
 
+    if (response.resetPassword) {
+      toaster.add({
+        color: 'success',
+        title: 'Connexion réussie, veuillez réinitialiser votre mot de passe.',
+        duration: 7_000
+      })
+
+      await navigateTo('/auth/reset-password')
+      return
+    }
+
     toaster.add({
       color: 'success',
-      title: 'Connexion réussi !'
+      title: 'Connexion réussie !'
     })
 
     await navigateTo(getRedirectPath(session.user.value!.role!))

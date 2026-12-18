@@ -2,11 +2,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { H3Event, EventHandlerRequest } from 'h3'
 
 const mocks = vi.hoisted(() => ({
+  checkAuth: vi.fn(),
   findFirst: vi.fn(),
   update: vi.fn(),
   hashPassword: vi.fn(),
   verifyPassword: vi.fn(),
   clearUserSession: vi.fn()
+}))
+
+vi.mock('~~/server/utils/middleware', () => ({
+  checkAuth: mocks.checkAuth
 }))
 
 vi.mock('~~/server/utils/prisma', () => ({
@@ -34,7 +39,6 @@ vi.stubGlobal(
   'readValidatedBody',
   async (_event: unknown, parse: (body: unknown) => unknown) => {
     return parse({
-      login: 'o00000001',
       oldPassword: 'oldPassword',
       newPassword: 'newPassword'
     })
@@ -44,6 +48,7 @@ vi.stubGlobal(
 describe('POST /api/auth/password', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.checkAuth.mockResolvedValue({ user: { numId: 'o00000001' } })
   })
 
   it('updates the password and clears the user session', async () => {
@@ -87,7 +92,8 @@ describe('POST /api/auth/password', () => {
         login: 'o00000001'
       },
       data: {
-        password: 'hashedNewPassword'
+        password: 'hashedNewPassword',
+        resetPasswordProchainLogin: false
       }
     })
 

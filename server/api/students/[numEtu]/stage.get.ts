@@ -4,6 +4,7 @@ import { departementIdSchema } from '~~/shared/schemas/departement'
 import { studentIdSchema } from '~~/shared/schemas/student'
 import { yearSchema } from '~~/shared/schemas/year'
 import UserRole from '~~/shared/types/role'
+import { checkAuthWithDepartmentsCheck } from '~~/server/utils/middleware'
 
 const paramsSchema = z.object({
   numEtu: studentIdSchema
@@ -84,10 +85,10 @@ defineRouteMeta({
 })
 
 export default defineEventHandler(async (event) => {
-  await checkAuth(event, [UserRole.Secretary, UserRole.Teacher])
+  const query = await getValidatedQuery(event, querySchema.parse)
+  await checkAuthWithDepartmentsCheck(event, query.idDepartement, [UserRole.Secretary, UserRole.Teacher])
 
   const params = await getValidatedRouterParams(event, paramsSchema.parse)
-  const query = await getValidatedQuery(event, querySchema.parse)
 
   const stages = await prisma.stage.findMany({
     where: {
