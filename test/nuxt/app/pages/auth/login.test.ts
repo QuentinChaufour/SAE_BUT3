@@ -97,7 +97,7 @@ describe('login', () => {
     // check the right toast have been called
     expect(mocks.toast.add).toHaveBeenCalledWith({
       color: 'success',
-      title: 'Connexion réussi !'
+      title: 'Connexion réussie !'
     })
   })
 

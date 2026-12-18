@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({
   findManyFormation: vi.fn(),
   findManyStage: vi.fn(),
   transaction: vi.fn(),
-  getQuery: vi.fn()
+  query: {} as Record<string, unknown>
 }))
 
 vi.mock('~~/server/utils/prisma', () => ({
@@ -15,18 +15,26 @@ vi.mock('~~/server/utils/prisma', () => ({
   }
 }))
 
+vi.stubGlobal('defineRouteMeta', () => {})
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
-vi.stubGlobal('getQuery', mocks.getQuery)
 vi.stubGlobal(
   'createError',
   (error: { statusCode: number, statusMessage: string }) =>
     Object.assign(new Error(error.statusMessage), error)
 )
 
+vi.stubGlobal('getValidatedQuery', async (event: { query?: unknown }, validate: (data: unknown) => unknown) =>
+  validate(event.query ?? {})
+)
+
+vi.mock('~~/server/utils/middleware', () => ({
+  checkAuthWithDepartmentsCheck: vi.fn()
+}))
+
 describe('GET /api/classes/summary/stages', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mocks.getQuery.mockReturnValue({ idDepartement: '7' })
+    mocks.query = { idDepartement: '7', currentYear: '2026-2027' }
     mocks.findManyFormation.mockResolvedValue([
       {
         nomFormation: 'Informatique',
@@ -49,20 +57,17 @@ describe('GET /api/classes/summary/stages', () => {
   })
 
   it('rejects a non-integer department id', async () => {
-    mocks.getQuery.mockReturnValue({ idDepartement: 'invalid' })
+    mocks.query = { idDepartement: 'invalid' }
     const handler = (await import('~~/server/api/classes/summary/stages.get')).default
-    const event = {} as unknown as Parameters<typeof handler>[0]
+    const event = { query: mocks.query } as unknown as Parameters<typeof handler>[0]
 
-    await expect(handler(event)).rejects.toMatchObject({
-      statusCode: 400,
-      statusMessage: 'idDepartement doit être un entier'
-    })
+    await expect(handler(event)).rejects.toMatchObject({ name: 'ZodError' })
     expect(mocks.transaction).not.toHaveBeenCalled()
   })
 
   it('counts students and distinct stages for each formation', async () => {
     const handler = (await import('~~/server/api/classes/summary/stages.get')).default
-    const event = {} as unknown as Parameters<typeof handler>[0]
+    const event = { query: mocks.query } as unknown as Parameters<typeof handler>[0]
 
     await expect(handler(event)).resolves.toEqual([
       {

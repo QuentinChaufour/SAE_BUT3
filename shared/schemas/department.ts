@@ -1,6 +1,6 @@
 import { z } from 'zod/v4'
 
-export const idDepartementSchema = z.coerce.number().int().positive().optional()
+export const idDepartementSchema = z.coerce.number().int().positive()
 
 export const nomDepartementSchema = z
   .string()

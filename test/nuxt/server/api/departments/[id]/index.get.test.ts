@@ -5,12 +5,20 @@ import { prisma } from '~~/server/utils/prisma'
 import UserRole from '~~/shared/types/role'
 import type { Departement } from '~~/generated/prisma/client'
 
+const mocks = vi.hoisted(() => ({
+  checkAuthWithDepartmentsCheck: vi.fn()
+}))
+
 vi.mock('~~/server/utils/prisma', () => ({
   prisma: {
     departement: {
       findUnique: vi.fn()
     }
   }
+}))
+
+vi.mock('~~/server/utils/middleware', () => ({
+  checkAuthWithDepartmentsCheck: mocks.checkAuthWithDepartmentsCheck
 }))
 
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
@@ -60,6 +68,33 @@ describe('GET /api/departments/[id]', () => {
       select: expect.any(Object)
     })
     expect(response).toEqual(mockResult)
+  })
+
+  it('allows secretaries to read department information and tags', async () => {
+    vi.stubGlobal('requireUserSession', async () => ({
+      user: { role: UserRole.Secretary, numId: 'p123456789' }
+    }))
+    const mockResult: DepartementGetType = {
+      idDepartement: 1,
+      nom: 'Informatique',
+      anneeActuelle: '2026-2027',
+      DepartementTag: [{ idTag: 1, nomTag: 'Backend' }]
+    }
+
+    vi.mocked(prisma.departement.findUnique).mockResolvedValue(mockResult as never)
+
+    const event = { context: { params: { id: '1' } } } as unknown as H3Event
+    await expect(handler(event)).resolves.toEqual(mockResult)
+
+    expect(mocks.checkAuthWithDepartmentsCheck).toHaveBeenCalledWith(
+      event,
+      1,
+      [UserRole.Admin, UserRole.Secretary]
+    )
+    expect(prisma.departement.findUnique).toHaveBeenCalledWith({
+      where: { idDepartement: 1 },
+      select: expect.any(Object)
+    })
   })
 
   it('reject request if invalid params', async () => {

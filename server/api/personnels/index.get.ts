@@ -7,7 +7,7 @@ import type { PersonnelWhereInput } from '~~/generated/prisma/models'
 import { idDepartementSchema } from '~~/shared/schemas/department'
 
 const querySchema = z.object({
-  department_id: idDepartementSchema,
+  department_id: idDepartementSchema.optional(),
   role: z.enum(Personnel_Role).optional(),
   search: z.string().max(100, { message: 'La recherche ne peut pas dépasser 100 caractères.' }).optional()
 })

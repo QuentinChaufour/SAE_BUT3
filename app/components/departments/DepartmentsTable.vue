@@ -74,6 +74,11 @@ function getDropdownActions(department: DepartementType): DropdownMenuItem[][] {
         onSelect: () => openEditModal(department)
       },
       {
+        label: 'Domaines',
+        icon: 'i-lucide-tag',
+        onSelect: () => navigateTo(`/departments/${department.idDepartement}/tags`)
+      },
+      {
         label: 'Secrétariats',
         icon: 'i-lucide-users',
         onSelect: () => emit('secretariats', department)

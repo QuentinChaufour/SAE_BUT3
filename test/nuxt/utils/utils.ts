@@ -4,6 +4,7 @@ import type { Component } from 'vue'
 import { h, defineComponent } from 'vue'
 import { UApp } from '#components'
 import type { User } from '#auth-utils'
+import type { H3Event } from 'h3'
 
 export type NuxtMocks = {
   fetch?: ReturnType<typeof vi.fn>
@@ -49,4 +50,8 @@ export function mockUserSession(
   }
   mock.mockReturnValue(session)
   return session
+}
+
+export function createEvent(params: Record<string, unknown>): H3Event {
+  return { context: { params } } as unknown as H3Event
 }

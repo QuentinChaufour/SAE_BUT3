@@ -31,8 +31,6 @@ const breadcrumbs = [
   { label: 'Départements', to: '/departments' },
   { label: 'Secrétariats', to: `/departments/${route.params.id}/secretariats` }
 ]
-
-// const departmentTags = await useFetch<{ nomTag: string }[]>(`/api/departments/${route.params.id}/tags`)
 </script>
 
 <template>

@@ -1,11 +1,6 @@
-import { z } from 'zod/v4'
 import { prisma } from '~~/server/utils/prisma'
-
-const loginSchema = z.object({
-  login: z.string().trim().min(1, 'Le login doit faire au minimum 1 caratère'),
-  oldPassword: z.string().trim().min(1, 'Le mot de passe doit faire au minimum 8 caratère'),
-  newPassword: z.string().trim().min(1, 'Le mot de passe doit faire au minimum 8 caratère')
-})
+import { changePasswordSchema } from '~~/shared/schemas/login'
+import { checkAuth } from '~~/server/utils/middleware'
 
 defineRouteMeta({
   openAPI: {
@@ -17,12 +12,8 @@ defineRouteMeta({
         'application/json': {
           schema: {
             type: 'object',
-            required: ['login', 'oldPassword', 'newPassword'],
+            required: ['oldPassword', 'newPassword'],
             properties: {
-              login: {
-                type: 'string',
-                description: 'Identifiant de connexion.'
-              },
               oldPassword: {
                 type: 'string',
                 format: 'password',
@@ -63,15 +54,12 @@ defineRouteMeta({
 })
 
 export default defineEventHandler(async (event) => {
-  const body = await readValidatedBody(event, loginSchema.parse)
+  const userSession = await checkAuth(event)
+
+  const body = await readValidatedBody(event, changePasswordSchema.parse)
   const hashedPassword = await hashPassword(body.newPassword)
 
-  const user = await prisma.auth.findFirst({
-    where: {
-      login: body.login
-    }
-  })
-
+  const user = await prisma.auth.findFirst({ where: { login: userSession.user?.numId } })
   if (!user) {
     throw createError({
       statusCode: 401,
@@ -80,7 +68,6 @@ export default defineEventHandler(async (event) => {
   }
 
   const result = await verifyPassword(user.password, body.oldPassword)
-
   if (!result) {
     throw createError({
       statusCode: 401,
@@ -89,11 +76,10 @@ export default defineEventHandler(async (event) => {
   }
 
   await prisma.auth.update({
-    where: {
-      login: user.login
-    },
+    where: { login: user.login },
     data: {
-      password: hashedPassword
+      password: hashedPassword,
+      resetPasswordProchainLogin: false
     }
   })
 

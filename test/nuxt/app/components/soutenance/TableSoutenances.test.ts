@@ -1,19 +1,24 @@
+import { ref } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import TableSoutenances from '~/components/soutenance/TableSoutenances.vue'
 
-const { useFetchMock } = vi.hoisted(() => ({
-  useFetchMock: vi.fn()
+const { useLazyFetchMock } = vi.hoisted(() => ({
+  useLazyFetchMock: vi.fn()
 }))
 
 vi.mock('#app/composables/fetch', () => ({
-  useFetch: useFetchMock
+  useLazyFetch: useLazyFetchMock
 }))
 
 describe('TableSoutenances.vue', () => {
   beforeEach(() => {
-    useFetchMock.mockClear()
-    useFetchMock.mockReturnValue({ data: { value: undefined } })
+    useLazyFetchMock.mockClear()
+    useLazyFetchMock.mockReturnValue({
+      data: ref([]),
+      pending: ref(false),
+      error: ref(undefined)
+    })
   })
 
   it('loads quotas for the department and passes them to the table', async () => {
@@ -35,15 +40,15 @@ describe('TableSoutenances.vue', () => {
     const table = wrapper.findComponent({ name: 'SoutenanceDataTable' })
 
     expect(table.exists()).toBe(true)
-    expect(useFetchMock.mock.calls[0]?.[0]).toBe('/api/teachers/list-quotas')
-    expect(useFetchMock.mock.calls[0]?.[1]).toMatchObject({
+    expect(useLazyFetchMock.mock.calls[0]?.[0]).toBe('/api/teachers/list-quotas')
+    expect(useLazyFetchMock.mock.calls[0]?.[1]).toMatchObject({
       query: { idDepartement: 42, year: '2025-2026' }
     })
     expect(table.props('searchPlaceholder')).toBe('Rechercher un enseignant')
     expect(table.props('pageSize')).toBe(5)
     expect(table.props('sortable')).toBe('')
 
-    expect(table.props('data')).toEqual({ value: undefined })
+    expect(table.props('data')).toEqual([])
   })
 
   it('starts with no dynamic columns before quotas are available', async () => {
@@ -68,36 +73,36 @@ describe('TableSoutenances.vue', () => {
   })
 
   it('formats quota columns, totals, and cell values', async () => {
-    useFetchMock.mockReturnValue({
-      data: {
-        value: [
-          {
-            teacherName: 'Alice',
-            plannedSessions: '1/2',
-            exceeded: '3/2',
-            balanced: '2/2',
-            notes: ['A', { detail: 'B', missing: null }],
-            unrated: 'invalid',
-            validDate: '2026-01-15T00:00:00.000Z',
-            emptyValue: '',
-            active: true,
-            inactive: false,
-            invalidDate: 'not-a-date'
-          },
-          {
-            teacherName: 'Bob',
-            plannedSessions: '2/3',
-            exceeded: 'invalid',
-            balanced: null,
-            notes: null,
-            validDate: null,
-            emptyValue: undefined,
-            active: false,
-            inactive: true,
-            invalidDate: 'invalid'
-          }
-        ]
-      }
+    useLazyFetchMock.mockReturnValue({
+      data: ref([
+        {
+          teacherName: 'Alice',
+          plannedSessions: '1/2',
+          exceeded: '3/2',
+          balanced: '2/2',
+          notes: ['A', { detail: 'B', missing: null }],
+          unrated: 'invalid',
+          validDate: '2026-01-15T00:00:00.000Z',
+          emptyValue: '',
+          active: true,
+          inactive: false,
+          invalidDate: 'not-a-date'
+        },
+        {
+          teacherName: 'Bob',
+          plannedSessions: '2/3',
+          exceeded: 'invalid',
+          balanced: null,
+          notes: null,
+          validDate: null,
+          emptyValue: undefined,
+          active: false,
+          inactive: true,
+          invalidDate: 'invalid'
+        }
+      ]),
+      pending: ref(false),
+      error: ref(undefined)
     })
 
     const wrapper = mount({
@@ -141,18 +146,20 @@ describe('TableSoutenances.vue', () => {
     )
     expect(cell('invalidDate', 'invalid').children).toBe('invalid')
 
-    useFetchMock.mockReset()
+    useLazyFetchMock.mockReset()
   })
 
   it('handles quotas becoming unavailable while building column totals', async () => {
     let reads = 0
-    useFetchMock.mockReturnValue({
+    useLazyFetchMock.mockReturnValue({
       data: {
         get value() {
           reads += 1
           return reads === 1 ? [{ teacherName: 'Alice' }] : undefined
         }
-      }
+      },
+      pending: ref(false),
+      error: ref(undefined)
     })
 
     const wrapper = mount({
@@ -174,6 +181,6 @@ describe('TableSoutenances.vue', () => {
     const columns = wrapper.findComponent({ name: 'SoutenanceDataTable' }).props('columns')
     expect(columns[0].meta.headerTotal).toBeUndefined()
 
-    useFetchMock.mockReset()
+    useLazyFetchMock.mockReset()
   })
 })

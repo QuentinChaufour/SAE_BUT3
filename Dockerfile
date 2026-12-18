@@ -1,11 +1,25 @@
+FROM --platform=$BUILDPLATFORM node:26.12-alpine3.23 AS prisma-generate
+
+WORKDIR /src
+
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME/bin:$PATH"
+ENV PNPM_VERSION=12.14.0
+RUN wget -qO- https://get.pnpm.io | env ENV="$HOME/.shrc" SHELL="$(which sh)" sh -
+
+COPY package*.json pnpm*.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY prisma7.config.ts ./
+COPY prisma ./prisma
+RUN pnpm exec prisma generate
+
 FROM node:26.12-alpine3.23 AS base
 
 WORKDIR /src
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME/bin:$PATH"
-ENV PNPM_VERSION=12.16.1
-
+ENV PNPM_VERSION=12.14.0
 RUN wget -qO- https://get.pnpm.io | env ENV="$HOME/.shrc" SHELL="$(which sh)" sh -
 
 COPY package*.json pnpm*.yaml ./
@@ -17,11 +31,10 @@ COPY server ./server
 COPY shared ./shared
 COPY tsconfig.json nuxt.config.ts prisma7.config.ts ./
 COPY prisma ./prisma
+COPY --from=prisma-generate /src/generated/prisma ./generated/prisma
 
 RUN mkdir -p /data/uploads && chown -R node:node /data/uploads
 ENV NUXT_UPLOAD_DIR=/data/uploads
-
-RUN pnpm exec prisma generate
 
 # Développement
 

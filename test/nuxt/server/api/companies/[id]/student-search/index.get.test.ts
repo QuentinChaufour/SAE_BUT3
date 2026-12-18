@@ -19,6 +19,10 @@ vi.stubGlobal(
 )
 vi.stubGlobal('requireUserSession', async () => ({ user: { role: UserRole.Secretary } }))
 
+vi.mock('~~/server/utils/middleware', () => ({
+  checkAuthWithDepartmentsCheck: vi.fn()
+}))
+
 let handler: typeof import('~~/server/api/companies/[id]/student-search/index.get')['default']
 
 describe('GET /api/companies/[id]/student-search', () => {

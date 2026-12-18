@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
-  query: {} as Record<string, unknown>,
+  params: {} as Record<string, unknown>,
   transaction: vi.fn(),
   tx: {
     salle: {
@@ -23,25 +23,36 @@ vi.mock('~~/server/utils/prisma', () => ({
 }))
 
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
-vi.stubGlobal('getQuery', () => mocks.query)
+vi.stubGlobal('defineRouteMeta', () => {})
+vi.stubGlobal(
+  'getValidatedRouterParams',
+  async (
+    event: { context: { params?: unknown } },
+    parse: (params: unknown) => unknown
+  ) => parse(event.context.params ?? mocks.params)
+)
 vi.stubGlobal(
   'createError',
   (error: { statusCode: number, statusMessage: string }) =>
     Object.assign(new Error(error.statusMessage), error)
 )
 
+vi.mock('~~/server/utils/middleware', () => ({
+  checkAuthWithDepartmentsCheck: vi.fn()
+}))
+
 describe('GET /api/soutenance/generation', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mocks.query = {
-      departement: 'Informatique',
-      formation: 'BUT3',
-      curent_year: '2026-2027',
+    mocks.params = {
+      departementId: '7',
+      formationId: 3,
+      currentYear: '2026-2027',
       start: '2026-12-01',
       end: '2026-12-02',
-      duree_creneau: '30',
-      duree_soutenance: '20',
-      salle: '5'
+      durationSlot: 30,
+      presentationDuration: 20,
+      roomId: 5
     }
     mocks.tx.salle.findUnique.mockResolvedValue({ idSalle: 5 })
     mocks.tx.stage.findMany.mockResolvedValue([
@@ -66,10 +77,14 @@ describe('GET /api/soutenance/generation', () => {
     )
   })
 
-  it('creates one timed soutenance for each stage not already planned', async () => {
-    const handler = (await import('~~/server/api/soutenance/generation')).default
+  function createEvent() {
+    return { context: { params: mocks.params } }
+  }
 
-    await expect(handler({})).resolves.toMatchObject({
+  it('creates one timed soutenance for each stage not already planned', async () => {
+    const handler = (await import('~~/server/api/soutenance/generation.post')).default
+
+    await expect(handler(createEvent())).resolves.toMatchObject({
       created: 2,
       soutenances: [
         {
@@ -89,9 +104,20 @@ describe('GET /api/soutenance/generation', () => {
 
     expect(mocks.tx.stage.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: expect.objectContaining({
+        where: {
+          Inscription: {
+            is: {
+              annee: '2026-2027',
+              Formation: {
+                is: {
+                  idFormation: 3,
+                  Departement: { idDepartement: 7 }
+                }
+              }
+            }
+          },
           SoutenanceStage: { none: {} }
-        }),
+        },
         orderBy: { idStage: 'asc' }
       })
     )
@@ -112,12 +138,25 @@ describe('GET /api/soutenance/generation', () => {
   })
 
   it('rejects a soutenance duration longer than its slot', async () => {
-    mocks.query.duree_soutenance = '31'
-    const handler = (await import('~~/server/api/soutenance/generation')).default
+    mocks.params.presentationDuration = 31
+    const handler = (await import('~~/server/api/soutenance/generation.post')).default
 
-    await expect(handler({})).rejects.toMatchObject({
+    await expect(handler(createEvent())).rejects.toMatchObject({
       statusCode: 400,
-      statusMessage: 'duree_soutenance ne peut pas dépasser duree_creneau'
+      statusMessage: 'presentationDuration must be less than or equal to durationSlot'
+    })
+
+    expect(mocks.transaction).not.toHaveBeenCalled()
+  })
+
+  it('rejects a date range that ends before it starts', async () => {
+    mocks.params.start = '2026-12-02'
+    mocks.params.end = '2026-12-01'
+    const handler = (await import('~~/server/api/soutenance/generation.post')).default
+
+    await expect(handler(createEvent())).rejects.toMatchObject({
+      statusCode: 400,
+      statusMessage: 'start must be before or equal to end'
     })
 
     expect(mocks.transaction).not.toHaveBeenCalled()
@@ -126,60 +165,46 @@ describe('GET /api/soutenance/generation', () => {
   it.each([
     {
       name: 'missing required query values',
-      query: { departement: '' },
-      statusCode: 400,
-      statusMessage: 'departement, formation et curent_year sont requis'
+      params: { currentYear: undefined }
     },
     {
       name: 'an invalid date format',
-      query: { start: '2026/12/01' },
-      statusCode: 400,
-      statusMessage: 'start et end doivent être des dates valides (YYYY-MM-DD) et start doit précéder end'
+      params: { start: '2026/12/01' }
     },
     {
       name: 'a nonexistent calendar date',
-      query: { start: '2026-02-30' },
-      statusCode: 400,
-      statusMessage: 'start et end doivent être des dates valides (YYYY-MM-DD) et start doit précéder end'
+      params: { start: '2026-02-30' }
     },
     {
       name: 'an invalid positive integer',
-      query: { salle: 'abc' },
-      statusCode: 400,
-      statusMessage: 'salle, duree_creneau et duree_soutenance doivent être des entiers positifs'
+      params: { roomId: 0 }
     }
-  ])('rejects $name', async ({ query, statusCode, statusMessage }) => {
-    Object.assign(mocks.query, query)
-    const handler = (await import('~~/server/api/soutenance/generation')).default
+  ])('rejects $name', async ({ params }) => {
+    Object.assign(mocks.params, params)
+    const handler = (await import('~~/server/api/soutenance/generation.post')).default
 
-    await expect(handler({})).rejects.toMatchObject({
-      statusCode,
-      statusMessage
-    })
+    await expect(handler(createEvent())).rejects.toThrow()
 
     expect(mocks.transaction).not.toHaveBeenCalled()
   })
 
   it('rejects a zero value for a positive integer query parameter', async () => {
-    mocks.query.salle = '0'
-    const handler = (await import('~~/server/api/soutenance/generation')).default
+    mocks.params.roomId = 0
+    const handler = (await import('~~/server/api/soutenance/generation.post')).default
 
-    await expect(handler({})).rejects.toMatchObject({
-      statusCode: 400,
-      statusMessage: 'salle, duree_creneau et duree_soutenance doivent être des entiers positifs'
-    })
+    await expect(handler(createEvent())).rejects.toThrow()
 
     expect(mocks.transaction).not.toHaveBeenCalled()
   })
 
   it('rejects a slot duration that cannot fit between 8h and midnight', async () => {
-    mocks.query.duree_creneau = '961'
-    mocks.query.duree_soutenance = '961'
-    const handler = (await import('~~/server/api/soutenance/generation')).default
+    mocks.params.durationSlot = 1441
+    mocks.params.presentationDuration = 1441
+    const handler = (await import('~~/server/api/soutenance/generation.post')).default
 
-    await expect(handler({})).rejects.toMatchObject({
+    await expect(handler(createEvent())).rejects.toMatchObject({
       statusCode: 400,
-      statusMessage: 'duree_creneau ne permet aucun créneau entre 8h et minuit'
+      statusMessage: 'duration slot is too long for the day'
     })
 
     expect(mocks.transaction).not.toHaveBeenCalled()
@@ -187,36 +212,36 @@ describe('GET /api/soutenance/generation', () => {
 
   it('rejects generation when the selected room does not exist', async () => {
     mocks.tx.salle.findUnique.mockResolvedValue(null)
-    const handler = (await import('~~/server/api/soutenance/generation')).default
+    const handler = (await import('~~/server/api/soutenance/generation.post')).default
 
-    await expect(handler({})).rejects.toMatchObject({
+    await expect(handler(createEvent())).rejects.toMatchObject({
       statusCode: 404,
-      statusMessage: 'Salle introuvable'
+      statusMessage: 'Room not found'
     })
 
     expect(mocks.tx.stage.findMany).not.toHaveBeenCalled()
   })
 
   it('rejects a date range without enough slots before creating records', async () => {
-    mocks.query.end = '2026-12-01'
-    mocks.query.duree_creneau = '960'
-    mocks.query.duree_soutenance = '960'
-    const handler = (await import('~~/server/api/soutenance/generation')).default
+    mocks.params.end = '2026-12-01'
+    mocks.params.durationSlot = 960
+    mocks.params.presentationDuration = 960
+    const handler = (await import('~~/server/api/soutenance/generation.post')).default
 
-    await expect(handler({})).rejects.toMatchObject({
+    await expect(handler(createEvent())).rejects.toMatchObject({
       statusCode: 400,
-      statusMessage: 'La période sélectionnée ne contient pas assez de créneaux pour tous les stages'
+      statusMessage: 'The selected period does not contain enough slots for all the stages'
     })
 
     expect(mocks.tx.soutenance.create).not.toHaveBeenCalled()
   })
 
   it('starts a new day at 8h when the daily slots are full', async () => {
-    mocks.query.duree_creneau = '960'
-    mocks.query.duree_soutenance = '960'
-    const handler = (await import('~~/server/api/soutenance/generation')).default
+    mocks.params.durationSlot = 960
+    mocks.params.presentationDuration = 960
+    const handler = (await import('~~/server/api/soutenance/generation.post')).default
 
-    await handler({})
+    await handler(createEvent())
 
     expect(mocks.tx.soutenance.create).toHaveBeenNthCalledWith(
       2,

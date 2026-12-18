@@ -41,7 +41,12 @@ defineRouteMeta({
             schema: {
               type: 'object',
               properties: {
-                success: { type: 'boolean', example: true }
+                success: { type: 'boolean', example: true },
+                resetPassword: {
+                  type: 'boolean',
+                  example: false,
+                  description: 'Indique si l\'utilisateur doit changer son mot de passe à la prochaine connexion.'
+                }
               }
             }
           }
@@ -117,5 +122,5 @@ export default defineEventHandler(async (event) => {
     user: userSession
   })
 
-  return { success: true }
+  return { success: true, resetPassword: user.resetPasswordProchainLogin }
 })
