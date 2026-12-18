@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { CalendarDate, parseDate } from '@internationalized/date'
 import type { TableColumn, TabsItem } from '@nuxt/ui'
+import DataTable from '~/components/common/DataTable.vue'
 import UserRole from '~~/shared/types/role'
 
 definePageMeta({
@@ -43,6 +44,12 @@ const presentationDuration = ref(20)
 const selectedRooms = ref<string[]>([])
 const { data: suggestedRooms, status: roomsStatus, error: roomsError } = await useLazyFetch<string[]>('/api/rooms')
 const students = ref<StudentRow[]>([])
+const canValidate = computed(() =>
+  Number.isFinite(slotDuration.value) && slotDuration.value > 0
+  && Number.isFinite(presentationDuration.value) && presentationDuration.value > 0
+  && selectedRooms.value.length > 0
+  && students.value.length > 0
+)
 const personnelStore = useConnectedPersonnelStore()
 const isStudentPickerOpen = ref(false)
 const classes = ref<string[]>([])
@@ -316,29 +323,40 @@ function addRoom(room: string) {
         </div>
       </div>
 
-      <div class="flex flex-col justify-center space-y-4">
-        <UFormField
+      <div class="flex flex-col">
+        <UButton
+          color="primary"
+          size="lg"
+          icon="i-lucide-check"
+          class="w-full"
+          :disabled="!canValidate"
+        >
+          Valider
+        </UButton>
+        <div class="flex flex-1 flex-col justify-center space-y-4">
+          <UFormField
           label="Durée du créneau"
           name="duree-creneau"
-        >
+          >
           <UInput
-            v-model="slotDuration"
-            type="number"
-            class="w-full"
+          v-model="slotDuration"
+          type="number"
+          class="w-full"
           />
         </UFormField>
-
+        
         <UFormField
-          label="Durée d'une soutenance"
-          name="duree-soutenance"
+        label="Durée d'une soutenance"
+        name="duree-soutenance"
         >
-          <UInput
-            v-model="presentationDuration"
-            type="number"
-            class="w-full"
-          />
-        </UFormField>
-      </div>
+        <UInput
+        v-model="presentationDuration"
+        type="number"
+        class="w-full"
+        />
+      </UFormField>
+    </div>
+  </div>
     </div>
     <div
       id="room-selection"
@@ -553,10 +571,10 @@ function addRoom(room: string) {
           </UButton>
         </div>
       </div>
-      <UTable
+      <DataTable
         :data="students"
         :columns="studentColumns"
-        empty="Aucun étudiant ajouté."
+        empty-text="Aucun étudiant ajouté."
       >
         <template #action-cell="{ row }">
           <UButton
@@ -567,7 +585,7 @@ function addRoom(room: string) {
             @click="removeStudent(row.original.numEtu)"
           />
         </template>
-      </UTable>
+      </DataTable>
     </div>
   </UDashboardPanel>
 </template>
