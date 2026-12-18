@@ -24,6 +24,9 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const colorMode = useColorMode()
+defineExpose({
+  refresh: () => refresh()
+})
 
 const { data: students, refresh } = await useFetch<StudentInfo[]>('/api/students/searches/summary', {
   method: 'GET',
@@ -56,11 +59,12 @@ const UTooltip = resolveComponent('UTooltip')
 const favoriteColumn: TableColumn<StudentInfo>[] = props.hasFavorites
   ? [{
       id: 'pin',
+      header: 'Favoris',
       cell: ({ row }) =>
         h(UTooltip, {
           text: row.getIsPinned() ? 'Retirer des favoris' : 'Ajouter aux favoris'
         },
-        h(UButton, {
+        () => h(UButton, {
           'icon': row.getIsPinned() ? 'i-lucide-bookmark-check' : 'i-lucide-bookmark',
           'color': row.getIsPinned() ? 'primary' : 'neutral',
           'variant': row.getIsPinned() ? 'soft' : 'outline',
@@ -197,10 +201,6 @@ async function deleteStudentFromFavorite(student: StudentInfo) {
 
   pinnedStudents.value = pinnedStudents.value.filter(s => s.numEtu !== student.numEtu)
 }
-
-defineExpose({
-  refreshStudents: refresh
-})
 </script>
 
 <template>

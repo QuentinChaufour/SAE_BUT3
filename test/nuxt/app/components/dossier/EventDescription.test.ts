@@ -1,4 +1,4 @@
-import { UButton, UForm, UInput, UInputMenu, UModal, UTextarea } from '#components'
+import { UButton, UForm, UInput, UModal, UTextarea } from '#components'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { defineComponent, h } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -270,7 +270,7 @@ describe('EventDescription', () => {
         stubs: { ContactForm: ContactFormStub }
       }
     })
-    const contactMenu = wrapper.findComponent(UInputMenu)
+    const contactMenu = wrapper.findComponent({ name: 'UInputMenu' })
 
     await contactMenu.vm.$emit('update:searchTerm', 'Marie')
     await contactMenu.vm.$emit('update:open', true)
@@ -293,7 +293,7 @@ describe('EventDescription', () => {
       dossierId: 12
     })
 
-    await wrapper.findComponent(UInputMenu).vm.$emit('create')
+    await wrapper.findComponent({ name: 'UInputMenu' }).vm.$emit('create')
     const modal = wrapper.findAllComponents(UModal)[0]!
     expect(modal.props('open')).toBe(true)
 

@@ -15,7 +15,6 @@ function toDossier(search: RechercheStageWithEntreprise) {
   console.log('toDossier', search)
   navigateTo(`/student/dossier/${search.idRecherche}`)
 }
-
 </script>
 
 <template>

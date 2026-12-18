@@ -356,7 +356,8 @@ describe('StudentSummaryList', () => {
     ] as const) {
       const favoriteRow = { ...row, getIsPinned: () => isPinned, pin: vi.fn() }
       const tooltip = getVNode(favoriteColumn.cell?.({ row: favoriteRow }))
-      const button = (tooltip.children as Array<{ props?: Record<string, unknown> }> | undefined)?.[0]
+      const tooltipSlot = tooltip.children as (() => unknown) | { default: () => unknown }
+      const button = getVNode(typeof tooltipSlot === 'function' ? tooltipSlot() : tooltipSlot.default())
       expect(button?.props?.['aria-label']).toBe(expectedLabel)
       const onClick = button?.props?.onClick
       expect(onClick).toBeTypeOf('function')

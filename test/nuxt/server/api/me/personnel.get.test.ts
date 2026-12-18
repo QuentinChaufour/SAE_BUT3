@@ -59,7 +59,8 @@ describe('GET /api/me/personnel', () => {
     expect(checkAuth).toHaveBeenCalledWith(event, [UserRole.Teacher, UserRole.Secretary])
     expect(prisma.anneeEnseignant.findMany).toHaveBeenCalledWith({
       where: { numEnseignant: 'p123' },
-      select: { Departement: { select: { idDepartement: true, nom: true, anneeActuelle: true } } }
+      select: { Departement: { select: { idDepartement: true, nom: true, anneeActuelle: true } } },
+      distinct: ['idDepartement']
     })
     expect(prisma.inscription.findMany).toHaveBeenCalledWith({
       where: {
