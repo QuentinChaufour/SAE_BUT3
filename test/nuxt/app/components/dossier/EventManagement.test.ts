@@ -42,9 +42,13 @@ const TimelineStub = defineComponent({
     items: { type: Array, required: true }
   },
   emits: ['select'],
-  setup(props, { emit }) {
+  setup(props, { emit, slots }) {
     return () => h('div', [
-      ...(props.items as Array<{ title: string }>).map(item => h('p', item.title)),
+      ...(props.items as Array<Record<string, unknown> & { title: string }>).flatMap(item => [
+        h('p', item.title),
+        slots.date?.({ item }),
+        slots.title?.({ item })
+      ]),
       h('button', {
         'data-testid': 'select-event',
         'onClick': () => emit('select', new Event('click'), events[1])
@@ -59,8 +63,14 @@ const SlideoverStub = defineComponent({
     open: { type: Boolean, default: false }
   },
   emits: ['update:open'],
-  setup(props, { slots }) {
-    return () => h('section', { 'data-open': props.open }, slots.body?.())
+  setup(props, { emit, slots }) {
+    return () => h('section', { 'data-open': props.open }, [
+      h('button', {
+        'data-testid': 'close-details',
+        'onClick': () => emit('update:open', false)
+      }, 'Close details'),
+      props.open ? slots.body?.() : null
+    ])
   }
 })
 
@@ -98,6 +108,7 @@ describe('EventsManagement', () => {
       expect.objectContaining({ title: 'Premier événement', description: 'Premier événement', icon: '' }),
       expect.objectContaining({ title: 'Deuxième événement', description: 'Deuxième événement', icon: '' })
     ])
+    expect(wrapper.text()).toContain('01/11/2026')
   })
 
   it('reverses the timeline when the sort button is clicked', async () => {
@@ -143,6 +154,18 @@ describe('EventsManagement', () => {
     expect(wrapper.find('[data-open="true"]').exists()).toBe(true)
   })
 
+  it('closes the details panel when the slideover updates its open state', async () => {
+    const wrapper = await mountManagement({ dossierId: 12, events })
+
+    await wrapper.find('[data-testid="select-event"]').trigger('click')
+    expect(wrapper.find('[data-open="true"]').exists()).toBe(true)
+
+    await wrapper.find('[data-testid="close-details"]').trigger('click')
+    await nextTick()
+
+    expect(wrapper.find('[data-open="false"]').exists()).toBe(true)
+  })
+
   it('forwards updated events and closes the details panel', async () => {
     const wrapper = await mountManagement({ dossierId: 12, events })
     await wrapper.find('[data-testid="select-event"]').trigger('click')
@@ -165,5 +188,19 @@ describe('EventsManagement', () => {
 
     expect(wrapper.findComponent(EventsManagement).emitted('deleted')).toEqual([[events[1]]])
     expect(wrapper.find('[data-open="true"]').exists()).toBe(false)
+  })
+
+  it('ignores a delete event when no event is selected', async () => {
+    const wrapper = await mountManagement({ dossierId: 12, events })
+    const component = wrapper.findComponent(EventsManagement)
+    const vm = component.vm as unknown as {
+      selectedEvent: EventInfo | null
+      deleteEvent: () => void
+    }
+
+    vm.selectedEvent = null
+    vm.deleteEvent()
+
+    expect(component.emitted('deleted')).toBeUndefined()
   })
 })

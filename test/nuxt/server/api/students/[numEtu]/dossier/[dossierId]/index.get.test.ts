@@ -58,6 +58,7 @@ describe('GET /api/students/[numEtu]/dossier/:dossierId', () => {
       description: 'Recherche de stage',
       titre: 'Stage développeur',
       alternance: true,
+      status: true,
       Entreprise: {
         nom: 'Entreprise',
         adresse: '1 rue de Paris',
@@ -85,6 +86,7 @@ describe('GET /api/students/[numEtu]/dossier/:dossierId', () => {
         description: true,
         titre: true,
         alternance: true,
+        status: true,
         Entreprise: {
           select: {
             nom: true,

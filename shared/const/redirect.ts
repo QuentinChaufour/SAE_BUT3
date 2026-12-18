@@ -10,8 +10,9 @@ export function getRoleRedirectPath(role: UserRole): string {
     case UserRole.Student:
       return '/student/search'
     case UserRole.Secretary:
-    case UserRole.Teacher:
       return '/dashboard'
+    case UserRole.Teacher:
+      return '/students'
     case UserRole.Admin:
       return '/departments'
   }

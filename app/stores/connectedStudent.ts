@@ -67,8 +67,7 @@ export const useConnectedStudentStore = defineStore('connectedStudent', {
 
       try {
         const headers = import.meta.server ? useRequestHeaders(['cookie']) : undefined
-        const response = await $fetch('/api/me/student', { headers })
-
+        const response = await $fetch<APIConnectedStudent[]>('/api/me/student', { headers })
         this.promotions = response
         this.loaded = true
       } catch (error) {

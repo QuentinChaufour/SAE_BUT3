@@ -6,11 +6,16 @@ import UserRole from '~~/shared/types/role'
 
 vi.mock('~~/server/utils/prisma', () => ({
   prisma: {
+    $transaction: vi.fn(),
     demarcheEvenement: {
-      create: vi.fn()
+      create: vi.fn(),
+      findMany: vi.fn()
     },
     demarcheRechercheContact: {
       findMany: vi.fn()
+    },
+    rechercheStage: {
+      update: vi.fn()
     }
   }
 }))
@@ -67,6 +72,11 @@ const body = {
 describe('POST /api/students/[numEtu]/dossier/:dossierId/evenements', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
+    vi.mocked(prisma.$transaction).mockImplementation(async callback =>
+      callback(prisma as never)
+    )
+    vi.mocked(prisma.demarcheEvenement.findMany).mockResolvedValue([])
+    vi.mocked(prisma.rechercheStage.update).mockResolvedValue({} as never)
     handler = (await import(
       '~~/server/api/students/[numEtu]/dossier/[dossierId]/evenements/index.post'
     )).default
@@ -169,9 +179,7 @@ describe('POST /api/students/[numEtu]/dossier/:dossierId/evenements', () => {
       }
     } as unknown as H3Event
 
-    const response = await handler(event)
-
-    expect(response).toMatchObject({ statusCode: 500 })
+    await expect(handler(event)).rejects.toMatchObject({ statusCode: 500 })
     expect(prisma.demarcheRechercheContact.findMany).not.toHaveBeenCalled()
   })
 

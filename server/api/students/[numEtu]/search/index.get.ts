@@ -98,7 +98,7 @@ defineRouteMeta({
 export default defineEventHandler(async (event) => {
   const { numEtu } = await getValidatedRouterParams(event, paramsSchema.parse)
 
-  await checkAuthWithOnlySelfStudentData(event, numEtu, [UserRole.Student, UserRole.Secretary, UserRole.Admin])
+  await checkAuthWithOnlySelfStudentData(event, numEtu, [UserRole.Student, UserRole.Teacher, UserRole.Secretary, UserRole.Admin])
 
   const { idInscription } = await getValidatedQuery(event, querySchema.parse)
 

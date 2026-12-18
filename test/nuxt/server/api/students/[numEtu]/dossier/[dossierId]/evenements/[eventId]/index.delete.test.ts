@@ -1,8 +1,13 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { unlink } from 'node:fs/promises'
 import type { H3Event } from 'h3'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { prisma } from '~~/server/utils/prisma'
 import UserRole from '~~/shared/types/role'
+
+vi.mock('node:fs/promises', () => ({
+  unlink: vi.fn()
+}))
 
 vi.mock('~~/server/utils/prisma', () => ({
   prisma: {
@@ -58,6 +63,7 @@ describe('DELETE /api/students/[numEtu]/dossier/:dossierId/evenements/:eventId',
   beforeEach(async () => {
     vi.clearAllMocks()
     vi.mocked(prisma.demarcheEvenement.findUnique).mockResolvedValue({ LienPj: [] } as never)
+    vi.mocked(unlink).mockResolvedValue(undefined)
     vi.mocked(prisma.$transaction).mockImplementation(
       async callback => callback({
         demarcheRechercheContact: prisma.demarcheRechercheContact,
@@ -70,6 +76,8 @@ describe('DELETE /api/students/[numEtu]/dossier/:dossierId/evenements/:eventId',
       '~~/server/api/students/[numEtu]/dossier/[dossierId]/evenements/[eventId]/index.delete'
     )).default
   })
+
+  afterEach(() => vi.restoreAllMocks())
 
   it('delete an event and its associated contacts', async () => {
     vi.mocked(prisma.demarcheRechercheContact.deleteMany).mockResolvedValue({ count: 2 })
@@ -101,6 +109,42 @@ describe('DELETE /api/students/[numEtu]/dossier/:dossierId/evenements/:eventId',
     ).toBeLessThan(
       vi.mocked(prisma.demarcheEvenement.delete).mock.invocationCallOrder[0]!
     )
+    expect(response).toEqual({ statusCode: 204 })
+  })
+
+  it('continues deleting the event and attachments if a file cannot be removed', async () => {
+    const filePath = '/uploads/event.pdf'
+    const fileError = new Error('File is unavailable')
+    vi.mocked(prisma.demarcheEvenement.findUnique).mockResolvedValue({
+      LienPj: [
+        {
+          PieceJointe: {
+            idPieceJointe: 7,
+            chemin: filePath
+          }
+        }
+      ]
+    } as never)
+    vi.mocked(unlink).mockRejectedValue(fileError)
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    const event = {
+      context: {
+        params: { numEtu, dossierId, eventId }
+      }
+    } as unknown as H3Event
+
+    const response = await handler(event)
+
+    expect(unlink).toHaveBeenCalledWith(filePath)
+    expect(consoleError).toHaveBeenCalledWith(
+      `Failed to delete file at ${filePath}:`,
+      fileError
+    )
+    expect(prisma.pieceJointe.delete).toHaveBeenCalledWith({
+      where: { idPieceJointe: 7 }
+    })
+    expect(prisma.demarcheEvenement.delete).toHaveBeenCalled()
     expect(response).toEqual({ statusCode: 204 })
   })
 

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import CreateSearchModal from '~/components/student/search/CreateSearchModal.vue'
 import StudentSearchTable from '~/components/student/search/StudentSearchTable.vue'
-import type { RechercheStage } from '~~/generated/prisma/client'
 import UserRole from '~~/shared/types/role'
 
 const session = useUserSession()
@@ -12,7 +11,8 @@ definePageMeta({
   role: UserRole.Student
 })
 
-function onCreateSearch(search: RechercheStage) {
+function toDossier(search: RechercheStageWithEntreprise) {
+  console.log('toDossier', search)
   navigateTo(`/student/dossier/${search.idRecherche}`)
 }
 </script>
@@ -26,7 +26,7 @@ function onCreateSearch(search: RechercheStage) {
         </template>
 
         <template #right>
-          <CreateSearchModal @created="onCreateSearch" />
+          <CreateSearchModal @created="(search) => navigateTo(`/student/dossier/${search.idRecherche}`)" />
         </template>
       </UDashboardNavbar>
     </template>
@@ -36,7 +36,8 @@ function onCreateSearch(search: RechercheStage) {
         :num-etu="session.user.value!.numId"
         :id-inscription="store.getSelectedPromotion!.idInscription"
         :read-only="store.isreadOnlyYear"
-        @edit="(search) => navigateTo(`/student/dossier/${search.idRecherche}`)"
+        @selected="(search) => toDossier(search)"
+        @edit="(search) => toDossier(search)"
       />
     </template>
   </UDashboardPanel>

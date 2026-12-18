@@ -6,14 +6,13 @@ import type {
   PieceJointe,
   RechercheStage
 } from '~~/generated/prisma/client'
-import { Recherche_Stage_Status } from '~~/generated/prisma/enums'
 import type { APIResponse } from '~~/shared/types/apiResponse'
 import type { EventInfo } from '~~/shared/types/event'
 import type { ContactInfo } from '~~/shared/types/contact'
 
 type DossierFull = Pick<
   RechercheStage,
-  'idRecherche' | 'titre' | 'description' | 'alternance'
+  'idRecherche' | 'titre' | 'description' | 'alternance' | 'status'
 > & {
   Entreprise: Pick<
     Entreprise,
@@ -57,13 +56,6 @@ export const useDossierStore = defineStore('dossier', {
 
   getters: {
     /**
-     * Get the search status of the last event for the current dossier.
-     * @param state the store State
-     * @returns The state of the last event
-     */
-    getStatus: state => state.events[0]?.status ?? Recherche_Stage_Status.AttenteEnvoi,
-
-    /**
      * Get the ID of the current dossier.
      * @param state the store State
      * @returns The ID of the current dossier, or null if no dossier is selected.
@@ -72,10 +64,9 @@ export const useDossierStore = defineStore('dossier', {
   },
 
   actions: {
-    async initState(idDossier: number) {
-      const session = useUserSession()
+    async initState(numEtu: string, idDossier: number) {
       const response = await $fetch<APIResponse<DossierFull>>(
-        `/api/students/${session.user.value?.numId}/dossier/${idDossier}`,
+        `/api/students/${numEtu}/dossier/${idDossier}`,
         { method: 'GET' }
       )
 
@@ -115,14 +106,28 @@ export const useDossierStore = defineStore('dossier', {
         })
       }
 
-      this.contacts = await this.fetchContacts()
+      this.contacts = await this.fetchContacts(numEtu)
     },
-    async updateDossier(state: { description: string, titre: string, alternance: boolean }) {
+    refreshDossierStatus() {
+      if (!this.dossier || !(this.events.length > 1)) return
+
+      const lastEvent = this.events.reduce((latest, current) => {
+        if (!latest) return current
+
+        const latestDate = new Date(latest.date)
+        const currentDate = new Date(current.date)
+        return currentDate > latestDate ? current : latest
+      }, this.events[0])
+
+      if (lastEvent) {
+        this.dossier.status = lastEvent.status
+      }
+    },
+    async updateDossier(numEtu: string, state: { description: string, titre: string, alternance: boolean }) {
       if (!this.dossier) throw new Error('No dossier selected')
 
       try {
-        const session = useUserSession()
-        const response = await $fetch<APIResponse<null>>(`/api/students/${session.user.value?.numId}/dossier/${this.getDossierId}`, {
+        const response = await $fetch<APIResponse<null>>(`/api/students/${numEtu}/dossier/${this.getDossierId}`, {
           method: 'PATCH',
           body: state
         })
@@ -139,11 +144,10 @@ export const useDossierStore = defineStore('dossier', {
         throw error
       }
     },
-    async deleteTag(tagToDelete: { idTag: number, nomTag: string }) {
+    async deleteTag(numEtu: string, tagToDelete: { idTag: number, nomTag: string }) {
       try {
         const index = this.dossierTags.indexOf(tagToDelete)
-        const session = useUserSession()
-        const response = await $fetch<APIResponse<null>>(`/api/students/${session.user.value?.numId}/dossier/${this.getDossierId}/tags/${tagToDelete.idTag}`, {
+        const response = await $fetch<APIResponse<null>>(`/api/students/${numEtu}/dossier/${this.getDossierId}/tags/${tagToDelete.idTag}`, {
           method: 'DELETE'
         })
 
@@ -159,14 +163,13 @@ export const useDossierStore = defineStore('dossier', {
         throw error
       }
     },
-    async addTag(newTag: { idTag: number, nomTag: string }) {
+    async addTag(numEtu: string, newTag: { idTag: number, nomTag: string }) {
       if (!this.dossierTags.find(tag => tag.idTag === newTag.idTag)) {
         this.dossierTags.push(newTag)
       }
 
       try {
-        const session = useUserSession()
-        const response = await $fetch<APIResponse<null>>(`/api/students/${session.user.value?.numId}/dossier/${this.getDossierId}/tags`, {
+        const response = await $fetch<APIResponse<null>>(`/api/students/${numEtu}/dossier/${this.getDossierId}/tags`, {
           method: 'POST',
           body: { tag: newTag.idTag }
         })
@@ -179,10 +182,9 @@ export const useDossierStore = defineStore('dossier', {
         throw error
       }
     },
-    async createEvent(event: EventInfo) {
+    async createEvent(numEtu: string, event: EventInfo) {
       try {
-        const session = useUserSession()
-        const response = await $fetch<APIResponse<EventInfo>>(`/api/students/${session.user.value?.numId}/dossier/${this.getDossierId}/evenements`, {
+        const response = await $fetch<APIResponse<EventInfo>>(`/api/students/${numEtu}/dossier/${this.getDossierId}/evenements`, {
           method: 'POST',
           body: {
             ...event,
@@ -205,8 +207,9 @@ export const useDossierStore = defineStore('dossier', {
           files: response.data.files
         })
 
-        this.contacts = await this.fetchContacts()
+        this.contacts = await this.fetchContacts(numEtu)
         this.orderEvents()
+        this.refreshDossierStatus()
 
         return response.data
       } catch (error) {
@@ -214,11 +217,10 @@ export const useDossierStore = defineStore('dossier', {
         throw error
       }
     },
-    async updateEvent(event: EventInfo) {
+    async updateEvent(numEtu: string, event: EventInfo) {
       const dossierId = this.getDossierId
       try {
-        const session = useUserSession()
-        const response = await $fetch<APIResponse<EventInfo>>(`/api/students/${session.user.value?.numId}/dossier/${dossierId}/evenements/${event.idDemarche}`, {
+        const response = await $fetch<APIResponse<EventInfo>>(`/api/students/${numEtu}/dossier/${dossierId}/evenements/${event.idDemarche}`, {
           method: 'PUT',
           body: {
             ...event,
@@ -245,18 +247,18 @@ export const useDossierStore = defineStore('dossier', {
           contacts: response.data.contacts,
           title: response.data.titre || 'Pas de titre'
         })
-        // TODO delete contact if no longer used in any event
-        this.contacts = await this.fetchContacts()
+
+        this.contacts = await this.fetchContacts(numEtu)
         this.orderEvents()
+        this.refreshDossierStatus()
       } catch (error) {
         console.error('Error updating event:', error)
         throw error
       }
     },
-    async deleteEvent(event: EventInfo) {
+    async deleteEvent(numEtu: string, event: EventInfo) {
       try {
-        const session = useUserSession()
-        const response = await $fetch<APIResponse<EventInfo>>(`/api/students/${session.user.value?.numId}/dossier/${this.getDossierId}/evenements/${event.idDemarche}`, {
+        const response = await $fetch<APIResponse<EventInfo>>(`/api/students/${numEtu}/dossier/${this.getDossierId}/evenements/${event.idDemarche}`, {
           method: 'DELETE'
         })
 
@@ -265,7 +267,8 @@ export const useDossierStore = defineStore('dossier', {
         }
 
         this.events = this.events.filter(e => e.idDemarche !== event.idDemarche)
-        this.contacts = await this.fetchContacts()
+        this.contacts = await this.fetchContacts(numEtu)
+        this.refreshDossierStatus()
       } catch (error) {
         console.error('Error deleting event:', error)
         throw error
@@ -317,15 +320,14 @@ export const useDossierStore = defineStore('dossier', {
       })
     },
 
-    async fetchContacts() {
-      const session = useUserSession()
-      const response = await $fetch<APIResponse<DemarcheContact[]>>(`/api/students/${session.user.value?.numId}/dossier/${this.getDossierId}/contacts`, {
+    async fetchContacts(numEtu: string) {
+      const response = await $fetch<APIResponse<DemarcheContact[]>>(`/api/students/${numEtu}/dossier/${this.getDossierId}/contacts`, {
         method: 'GET'
       })
       return response.data ?? []
     },
 
-    async uploadFiles(files: File[], eventId: number, dossierId: number) {
+    async uploadFiles(files: File[], numEtu: string, eventId: number, dossierId: number) {
       if (files.length === 0) return
 
       const formData = new FormData()
@@ -333,8 +335,7 @@ export const useDossierStore = defineStore('dossier', {
         formData.append('files', file)
       })
 
-      const session = useUserSession()
-      const response = await $fetch<APIResponse<EventFile[]>>(`/api/students/${session.user.value?.numId}/dossier/${dossierId}/evenements/${eventId}/files/upload`,
+      const response = await $fetch<APIResponse<EventFile[]>>(`/api/students/${numEtu}/dossier/${dossierId}/evenements/${eventId}/files/upload`,
         {
           method: 'POST',
           body: formData
@@ -353,9 +354,8 @@ export const useDossierStore = defineStore('dossier', {
       }
     },
 
-    async downloadFile(file: EventFile, eventId: number, dossierId: number) {
-      const session = useUserSession()
-      const response = await $fetch<Blob>(`/api/students/${session.user.value?.numId}/dossier/${dossierId}/evenements/${eventId}/files/${file.id}/download`, {
+    async downloadFile(file: EventFile, numEtu: string, eventId: number, dossierId: number) {
+      const response = await $fetch<Blob>(`/api/students/${numEtu}/dossier/${dossierId}/evenements/${eventId}/files/${file.id}/download`, {
         method: 'GET',
         responseType: 'blob'
       })
@@ -367,9 +367,8 @@ export const useDossierStore = defineStore('dossier', {
       return response
     },
 
-    async deleteFile(file: EventFile, eventId: number, dossierId: number) {
-      const session = useUserSession()
-      const response = await $fetch<APIResponse<null>>(`/api/students/${session.user.value?.numId}/dossier/${dossierId}/evenements/${eventId}/files/${file.id}`, {
+    async deleteFile(file: EventFile, numEtu: string, eventId: number, dossierId: number) {
+      const response = await $fetch<APIResponse<null>>(`/api/students/${numEtu}/dossier/${dossierId}/evenements/${eventId}/files/${file.id}`, {
         method: 'DELETE'
       })
 

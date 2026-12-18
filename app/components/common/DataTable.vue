@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T extends Record<string, unknown>">
 import type { TableColumn, TableRow } from '@nuxt/ui'
-import { getPaginationRowModel, type Column, type SortingState } from '@tanstack/vue-table'
+import { getPaginationRowModel, type Column, type SortingState, type RowPinningState, type TableMeta } from '@tanstack/vue-table'
 import { getSortableAscDescHeader } from '~/utils/table'
 
 const props = withDefaults(defineProps<{
@@ -12,6 +12,8 @@ const props = withDefaults(defineProps<{
   pageSize?: number
   emptyText?: string
   selectable?: boolean
+  pinned?: number[]
+  meta?: TableMeta<T>
 }>(), {
   data: undefined,
   sortable: false,
@@ -19,16 +21,59 @@ const props = withDefaults(defineProps<{
   searchPlaceholder: 'Rechercher...',
   pageSize: 10,
   emptyText: 'Aucune donnée disponible.',
-  selectable: false
+  selectable: false,
+  pinned: undefined
 })
 
 const emits = defineEmits<{
   selected: [row: T]
+  pinned: [row: T]
+  unpinned: [row: T]
 }>()
 
 const table = useTemplateRef('table')
 const pagination = ref({ pageIndex: 0, pageSize: props.pageSize })
 const sorting = ref<SortingState>([])
+const rowPinned = ref<RowPinningState>({
+  top: props.pinned?.map(row => `${row}`) ?? [],
+  bottom: []
+})
+
+watch(rowPinned, (newState, oldState) => {
+  if (!newState || !oldState) return
+
+  const oldIds = new Set([
+    ...(oldState.top ?? []),
+    ...(oldState.bottom ?? [])
+  ])
+  const newIds = new Set([
+    ...(newState.top ?? []),
+    ...(newState.bottom ?? [])
+  ])
+
+  const added = [...newIds].filter(id => !oldIds.has(id))
+  const deleted = [...oldIds].filter(id => !newIds.has(id))
+
+  const pinnedRowsAdded = added.map((rowId) => {
+    const row = table.value?.tableApi?.getRow(rowId)
+    return row?.original
+  })?.filter((row): row is T => row !== undefined)
+
+  const pinnedRowsDeleted = deleted.map((rowId) => {
+    const row = table.value?.tableApi?.getRow(rowId)
+    return row?.original
+  })?.filter((row): row is T => row !== undefined)
+
+  if (!pinnedRowsAdded && !pinnedRowsDeleted) return
+
+  for (const row of pinnedRowsAdded || []) {
+    emits('pinned', row)
+  }
+
+  for (const row of pinnedRowsDeleted || []) {
+    emits('unpinned', row)
+  }
+}, { deep: true })
 
 const search = ref('')
 const filteredData = computed(() => {
@@ -95,6 +140,7 @@ function rowSelected(_e: Event, row: TableRow<T>) {
     <!-- eslint-disable vue/no-parsing-error -->
     <UTable
       ref="table"
+      v-model:row-pinning="rowPinned"
       v-model:sorting="sorting"
       v-model:pagination="pagination"
       :data="filteredData"
@@ -102,8 +148,12 @@ function rowSelected(_e: Event, row: TableRow<T>) {
       :pagination-options="{
         getPaginationRowModel: getPaginationRowModel()
       }"
+      :row-pinning-options="{
+        keepPinnedRows: false
+      }"
       :empty="emptyText"
       class="flex-1"
+      :meta="meta"
       @[props.selectable&&'select']="rowSelected"
     >
       <template

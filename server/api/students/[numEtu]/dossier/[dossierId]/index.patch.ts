@@ -101,7 +101,10 @@ export default defineEventHandler(async (event) => {
     where: {
       idRecherche: dossierId
     },
-    data: body
+    data: {
+      ...body,
+      dateDerniereModification: new Date().toISOString()
+    }
   })
 
   if (!dossier) {

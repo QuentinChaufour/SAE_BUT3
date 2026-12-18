@@ -52,3 +52,22 @@ export async function checkAuthWithDepartmentsCheck(event: H3Event, idDepartemen
   await checkDepartmentAccess(session, idDepartement)
   return session
 }
+
+/**
+ * Vérifie si l'utilisateur est authentifié et si son rôle est autorisé. Assure à l'utilisateur de ne pouvoir accéder qu'à ses propres données.
+ * @param event L'événement de la requête.
+ * @param numTarget Le numéro d'identification de la personne dont les données sont demandées.
+ * @param allowedRoles Les rôles autorisés pour accéder à la ressource. Si non fourni, tous les rôles sont autorisés.
+ * @returns Une promesse avec la session de l'utilisateur si l'authentification est réussie et que le rôle est autorisé.
+ */
+export async function checkAuthWithOnlySelfData(event: H3Event, numTarget: string, allowedRoles?: UserRole[]): Promise<UserSessionRequired> {
+  const session = await checkAuth(event, allowedRoles)
+  if (session.user.numId !== numTarget) {
+    throw createError({
+      statusCode: 403,
+      message: 'Forbidden'
+    })
+  }
+
+  return session
+}

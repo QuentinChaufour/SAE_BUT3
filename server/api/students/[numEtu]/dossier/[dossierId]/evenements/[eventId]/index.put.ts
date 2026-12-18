@@ -142,77 +142,106 @@ export default defineEventHandler(async (event) => {
 
   const body = await readValidatedBody(event, bodySchema.parse)
 
-  const updatedEvent = await prisma.demarcheEvenement.update({
-    where: {
-      idRecherche: dossierId,
-      idDemarche: eventId
-    },
-    data: {
-      titre: body.titre,
-      description: body.description,
-      date: new Date(body.date),
-      source: body.source,
-      status: body.status
+  const [updatedEvent, newEventContacts] = await prisma.$transaction(async (ctx) => {
+    const updatedEvent = await ctx.demarcheEvenement.update({
+      where: {
+        idRecherche: dossierId,
+        idDemarche: eventId
+      },
+      data: {
+        titre: body.titre,
+        description: body.description,
+        date: new Date(body.date),
+        source: body.source,
+        status: body.status
+      }
+    })
+
+    if (!updatedEvent) {
+      throw createError({
+        statusCode: 404,
+        message: 'Impossible de trouver l\'événement à mettre à jour'
+      })
     }
-  })
 
-  if (!updatedEvent) {
-    return sendError(event, createError({
-      statusCode: 404,
-      message: 'Impossible de trouver l\'événement à mettre à jour'
-    }))
-  }
-
-  const oldContactsIds = await prisma.demarcheRechercheContact.findMany({
-    where: {
-      idDemarche: updatedEvent.idDemarche
-    },
-    select: {
-      DemarcheContact: {
-        select: {
-          idContact: true
+    const oldContactsIds = await ctx.demarcheRechercheContact.findMany({
+      where: {
+        idDemarche: updatedEvent.idDemarche
+      },
+      select: {
+        DemarcheContact: {
+          select: {
+            idContact: true
+          }
         }
       }
-    }
-  }).then(contacts => contacts.map(c => c.DemarcheContact.idContact))
+    }).then(contacts => contacts.map(c => c.DemarcheContact.idContact))
 
-  // Add new contacts
-  await Promise.all(
-    body.contacts
-      .filter(contactId => !oldContactsIds.includes(contactId))
-      .map(contactId =>
-        prisma.demarcheRechercheContact.create({
-          data: {
-            idDemarche: updatedEvent.idDemarche,
-            idContact: contactId
-          }
-        })
-      )
-  )
+    // TODO createMany
 
-  await Promise.all(
-    oldContactsIds
-      .filter(contactId => !body.contacts.includes(contactId))
-      .map(contactId =>
-        prisma.demarcheRechercheContact.delete({
-          where: {
-            idDemarche_idContact: {
-              idContact: contactId,
-              idDemarche: updatedEvent.idDemarche
+    // Add new contacts
+    await Promise.all(
+      body.contacts
+        .filter(contactId => !oldContactsIds.includes(contactId))
+        .map(contactId =>
+          ctx.demarcheRechercheContact.create({
+            data: {
+              idDemarche: updatedEvent.idDemarche,
+              idContact: contactId
             }
-          }
-        })
-      )
-  )
+          })
+        )
+    )
 
-  const newEventContacts = await prisma.demarcheRechercheContact.findMany({
-    where: {
-      idDemarche: updatedEvent.idDemarche
-    },
-    select: {
-      DemarcheContact: true
-    }
-  }).then(contacts => contacts.map(c => c.DemarcheContact))
+    await Promise.all(
+      oldContactsIds
+        .filter(contactId => !body.contacts.includes(contactId))
+        .map(contactId =>
+          ctx.demarcheRechercheContact.delete({
+            where: {
+              idDemarche_idContact: {
+                idContact: contactId,
+                idDemarche: updatedEvent.idDemarche
+              }
+            }
+          })
+        )
+    )
+
+    const newEventContacts = await ctx.demarcheRechercheContact.findMany({
+      where: {
+        idDemarche: updatedEvent.idDemarche
+      },
+      select: {
+        DemarcheContact: true
+      }
+    }).then(contacts => contacts.map(c => c.DemarcheContact))
+
+    const lastEventStatus = await ctx.demarcheEvenement.findMany({
+      where: {
+        idRecherche: dossierId
+      },
+      select: {
+        status: true
+      },
+      orderBy: {
+        date: 'desc'
+      },
+      take: 1
+    }).then(events => events?.[0]?.status)
+
+    await ctx.rechercheStage.update({
+      where: {
+        idRecherche: dossierId
+      },
+      data: {
+        status: lastEventStatus,
+        dateDerniereModification: new Date().toISOString()
+      }
+    })
+
+    return [updatedEvent, newEventContacts]
+  })
 
   return {
     statusCode: 200,

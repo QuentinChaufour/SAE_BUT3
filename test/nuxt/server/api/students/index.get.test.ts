@@ -2,14 +2,16 @@ import type { H3Event } from 'h3'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
-  findManyStudent: vi.fn(),
+  findManyStage: vi.fn(),
+  countStage: vi.fn(),
   checkAuthWithDepartmentsCheck: vi.fn()
 }))
 
 vi.mock('~~/server/utils/prisma', () => ({
   prisma: {
-    etudiant: {
-      findMany: mocks.findManyStudent
+    stage: {
+      findMany: mocks.findManyStage,
+      count: mocks.countStage
     }
   }
 }))
@@ -31,101 +33,98 @@ vi.stubGlobal(
   async (
     event: H3Event,
     parse: (query: unknown) => unknown
-  ) => parse(event.context.query ?? {})
+  ) => parse(event.context.query)
 )
 
-const students = [
-  { numEtu: 'o12345678', nom: 'Dupont', prenom: 'Jean', email: 'jean@example.test' },
-  { numEtu: 'o87654321', nom: 'Martin', prenom: 'Claire', email: null }
-]
-
-const baseArgs = {
-  where: {
-    Inscription: {
-      some: {
-        Formation: { idDepartement: 7 }
-      }
-    }
-  },
-  select: {
-    numEtu: true,
-    nom: true,
-    prenom: true,
-    email: true
-  },
-  take: 10,
-  orderBy: { numEtu: 'asc' }
+const baseQuery = {
+  year: '2025-2026',
+  idDepartement: '7'
 }
 
-function createEvent(query: Record<string, unknown> = { department_id: '7' }): H3Event {
+function createEvent(query: Record<string, unknown> = baseQuery): H3Event {
   return { context: { query } } as unknown as H3Event
 }
 
-let handler: typeof import('~~/server/api/students/index.get')['default']
-
-describe('GET /api/students', () => {
-  beforeEach(async () => {
+describe('GET /api/students/stages', () => {
+  beforeEach(() => {
     vi.clearAllMocks()
-    mocks.findManyStudent.mockResolvedValue(students)
-    handler = (await import('~~/server/api/students/index.get')).default
+    mocks.findManyStage.mockResolvedValue([
+      { idStage: 1, numEtu: 'E001' },
+      { idStage: 2, numEtu: 'E002' }
+    ])
+    mocks.countStage.mockResolvedValue(42)
   })
 
-  it('returns students in numerical order', async () => {
-    await expect(handler(createEvent())).resolves.toEqual(students)
-    expect(mocks.findManyStudent).toHaveBeenCalledWith(baseArgs)
-  })
+  it('charge la première page avec les relations nécessaires', async () => {
+    const handler = (await import('~~/server/api/students/stages.get')).default
 
-  it('filters students by department', async () => {
-    await handler(createEvent({ department_id: '7' }))
-    expect(mocks.findManyStudent).toHaveBeenCalledWith({
-      ...baseArgs,
-      where: {
+    await expect(handler(createEvent({ ...baseQuery, page: '1' }))).resolves.toEqual({
+      listStage: [
+        { idStage: 1, numEtu: 'E001' },
+        { idStage: 2, numEtu: 'E002' }
+      ],
+      total: 42
+    })
+
+    expect(mocks.findManyStage).toHaveBeenCalledWith(expect.objectContaining({
+      skip: 0,
+      take: 20,
+      include: {
+        TuteurEntreprise: {
+          include: { Entreprise: true }
+        },
+        Enseignant: true,
         Inscription: {
-          some: {
-            Formation: { idDepartement: 7 }
-          }
+          include: { Etudiant: true }
         }
       }
+    }))
+    expect(mocks.countStage).toHaveBeenCalledOnce()
+  })
+
+  it('charge la deuxième page à partir du vingt-et-unième stage', async () => {
+    const handler = (await import('~~/server/api/students/stages.get')).default
+
+    await handler(createEvent({ ...baseQuery, page: '2' }))
+
+    expect(mocks.findManyStage).toHaveBeenCalledWith(expect.objectContaining({
+      skip: 20,
+      take: 20
+    }))
+  })
+
+  it('utilise la page 1 lorsque le paramètre page est absent', async () => {
+    const handler = (await import('~~/server/api/students/stages.get')).default
+
+    await handler(createEvent())
+
+    expect(mocks.findManyStage).toHaveBeenCalledWith(expect.objectContaining({
+      skip: 0,
+      take: 20
+    }))
+  })
+
+  it('renvoie une liste vide avec le total réel', async () => {
+    mocks.findManyStage.mockResolvedValue([])
+    mocks.countStage.mockResolvedValue(0)
+
+    const handler = (await import('~~/server/api/students/stages.get')).default
+
+    await expect(handler(createEvent({ ...baseQuery, page: '1' }))).resolves.toEqual({
+      listStage: [],
+      total: 0
     })
   })
 
-  it('filters students by name, first name, or student number', async () => {
-    await handler(createEvent({ department_id: '7', search: 'Dupont' }))
-    expect(mocks.findManyStudent).toHaveBeenCalledWith({
-      ...baseArgs,
-      where: {
-        ...baseArgs.where,
-        OR: [
-          { nom: { contains: 'Dupont', mode: 'insensitive' } },
-          { prenom: { contains: 'Dupont', mode: 'insensitive' } },
-          { numEtu: { contains: 'Dupont', mode: 'insensitive' } }
-        ]
-      }
-    })
-  })
+  it('compte le nombre total même lorsque le nombre de résultats est inférieur à 20', async () => {
+    mocks.findManyStage.mockResolvedValue([{ idStage: 1, numEtu: 'E001' }])
+    mocks.countStage.mockResolvedValue(21)
 
-  it('combines department and text filters', async () => {
-    await handler(createEvent({ department_id: '7', search: 'o5555555' }))
-    expect(mocks.findManyStudent).toHaveBeenCalledWith({
-      ...baseArgs,
-      where: {
-        Inscription: {
-          some: {
-            Formation: { idDepartement: 7 }
-          }
-        },
-        OR: [
-          { nom: { contains: 'o5555555', mode: 'insensitive' } },
-          { prenom: { contains: 'o5555555', mode: 'insensitive' } },
-          { numEtu: { contains: 'o5555555', mode: 'insensitive' } }
-        ]
-      }
-    })
-  })
+    const handler = (await import('~~/server/api/students/stages.get')).default
 
-  it('rejects invalid department ids and overly long searches', async () => {
-    await expect(handler(createEvent({ department_id: '0' }))).rejects.toThrow()
-    await expect(handler(createEvent({ search: 'a'.repeat(101) }))).rejects.toThrow()
-    expect(mocks.findManyStudent).not.toHaveBeenCalled()
+    await expect(handler(createEvent({ ...baseQuery, page: '1' }))).resolves.toEqual({
+      listStage: [{ idStage: 1, numEtu: 'E001' }],
+      total: 21
+    })
   })
 })

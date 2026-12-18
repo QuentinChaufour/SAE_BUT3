@@ -81,7 +81,10 @@ describe('PATCH /api/students/[numEtu]/dossier/:dossierId', () => {
     expect(prisma.rechercheStage.update).toHaveBeenCalledTimes(1)
     expect(prisma.rechercheStage.update).toHaveBeenCalledWith({
       where: { idRecherche: 12 },
-      data: body
+      data: {
+        ...body,
+        dateDerniereModification: expect.any(String)
+      }
     })
     expect(response).toEqual({
       statusCode: 200,

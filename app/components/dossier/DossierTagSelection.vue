@@ -16,6 +16,7 @@ const dossierTags = computed(() => tags.value.map(tag => tag.nomTag))
 const optionTags = ref<{ idTag: number, nomTag: string }[]>([])
 const disabled = ref<boolean>(false)
 const dossierStore = useDossierStore()
+const session = useUserSession()
 
 watch(
   () => props.idDepartement,
@@ -73,9 +74,18 @@ async function updateDossierTags(newTags: string[]) {
 
   try {
     if (props.idDossier) {
+      if (!session.user.value?.numId) {
+        throw createError({
+          statusCode: 401,
+          statusMessage: 'User not authenticated to update dossier tags'
+        })
+      }
+
+      const numId = session.user.value?.numId
+
       await Promise.all([
-        ...toAdd.map(tag => dossierStore.addTag(tag)),
-        ...toRemove.map(tag => dossierStore.deleteTag(tag))
+        ...toAdd.map(tag => dossierStore.addTag(numId, tag)),
+        ...toRemove.map(tag => dossierStore.deleteTag(numId, tag))
       ])
     }
 
@@ -106,6 +116,12 @@ onMounted(async () => {
     await getDepartementTags(props.idDepartement)
   } catch (error) {
     console.warn(error)
+    disabled.value = true
+    toast.add({
+      color: 'error',
+      title: 'Erreur',
+      description: 'Impossible de récupérer les tags du département'
+    })
   }
 })
 </script>
