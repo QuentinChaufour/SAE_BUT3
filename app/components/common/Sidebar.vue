@@ -27,6 +27,11 @@ function getLinksByRole(role: UserRole | undefined): NavigationMenuItem[] {
           label: 'Enseignants',
           icon: 'i-lucide-users',
           to: '/teachers/'
+        },
+        {
+          label: 'Domaines',
+          icon: 'i-lucide-tag',
+          to: '/tags/'
         }
       ]
     case UserRole.Teacher:

@@ -26,7 +26,6 @@ const UAuthFormStub = {
   template: `
     <form @submit.prevent="$emit('submit', {
       data: {
-        login: 'o00000001',
         oldPassword: 'password123',
         newPassword: 'newPassword'
       }
@@ -61,7 +60,6 @@ describe('PasswordUpdate', () => {
 
     await authForm.vm.$emit('submit', {
       data: {
-        login: 'o00000001',
         oldPassword: 'password123',
         newPassword: 'newPassword'
       }
@@ -73,7 +71,6 @@ describe('PasswordUpdate', () => {
     expect(mocks.fetch).toHaveBeenCalledWith('/api/auth/password', {
       method: 'POST',
       body: {
-        login: 'o00000001',
         oldPassword: 'password123',
         newPassword: 'newPassword'
       }
@@ -81,7 +78,7 @@ describe('PasswordUpdate', () => {
 
     expect(mocks.toast.add).toHaveBeenCalledWith({
       color: 'success',
-      title: 'Connexion réussi !'
+      title: 'Mot de passe modifié avec succès, veuillez vous reconnecter.'
     })
   })
 
@@ -94,7 +91,6 @@ describe('PasswordUpdate', () => {
 
     await authForm.vm.$emit('submit', {
       data: {
-        login: 'o00000001',
         oldPassword: 'password123',
         newPassword: 'newPassword'
       }
@@ -106,7 +102,6 @@ describe('PasswordUpdate', () => {
     expect(mocks.fetch).toHaveBeenCalledWith('/api/auth/password', {
       method: 'POST',
       body: {
-        login: 'o00000001',
         oldPassword: 'password123',
         newPassword: 'newPassword'
       }
@@ -128,7 +123,6 @@ describe('PasswordUpdate', () => {
 
     await authForm.vm.$emit('submit', {
       data: {
-        login: 'o00000001',
         oldPassword: 'password123',
         newPassword: 'newPassword'
       }
@@ -149,7 +143,6 @@ describe('PasswordUpdate', () => {
     const authForm = wrapper.findComponent({ name: 'UAuthForm' })
     const schema = authForm.props('schema')
     const result = schema.safeParse({
-      login: 'o00000001',
       oldPassword: 'password123',
       newPassword: 'password123'
     })
@@ -171,7 +164,6 @@ describe('PasswordUpdate', () => {
 
     await authForm.vm.$emit('submit', {
       data: {
-        login: 'o00000001',
         oldPassword: 'password123',
         newPassword: 'newPassword'
       }

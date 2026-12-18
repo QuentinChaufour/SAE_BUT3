@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
-import { z } from 'zod/v4'
+import type { z } from 'zod/v4'
+import { changePasswordSchema, forceResetPasswordSchema } from '~~/shared/schemas/login'
 import ConfirmModal from '~/components/common/ConfirmModal.vue'
 
 /**
@@ -10,88 +11,119 @@ import ConfirmModal from '~/components/common/ConfirmModal.vue'
  * @emits passwordUpdated when the password has been successfully updated
  */
 
+const props = defineProps<{
+  forceReset?: boolean
+}>()
+
 const emits = defineEmits<{
   passwordUpdated: []
 }>()
 
 type LoginResponse = { success: true } | { error: false, message: string }
-const session = useUserSession()
 
-const fields = ref<AuthFormField[]>([
-  {
-    name: 'login',
-    type: 'text',
-    label: 'Nom d\'utilisateur',
-    placeholder: 'oXXXXXXX / pXXXXXXX',
-    defaultValue: session.user.value?.numId,
-    required: true
-  },
-  {
-    name: 'oldPassword',
-    type: 'password',
-    label: 'Ancien Mot de passe',
-    placeholder: 'Votre ancien mot de passe',
-    required: true
-  },
-  {
-    name: 'newPassword',
-    type: 'password',
-    label: 'Nouveau Mot de passe',
-    placeholder: 'Votre nouveau mot de passe',
-    required: true
-  }
-])
+type PasswordFormData = z.output<typeof changePasswordSchema> | z.output<typeof forceResetPasswordSchema>
 
-// Define the schema
-// TODO centraliser
-const schema = z
-  .object({
-    login: z.string().min(1, 'Champs Obligatoire'),
-    oldPassword: z.string().min(8, 'Minimum 8 caractères'),
-    newPassword: z.string().min(8, 'Minimum 8 caractères')
-  })
-  .refine(obj => obj.oldPassword !== obj.newPassword, {
-    path: ['newPassword'],
-    message: 'Le nouveau et l\'ancien mot de passe doivent être différent.'
-  })
+const fields = computed<AuthFormField[]>(() => props.forceReset
+  ? [
+      {
+        name: 'password',
+        type: 'password',
+        label: 'Nouveau mot de passe',
+        placeholder: 'Votre nouveau mot de passe',
+        required: true
+      },
+      {
+        name: 'password2',
+        type: 'password',
+        label: 'Confirmez votre nouveau mot de passe',
+        placeholder: 'Votre nouveau mot de passe',
+        required: true
+      }
+    ]
+  : [
+      {
+        name: 'oldPassword',
+        type: 'password',
+        label: 'Ancien mot de passe',
+        placeholder: 'Votre ancien mot de passe',
+        required: true
+      },
+      {
+        name: 'newPassword',
+        type: 'password',
+        label: 'Nouveau mot de passe',
+        placeholder: 'Votre nouveau mot de passe',
+        required: true
+      }
+    ])
+
+const schema = computed(() => props.forceReset ? forceResetPasswordSchema : changePasswordSchema)
+const description = computed(() => props.forceReset
+  ? 'Vous êtes invité à changer votre mot de passe pour continuer à utiliser l\'application.'
+  : 'Veuillez indiquer votre ancien et le nouveau mot de passe souhaité.')
 
 const toaster = useToast()
 const loading = ref<boolean>(false)
 const isConfirmModalOpen = ref<boolean>(false)
-const payload = ref<FormSubmitEvent<z.output<typeof schema>> | null>(null)
+const payload = ref<FormSubmitEvent<PasswordFormData> | null>(null)
 
 /**
  * Submit the form content to the API
  */
 async function onSubmit() {
-  let response: LoginResponse
-
   try {
-    response = await $fetch<LoginResponse>(`/api/auth/password`, {
-      method: 'POST',
-      body: {
-        login: payload.value?.data.login,
-        oldPassword: payload.value?.data.oldPassword,
-        newPassword: payload.value?.data.newPassword
+    const data = payload.value?.data
+    if (!data) throw new Error('Password form submitted without data')
+
+    if ('password' in data) {
+      await $fetch(`/api/auth/reset-password`, {
+        method: 'POST',
+        body: { password: data.password }
+      })
+
+      toaster.add({
+        color: 'success',
+        title: 'Mot de passe modifié avec succès !'
+      })
+    } else {
+      const response = await $fetch<LoginResponse>(`/api/auth/password`, {
+        method: 'POST',
+        body: {
+          oldPassword: data.oldPassword,
+          newPassword: data.newPassword
+        }
+      })
+
+      if (!('success' in response) || !response.success) {
+        throw new Error('Password change failed')
       }
-    })
 
-    if (!('success' in response) || !response.success) {
-      throw new Error('Password change failed')
+      toaster.add({
+        color: 'success',
+        title: 'Mot de passe modifié avec succès, veuillez vous reconnecter.'
+      })
     }
-
-    toaster.add({
-      color: 'success',
-      title: 'Connexion réussi !'
-    })
 
     // the password has successfully been updated
     emits('passwordUpdated')
+
+    navigateTo('/')
   } catch {
     toaster.add({
       color: 'error',
-      title: 'Connexion échoué !'
+      title: props.forceReset
+        ? 'Échec du changement de mot de passe.'
+        : 'Connexion échoué !'
     })
+  }
+}
+
+function handleSubmit(event: FormSubmitEvent<PasswordFormData>) {
+  payload.value = event
+  if (props.forceReset) {
+    onSubmit()
+  } else {
+    isConfirmModalOpen.value = true
   }
 }
 </script>
@@ -100,7 +132,7 @@ async function onSubmit() {
   <div class="flex justify-center items-center">
     <UAuthForm
       title="Changement de mot de passe"
-      description="Veuillez indiquer vos identifiant ainsi que votre nouveau mot de passe."
+      :description="description"
       icon="i-lucide-user"
       :fields="fields"
       :schema="schema"
@@ -110,17 +142,15 @@ async function onSubmit() {
       }"
       :loading="loading"
       class="w-full max-w-md p-5"
-      @submit="($event) => {
-        payload = $event;
-        isConfirmModalOpen = true
-      }"
+      @submit="handleSubmit"
     />
   </div>
 
   <ConfirmModal
+    v-if="!props.forceReset"
     v-model:open="isConfirmModalOpen"
     title="Confirmer le changement de mot de passe"
-    description="Êtes-vous sûr de vouloir changer votre mot de passe ?"
+    description="Êtes-vous sûr de vouloir changer votre mot de passe ? Vous serez déconnecté et devrez vous reconnecter avec votre nouveau mot de passe."
     @confirm="onSubmit()"
     @cancel="isConfirmModalOpen = false"
   />

@@ -28,7 +28,7 @@ vi.stubGlobal('getValidatedQuery', async (event: { query?: unknown }, validate: 
 )
 
 vi.mock('~~/server/utils/middleware', () => ({
-  checkAuth: vi.fn()
+  checkAuthWithDepartmentsCheck: vi.fn()
 }))
 
 describe('GET /api/classes/summary/stages', () => {

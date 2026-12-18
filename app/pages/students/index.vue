@@ -2,6 +2,8 @@
 import EtuList from '~/components/soutenance/EtuList.vue'
 import type { Stage } from '../../../shared/types/index'
 import UserRole from '~~/shared/types/role'
+import ImportStudentsModal from '~/components/students/ImportStudentsModal.vue'
+import AddStudentModal from '~/components/students/AddStudentModal.vue'
 
 definePageMeta({
   middleware: ['auth', 'role'],
@@ -23,7 +25,7 @@ const personnelStore = useConnectedPersonnelStore()
 
 async function load(pageVal: number) {
   try {
-    const data = await $fetch<{ listStage: Stage[], total: number }>(`/api/students/`, {
+    const data = await $fetch<{ listStage: Stage[], total: number }>(`/api/students/stages`, {
       query: {
         page: pageVal,
         year: personnelStore.getCurrentYear,
@@ -46,6 +48,21 @@ async function update() {
 }
 
 await load(page.value)
+
+// TEMP
+
+const isOpenImportStudentsModal = ref(false)
+const isOpenAddStudentModal = ref(false)
+
+const dropdownItems = [
+  {
+    label: 'Créer un étudiant',
+    icon: 'i-lucide-user-plus',
+    onClick: () => {
+      isOpenAddStudentModal.value = true
+    }
+  }
+]
 </script>
 
 <template>
@@ -53,6 +70,34 @@ await load(page.value)
     <UDashboardNavbar :title="'Etudiants'">
       <template #leading>
         <UDashboardSidebarCollapse />
+      </template>
+
+      <template #right>
+        <UFieldGroup>
+          <UButton
+            icon="i-heroicons-plus"
+            label="Importer"
+            color="primary"
+            variant="solid"
+            @click="isOpenImportStudentsModal = true"
+          />
+
+          <UDropdownMenu :items="dropdownItems">
+            <UButton
+              color="primary"
+              variant="soft"
+              icon="i-heroicons-chevron-down"
+            />
+          </UDropdownMenu>
+        </UFieldGroup>
+
+        <ImportStudentsModal
+          v-model:open="isOpenImportStudentsModal"
+        />
+
+        <AddStudentModal
+          v-model:open="isOpenAddStudentModal"
+        />
       </template>
     </UDashboardNavbar>
 

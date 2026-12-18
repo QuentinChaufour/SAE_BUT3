@@ -27,7 +27,7 @@ vi.stubGlobal(
 )
 
 vi.mock('~~/server/utils/middleware', () => ({
-  checkAuth: vi.fn()
+  checkAuthWithDepartmentsCheck: vi.fn()
 }))
 
 vi.stubGlobal(

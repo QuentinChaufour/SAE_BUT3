@@ -113,7 +113,7 @@ describe('pages/students/index.vue', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    expect(mocks.fetch).toHaveBeenCalledWith('/api/students/', {
+    expect(mocks.fetch).toHaveBeenLastCalledWith('/api/students/stages', {
       query: { page: 1 }
     })
 
@@ -156,7 +156,7 @@ describe('pages/students/index.vue', () => {
     await pagination.find('.validate-page').trigger('click')
     await flushPromises()
 
-    expect(mocks.fetch).toHaveBeenLastCalledWith('/api/students/', {
+    expect(mocks.fetch).toHaveBeenLastCalledWith('/api/students/stages', {
       query: { page: 2 }
     })
   })
