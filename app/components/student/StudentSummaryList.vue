@@ -4,6 +4,7 @@ import DataTable from '~/components/common/DataTable.vue'
 import StatusBadge from '~/components/dossier/StatusBadge.vue'
 import type { Etudiant, Recherche_Stage_Status } from '~~/generated/prisma/client'
 import textToColor from '~/utils/colors'
+import { getSortableSelectHeader, getSortableMultiSelectHeader } from '~/utils/table'
 import type { TableMeta, Row } from '@tanstack/vue-table'
 
 type baseProp = {
@@ -77,7 +78,8 @@ const favoriteColumn: TableColumn<StudentInfo>[] = props.hasFavorites
             }
           }
         })
-        )
+        ),
+        enableSorting: false
     }]
   : []
 
@@ -118,7 +120,14 @@ const columns: TableColumn<StudentInfo>[] = [
   },
   {
     id: 'promotion',
-    header: 'Promotion',
+    header: ({ column }) => getSortableSelectHeader(
+      column, 
+      'Promotion',
+      students.value ?? [],
+      'promotion',
+      (new Set(students.value?.map(student => student.promotion).filter((v): v is string => v !== undefined))).values().toArray() ?? [],
+      value => value
+    ),
     accessorFn: row => row.promotion,
     cell: ({ row }) =>
       h(
@@ -130,23 +139,26 @@ const columns: TableColumn<StudentInfo>[] = [
           style: { backgroundColor: textToColor(row.getValue('promotion'), colorMode.value) }
         },
         () => row.getValue('promotion')
-      )
+      ),
+    enableSorting: false
   },
   {
     id: 'statusRecherche',
+    accessorFn: row => row.statusRecherche,
     header: ({ column }) => getSortableSelectHeader(
-      column,
-      'Status',
-      students.value ?? [],
-      'statusRecherche',
-      Object.keys(DetailStatus),
-      value => DetailStatus[value as keyof typeof DetailStatus]?.label
-    ),
-    cell: ({ row }) => h(
-      StatusBadge,
-      {
-        status: row.original.statusRecherche as Recherche_Stage_Status | undefined
-      }),
+      column, 
+      'Status', 
+      students.value ?? [], 
+      'statusRecherche', 
+      Object.keys(DetailStatus), 
+      value => DetailStatus[value as keyof typeof DetailStatus]?.label),
+    cell: ({ row }) => 
+      h(
+        StatusBadge,
+        {
+          status: row.original.statusRecherche as Recherche_Stage_Status | undefined
+        }
+      ),
     enableSorting: false
   },
   {
@@ -213,6 +225,7 @@ async function deleteStudentFromFavorite(student: StudentInfo) {
       search-placeholder="Rechercher parmi les recherches..."
       :page-size="10"
       selectable
+      sortable
       :meta="tableMeta"
       @selected="(student: StudentInfo) => navigateTo(`/students/${student.numEtu}`) "
       @pinned="addStudentToFavorite"
