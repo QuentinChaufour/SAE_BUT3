@@ -1,7 +1,7 @@
 import { prisma } from '~~/server/utils/prisma'
 import { z } from 'zod'
 import UserRole from '~~/shared/types/role'
-import { checkAuth } from '~~/server/utils/middleware'
+import { checkAuthWithDepartmentsCheck } from '~~/server/utils/middleware'
 import { yearSchema } from '~~/shared/schemas/year'
 
 const paramsSchema = z.object({
@@ -66,13 +66,10 @@ defineRouteMeta({
 })
 
 export default defineEventHandler(async (event) => {
-  await checkAuth(event, [UserRole.Secretary, UserRole.Teacher])
-
-  // TODO: Ajouter des sécurités, dans la version actuelle, on peut accéder aux données des départements auquels on n'appartient pas.
-  // Il faut vérifier que l'utilisateur a le droit d'accéder aux données du département demandé.
+  const query = await getValidatedQuery(event, querySchema.parse)
+  await checkAuthWithDepartmentsCheck(event, query.idDept, [UserRole.Secretary, UserRole.Teacher])
 
   const params = await getValidatedRouterParams(event, paramsSchema.parse)
-  const query = await getValidatedQuery(event, querySchema.parse)
 
   return prisma.rechercheStage.findMany({
     where: {

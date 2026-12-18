@@ -23,7 +23,7 @@ vi.stubGlobal(
 )
 
 vi.mock('~~/server/utils/middleware', () => ({
-  checkAuth: vi.fn()
+  checkAuthWithDepartmentsCheck: vi.fn()
 }))
 
 describe('GET /api/teachers/list-quotas', () => {

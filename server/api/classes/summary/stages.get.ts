@@ -1,5 +1,5 @@
 import { prisma } from '~~/server/utils/prisma'
-import { checkAuth } from '~~/server/utils/middleware'
+import { checkAuthWithDepartmentsCheck } from '~~/server/utils/middleware'
 import UserRole from '~~/shared/types/role'
 import z from 'zod'
 import { departementIdSchema } from '~~/shared/schemas/departement'
@@ -56,9 +56,8 @@ defineRouteMeta({
 })
 
 export default defineEventHandler(async (event) => {
-  await checkAuth(event, [UserRole.Secretary, UserRole.Teacher])
-
   const query = await getValidatedQuery(event, querySchema.parse)
+  await checkAuthWithDepartmentsCheck(event, query.idDepartement, [UserRole.Secretary, UserRole.Teacher])
   const currentYear = query.currentYear
 
   const [formations, stages] = await prisma.$transaction([

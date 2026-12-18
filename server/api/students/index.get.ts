@@ -1,6 +1,6 @@
 import { prisma } from '~~/server/utils/prisma'
 import UserRole from '~~/shared/types/role'
-import { checkAuth } from '~~/server/utils/middleware'
+import { checkAuthWithDepartmentsCheck } from '~~/server/utils/middleware'
 import { z } from 'zod/v4'
 import type { EtudiantWhereInput } from '~~/generated/prisma/models'
 import { idDepartementSchema } from '~~/shared/schemas/department'
@@ -19,7 +19,7 @@ defineRouteMeta({
         name: 'department_id',
         in: 'query',
         description: 'Filtrer les étudiants rattachés à un département spécifique.',
-        required: false,
+        required: true,
         schema: { type: 'number' }
       },
       {
@@ -56,17 +56,13 @@ defineRouteMeta({
 })
 
 export default defineEventHandler(async (event) => {
-  await checkAuth(event, [UserRole.Secretary])
-
   const query = await getValidatedQuery(event, querySchema.parse)
+  await checkAuthWithDepartmentsCheck(event, query.department_id, [UserRole.Secretary])
 
-  const where: EtudiantWhereInput = {}
-  if (query.department_id) {
-    where['Inscription'] = {
+  const where: EtudiantWhereInput = {
+    Inscription: {
       some: {
-        Formation: {
-          idDepartement: query.department_id
-        }
+        Formation: { idDepartement: query.department_id }
       }
     }
   }

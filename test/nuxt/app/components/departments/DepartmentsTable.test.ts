@@ -9,11 +9,13 @@ const mocks = vi.hoisted(() => ({
   useFetch: vi.fn(),
   fetch: vi.fn(),
   refresh: vi.fn(),
+  navigateTo: vi.fn(),
   toast: { add: vi.fn() }
 }))
 
 mockNuxtImport('useFetch', () => mocks.useFetch)
 mockNuxtImport('$fetch', () => mocks.fetch)
+mockNuxtImport('navigateTo', () => mocks.navigateTo)
 mockNuxtImport('useToast', () => () => mocks.toast)
 
 const departments = [
@@ -131,7 +133,24 @@ describe('DepartementsTable', () => {
 
     const dropdown = wrapper.findAllComponents({ name: 'UDropdownMenu' }).find((menu) => {
       const items = menu.props('items') as { label: string, onSelect: () => void }[][]
-      return items[0]?.[1]?.label === 'Secrétariats'
+      return items[0]?.[2]?.label === 'Secrétariats'
+    })
+
+    expect(dropdown).toBeDefined()
+
+    const actions = dropdown!.props('items') as { label: string, onSelect: () => void }[][]
+    actions[0]![2]!.onSelect()
+
+    expect(wrapper.findComponent(DepartmentsTable).emitted('secretariats')?.[0]).toEqual([departments[0]])
+  })
+
+  it('navigates to department tags from the domains action', async () => {
+    mocks.navigateTo.mockClear()
+    const wrapper = await mountTable()
+
+    const dropdown = wrapper.findAllComponents({ name: 'UDropdownMenu' }).find((menu) => {
+      const items = menu.props('items') as { label: string, onSelect: () => void }[][]
+      return items[0]?.[1]?.label === 'Domaines'
     })
 
     expect(dropdown).toBeDefined()
@@ -139,7 +158,7 @@ describe('DepartementsTable', () => {
     const actions = dropdown!.props('items') as { label: string, onSelect: () => void }[][]
     actions[0]![1]!.onSelect()
 
-    expect(wrapper.findComponent(DepartmentsTable).emitted('secretariats')?.[0]).toEqual([departments[0]])
+    expect(mocks.navigateTo).toHaveBeenCalledWith('/departments/1/tags')
   })
 
   it('opens delete modal with selected department', async () => {
@@ -147,13 +166,13 @@ describe('DepartementsTable', () => {
 
     const dropdown = wrapper.findAllComponents({ name: 'UDropdownMenu' }).find((menu) => {
       const items = menu.props('items') as { label: string, onSelect: () => void }[][]
-      return items[0]?.[2]?.label === 'Supprimer'
+      return items[0]?.[3]?.label === 'Supprimer'
     })
 
     expect(dropdown).toBeDefined()
 
     const actions = dropdown!.props('items') as { label: string, onSelect: () => void }[][]
-    actions[0]![2]!.onSelect()
+    actions[0]![3]!.onSelect()
 
     await nextTick()
 
@@ -172,11 +191,11 @@ describe('DepartementsTable', () => {
 
     const dropdown = wrapper.findAllComponents({ name: 'UDropdownMenu' }).find((menu) => {
       const items = menu.props('items') as { label: string, onSelect: () => void }[][]
-      return items[0]?.[2]?.label === 'Supprimer'
+      return items[0]?.[3]?.label === 'Supprimer'
     })
 
     const actions = dropdown!.props('items') as { label: string, onSelect: () => void }[][]
-    actions[0]![2]!.onSelect()
+    actions[0]![3]!.onSelect()
 
     const modal = wrapper.findComponent(ConfirmModal)
 
@@ -203,11 +222,11 @@ describe('DepartementsTable', () => {
 
     const dropdown = wrapper.findAllComponents({ name: 'UDropdownMenu' }).find((menu) => {
       const items = menu.props('items') as { label: string, onSelect: () => void }[][]
-      return items[0]?.[2]?.label === 'Supprimer'
+      return items[0]?.[3]?.label === 'Supprimer'
     })
 
     const actions = dropdown!.props('items') as { label: string, onSelect: () => void }[][]
-    actions[0]![2]!.onSelect()
+    actions[0]![3]!.onSelect()
 
     const modal = wrapper.findComponent(ConfirmModal)
 
@@ -232,11 +251,11 @@ describe('DepartementsTable', () => {
 
     const dropdown = wrapper.findAllComponents({ name: 'UDropdownMenu' }).find((menu) => {
       const items = menu.props('items') as { label: string, onSelect: () => void }[][]
-      return items[0]?.[2]?.label === 'Supprimer'
+      return items[0]?.[3]?.label === 'Supprimer'
     })
 
     const actions = dropdown!.props('items') as { label: string, onSelect: () => void }[][]
-    actions[0]![2]!.onSelect()
+    actions[0]![3]!.onSelect()
     await nextTick()
 
     const modal = wrapper.findComponent(ConfirmModal)

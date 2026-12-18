@@ -1,12 +1,12 @@
 import { z } from 'zod/v4'
 import { prisma } from '~~/server/utils/prisma'
 import { departementIdSchema } from '~~/shared/schemas/departement'
-import { checkAuth } from '~~/server/utils/middleware'
+import { checkAuthWithDepartmentsCheck } from '~~/server/utils/middleware'
 import UserRole from '~~/shared/types/role'
 
 defineRouteMeta({
   openAPI: {
-    tags: ['departments'],
+    tags: ['departments-formations'],
     description: 'Récupérer les formations d\'un département.',
     parameters: [
       {
@@ -45,9 +45,8 @@ const paramsSchema = z.object({
 })
 
 export default defineEventHandler(async (event) => {
-  await checkAuth(event, [UserRole.Secretary])
-
   const params = await getValidatedRouterParams(event, paramsSchema.parse)
+  await checkAuthWithDepartmentsCheck(event, params.id, [UserRole.Secretary])
 
   return prisma.formation.findMany({
     where: { idDepartement: params.id },

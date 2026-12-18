@@ -1,7 +1,9 @@
 import type { H3Event } from 'h3'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import UserRole from '~~/shared/types/role'
 
 const mocks = vi.hoisted(() => ({
+  checkAuthWithDepartmentsCheck: vi.fn(),
   findDepartment: vi.fn(),
   findFormation: vi.fn(),
   createManyStudents: vi.fn(),
@@ -21,7 +23,7 @@ vi.mock('~~/server/utils/prisma', () => ({
 }))
 
 vi.mock('~~/server/utils/middleware', () => ({
-  checkAuth: vi.fn()
+  checkAuthWithDepartmentsCheck: mocks.checkAuthWithDepartmentsCheck
 }))
 
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
@@ -77,6 +79,11 @@ describe('POST /api/students/import', () => {
       }
     }))).resolves.toBeTruthy()
 
+    expect(mocks.checkAuthWithDepartmentsCheck).toHaveBeenCalledWith(
+      expect.anything(),
+      4,
+      [UserRole.Secretary]
+    )
     expect(mocks.findDepartment).toHaveBeenCalledWith({
       where: { idDepartement: 4 },
       select: { idDepartement: true, nom: true, anneeActuelle: true }
@@ -112,5 +119,6 @@ describe('POST /api/students/import', () => {
     await expect(handler(createEvent({ idDepartment: '4', students: {} }))).rejects.toThrow()
 
     expect(mocks.findDepartment).not.toHaveBeenCalled()
+    expect(mocks.checkAuthWithDepartmentsCheck).not.toHaveBeenCalled()
   })
 })
